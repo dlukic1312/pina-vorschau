@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=5">
-<script src="../assets/site.js?v=5" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=6">
+<script src="../assets/site.js?v=6" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -21,8 +21,13 @@
 <main id="sadrzaj"><section class="config section" id="konfigurator"><div class="wrap"><h1>Konfigurator ulaznih vrata</h1><p>Odaberite model i zabilježite opcije za ponudu.</p>
 <div class="config-grid"><figure class="preview"><img id="door" src="../assets/058.webp" alt="Kataloški prikaz modela TYP 058"><figcaption id="caption">TYP 058 · Kataloški prikaz</figcaption><p>Fotografija prikazuje katalošku izvedbu. Odabrane opcije navedene su u sažetku.</p>
 <details class="facade"><summary>Pogledajte vrata na svojoj kući</summary>
-<label>Fotografija kuće<input id="facade-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<p class="hint">JPG, PNG ili WebP do 15 MB. Fotografija ostaje u vašem pregledniku.</p>
+<div class="photo-picker" role="group" aria-labelledby="facade-label">
+<strong id="facade-label">Fotografija kuće</strong>
+<input id="facade-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<button id="facade-pick" type="button" class="view" aria-describedby="facade-file-name facade-help">Odaberite fotografiju</button>
+<span id="facade-file-name" aria-live="polite">Nije odabrana nijedna fotografija.</span>
+</div>
+<p class="hint" id="facade-help">JPG, PNG ili WebP do 15 MB. Fotografija ostaje u vašem pregledniku.</p>
 <div id="facade-controls" hidden>
 <canvas id="facade-canvas" aria-label="Fotografija kuće s prikazom odabranih vrata"></canvas>
 <label>Vodoravni položaj<input id="facade-x" type="range" min="0" max="100" value="50"></label>

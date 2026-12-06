@@ -188,6 +188,10 @@ if (get('config-form')) {
   }
 
   const photoInput = get('facade-file');
+  const photoPicker = get('facade-pick');
+  const photoFileName = get('facade-file-name');
+  const emptyPhotoText = photoFileName.textContent;
+  photoPicker.addEventListener('click', () => photoInput.click());
   const photoControls = get('facade-controls');
   const photoStatus = get('facade-status');
   const canvas = get('facade-canvas');
@@ -233,6 +237,7 @@ if (get('config-form')) {
       canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
       facadePhoto = photo;
+      photoFileName.textContent = file.name;
       photoControls.hidden = false;
       renderFacade();
     } catch {
@@ -255,7 +260,8 @@ if (get('config-form')) {
     photoControls.hidden = true;
     photoInput.value = '';
     photoStatus.textContent = 'Fotografija je uklonjena.';
-    photoInput.focus();
+    photoFileName.textContent = emptyPhotoText;
+    photoPicker.focus();
   });
 
   const steps = [...form.querySelectorAll('[data-step]')];
