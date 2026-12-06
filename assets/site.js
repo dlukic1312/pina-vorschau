@@ -112,12 +112,7 @@ form.addEventListener('submit', (event) => {
   }
   const content = 'PINA Aluplan Vrata\nŽeljena konfiguracija za ponudu\n\n' +
     get('summary').textContent + '\n\nDostupnost i izvedba podliježu potvrdi.\n';
-  const file = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}));
-  const link = document.createElement('a');
-  link.href = file;
-  link.download = 'pina-' + model.value + '.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(file), 30000);
+  downloadText(content, 'pina-' + model.value + '.txt');
   get('status').textContent = 'Datoteka s konfiguracijom je pripremljena.';
 });
 for (const link of document.querySelectorAll('a[href="#tvrtka"], a[href="#privatnost"]')) {
@@ -254,3 +249,44 @@ const formObserver = new IntersectionObserver(([entry]) => {
   document.body.classList.toggle('config-in-view', entry.isIntersecting);
 }, { rootMargin: '-80px 0px -90px 0px' });
 formObserver.observe(form);
+
+function downloadText(content, filename) {
+  const file = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = file;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(file), 30000);
+}
+
+const contactForm = get('contact-form');
+const attachment = get('attached-config');
+const contactConfig = get('contact-config');
+const contactStatus = get('contact-status');
+
+get('attach-config').addEventListener('click', () => {
+  contactConfig.textContent = get('summary').textContent;
+  attachment.hidden = false;
+  get('kontakt').scrollIntoView();
+  get('contact-name').focus({preventScroll: true});
+});
+get('remove-config').addEventListener('click', () => {
+  attachment.hidden = true;
+  contactConfig.textContent = '';
+  get('contact-message').focus();
+});
+contactForm.addEventListener('input', () => { contactStatus.textContent = ''; });
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = get('contact-name').value.trim();
+  const email = get('contact-email').value.trim();
+  const message = get('contact-message').value.trim();
+  if (!name || !message) {
+    contactStatus.textContent = 'Unesite ime i poruku.';
+    return;
+  }
+  const lines = ['PINA Aluplan Vrata', '', 'Ime: ' + name, 'E-pošta: ' + email, '', message];
+  if (!attachment.hidden) lines.push('', 'Konfiguracija:', contactConfig.textContent);
+  downloadText(lines.join('\n') + '\n', 'pina-upit.txt');
+  contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
+});
