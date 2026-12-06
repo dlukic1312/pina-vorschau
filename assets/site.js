@@ -248,7 +248,7 @@ showStep(0);
 const formObserver = new IntersectionObserver(([entry]) => {
   document.body.classList.toggle('config-in-view', entry.isIntersecting);
 }, { rootMargin: '-80px 0px -90px 0px' });
-formObserver.observe(form);
+formObserver.observe(get('konfigurator'));
 
 function downloadText(content, filename) {
   const file = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}));
@@ -287,6 +287,19 @@ contactForm.addEventListener('submit', (event) => {
   }
   const lines = ['PINA Aluplan Vrata', '', 'Ime: ' + name, 'E-pošta: ' + email, '', message];
   if (!attachment.hidden) lines.push('', 'Konfiguracija:', contactConfig.textContent);
-  downloadText(lines.join('\n') + '\n', 'pina-upit.txt');
-  contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
+  const body = lines.join('\n');
+  if (event.submitter === get('contact-download')) {
+    downloadText(body + '\n', 'pina-upit.txt');
+    contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
+    return;
+  }
+  const subject = attachment.hidden ? 'PINA – upit' : 'PINA – upit za konfigurirana vrata';
+  const emailDraft = 'mailto:info@alupina.com?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body);
+  if (emailDraft.length > 7000) {
+    contactStatus.textContent = 'Poruka je duga. Preuzmite upit i priložite ga e-pošti.';
+    return;
+  }
+  contactStatus.textContent = 'Ako se e-pošta ne otvori, možete preuzeti upit.';
+  window.location.href = emailDraft;
 });
