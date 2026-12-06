@@ -1,254 +1,44 @@
 'use strict';
 
-const modelsByLine = {
-  soldo: [['058', 'TYP 058'], ['001', 'TYP 001'], ['057', 'TYP 057'], ['e01', 'TYP E01-ESG'], ['069', 'TYP 069'], ['068', 'TYP 068']],
-  pirnar: [['ma01', 'MA01'], ['ma02', 'MA02'], ['ma03', 'MA03'], ['ma04', 'MA04']],
-};
-const colorsByLine = {
-  soldo: ['Prema modelu', 'RAL 9016', 'RAL 7016', 'RAL 9005', 'DB703', 'Druga boja prema dogovoru'],
-  pirnar: ['Prema modelu', 'FS 2900', 'FS 7016', 'FS 2100', 'Druga boja prema dogovoru'],
-};
-const swatchCodes = {
-  'RAL 9016': 'white',
-  'RAL 7016': 'anthracite',
-  'RAL 9005': 'black',
-  DB703: 'iron',
-  'FS 2900': 'carbon',
-  'FS 7016': 'anthracite',
-  'FS 2100': 'black',
-};
 const get = (id) => document.getElementById(id);
-const form = get('config-form');
-const line = get('line');
-const model = get('model');
-const door = get('door');
 const assetDirectory = new URL('.', document.currentScript.src);
+const siteRoot = new URL('../', assetDirectory);
+const attachmentKey = siteRoot.pathname + 'pina-door-configuration';
+const forcedMobile = document.body.classList.contains('mobile-preview') ||
+  new URLSearchParams(location.search).get('ansicht') === 'mobil';
 
-function fillOptions(select, entries) {
-  select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
+function preserveMobile(url) {
+  if (forcedMobile) url.searchParams.set('ansicht', 'mobil');
 }
 
-function selectLine() {
-  const available = modelsByLine[line.value];
-  fillOptions(model, available);
-  fillOptions(get('finish'), colorsByLine[line.value].map((color) => [color, color]));
-  get('swatches').replaceChildren(...colorsByLine[line.value].filter((color) => swatchCodes[color]).map((color) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.color = color;
-    button.className = 'swatch ' + swatchCodes[color];
-    button.textContent = color;
-    button.addEventListener('click', () => {
-      get('finish').value = color;
-      update();
-    });
-    return button;
-  }));
-  get('system-label').hidden = line.value !== 'soldo';
-  get('system').selectedIndex = 0;
-  get('models').replaceChildren(...available.map(([key, label]) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.model = key;
-    const image = new Image();
-    image.src = new URL(key + '.webp', assetDirectory);
-    image.alt = '';
-    button.append(image, label);
-    button.addEventListener('click', () => {
-      model.value = key;
-      update();
-    });
-    return button;
-  }));
-  update();
-}
-
-function update() {
-  const label = model.selectedOptions[0].textContent;
-  door.src = new URL(model.value + '.webp', assetDirectory);
-  door.alt = 'Kataloški prikaz modela ' + label;
-  get('caption').textContent = label + ' · Kataloški prikaz';
-  for (const tile of get('models').children) {
-    tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
-  }
-  for (const swatch of get('swatches').children) {
-    swatch.setAttribute('aria-pressed', String(swatch.dataset.color === get('finish').value));
-  }
-  for (const layout of get('layouts').children) {
-    const selected = Number(layout.dataset.side) === get('side').selectedIndex &&
-      Number(layout.dataset.top) === get('top').selectedIndex;
-    layout.setAttribute('aria-pressed', String(selected));
-  }
-  const lines = [
-    line.selectedOptions[0].textContent + ' · ' + label,
-    'Širina: ' + (get('width').value ? get('width').value + ' mm' : 'prema izmjeri'),
-    'Visina: ' + (get('height').value ? get('height').value + ' mm' : 'prema izmjeri'),
-  ];
-  if (line.value === 'soldo') lines.push('Sustav: ' + get('system').value);
-  lines.push('Smjer otvaranja: ' + get('direction').value, 'Boja: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
-    'Nadsvjetlo: ' + get('top').value, 'Rukohvat: ' + get('handle').value,
-    'Otključavanje: ' + get('access').value);
-  if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
-  get('summary').textContent = lines.join('\n');
-  get('status').textContent = '';
-}
-
-form.addEventListener('input', (event) => {
-  if (event.target === line) selectLine();
-  else update();
-});
-for (const link of document.querySelectorAll('[data-line]')) {
-  link.addEventListener('click', () => {
-    line.value = link.dataset.line;
-    selectLine();
-    showStep(0);
-  });
-}
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (activeStep !== steps.length - 1) {
-    moveStep(1);
-    return;
-  }
-  const content = 'PINA Aluplan Vrata\nŽeljena konfiguracija za ponudu\n\n' +
-    get('summary').textContent + '\n\nDostupnost i izvedba podliježu potvrdi.\n';
-  downloadText(content, 'pina-' + model.value + '.txt');
-  get('status').textContent = 'Datoteka s konfiguracijom je pripremljena.';
-});
-for (const link of document.querySelectorAll('a[href="#tvrtka"], a[href="#privatnost"]')) {
-  link.addEventListener('click', () => { document.querySelector(link.hash).open = true; });
-}
-const sideOptions = ['Bez bočnog dijela', 'Lijevo', 'Desno', 'Obostrano'];
-for (const top of [0, 1]) {
-  for (const [side, label] of sideOptions.entries()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.side = side;
-    button.dataset.top = top;
-    const diagram = document.createElement('span');
-    diagram.className = 'door-diagram';
-    diagram.setAttribute('aria-hidden', 'true');
-    diagram.append(document.createElement('i'));
-    button.append(diagram, top ? label + ' + nadsvjetlo' : label);
-    button.addEventListener('click', () => {
-      get('side').selectedIndex = side;
-      get('top').selectedIndex = top;
-      update();
-    });
-    get('layouts').append(button);
-  }
-}
-selectLine();
-
-const photoInput = get('facade-file');
-const photoControls = get('facade-controls');
-const photoStatus = get('facade-status');
-const canvas = get('facade-canvas');
-const context = canvas.getContext('2d');
-let facadePhoto;
-let photoRequest = 0;
-
-function renderFacade() {
-  if (!facadePhoto) return;
-  context.drawImage(facadePhoto, 0, 0, canvas.width, canvas.height);
-  if (!door.complete || !door.naturalWidth) return;
-  const aspect = door.naturalWidth / door.naturalHeight;
-  const maxHeight = Math.min(canvas.height, canvas.width / aspect);
-  const height = maxHeight * Number(get('facade-size').value) / 100;
-  const width = height * aspect;
-  const x = (canvas.width - width) * Number(get('facade-x').value) / 100;
-  const y = (canvas.height - height) * Number(get('facade-y').value) / 100;
-  context.drawImage(door, x, y, width, height);
-}
-
-photoInput.addEventListener('change', async () => {
-  const request = ++photoRequest;
-  const file = photoInput.files[0];
-  photoStatus.textContent = '';
-  if (!file) return;
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) {
-    photoStatus.textContent = 'Odaberite JPG, PNG ili WebP sliku do 15 MB.';
-    photoInput.value = '';
-    return;
-  }
-  const url = URL.createObjectURL(file);
-  try {
-    const photo = new Image();
-    photo.src = url;
-    await photo.decode();
-    if (request !== photoRequest) return;
-    if (photo.naturalWidth * photo.naturalHeight > 40_000_000) {
-      photoStatus.textContent = 'Odaberite sliku do 40 megapiksela.';
-      photoInput.value = '';
-      return;
-    }
-    const scale = Math.min(1, 1500 / Math.max(photo.naturalWidth, photo.naturalHeight));
-    canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
-    facadePhoto = photo;
-    photoControls.hidden = false;
-    renderFacade();
-  } catch {
-    if (request === photoRequest) {
-      photoStatus.textContent = 'Fotografija se ne može otvoriti.';
-      photoInput.value = '';
-    }
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-});
-door.addEventListener('load', renderFacade);
-for (const slider of ['facade-x', 'facade-y', 'facade-size']) {
-  get(slider).addEventListener('input', renderFacade);
-}
-get('facade-clear').addEventListener('click', () => {
-  ++photoRequest;
-  facadePhoto = undefined;
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  photoControls.hidden = true;
-  photoInput.value = '';
-  photoStatus.textContent = 'Fotografija je uklonjena.';
-  photoInput.focus();
-});
-
-const steps = [...form.querySelectorAll('[data-step]')];
-const back = get('step-back');
-const next = get('step-next');
-const progress = get('step-progress');
-let activeStep = 0;
-
-function showStep(index, focus = false) {
-  activeStep = index;
-  for (const [position, step] of steps.entries()) {
-    step.hidden = position !== index;
-  }
-  back.hidden = index === 0;
-  next.hidden = index === steps.length - 1;
-  get('step-download').hidden = !next.hidden;
-  get('step-label').textContent = 'Korak ' + (index + 1) + ' od ' + steps.length;
-  progress.value = index + 1;
-  if (focus) steps[index].querySelector('legend').focus();
-}
-
-function moveStep(direction) {
-  const target = activeStep + direction;
-  if (target < 0 || target >= steps.length) return;
-  if (direction > 0) {
-    for (const field of steps[activeStep].querySelectorAll('input, select')) {
-      if (!field.reportValidity()) return;
+if (forcedMobile) {
+  document.body.classList.add('mobile-preview');
+  for (const link of document.querySelectorAll('a[href]')) {
+    if (link.getAttribute('href').startsWith('#')) continue;
+    const target = new URL(link.href);
+    if (target.origin === location.origin && target.protocol === location.protocol) {
+      preserveMobile(target);
+      link.href = target;
     }
   }
-  showStep(target, true);
 }
 
-back.addEventListener('click', () => moveStep(-1));
-next.addEventListener('click', () => moveStep(1));
-showStep(0);
-
-const formObserver = new IntersectionObserver(([entry]) => {
-  document.body.classList.toggle('config-in-view', entry.isIntersecting);
-}, { rootMargin: '-80px 0px -90px 0px' });
-formObserver.observe(get('konfigurator'));
+const menuToggle = document.querySelector('.menu-toggle');
+const menu = get('site-menu');
+function setMenu(open) {
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menu.classList.toggle('is-open', open);
+}
+menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') === 'false'));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+    setMenu(false);
+    menuToggle.focus();
+  }
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.site-header')) setMenu(false);
+});
 
 function downloadText(content, filename) {
   const file = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}));
@@ -259,47 +49,317 @@ function downloadText(content, filename) {
   setTimeout(() => URL.revokeObjectURL(file), 30000);
 }
 
-const contactForm = get('contact-form');
-const attachment = get('attached-config');
-const contactConfig = get('contact-config');
-const contactStatus = get('contact-status');
 
-get('attach-config').addEventListener('click', () => {
-  contactConfig.textContent = get('summary').textContent;
-  attachment.hidden = false;
-  get('kontakt').scrollIntoView();
-  get('contact-name').focus({preventScroll: true});
-});
-get('remove-config').addEventListener('click', () => {
-  attachment.hidden = true;
-  contactConfig.textContent = '';
-  get('contact-message').focus();
-});
-contactForm.addEventListener('input', () => { contactStatus.textContent = ''; });
-contactForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const name = get('contact-name').value.trim();
-  const email = get('contact-email').value.trim();
-  const message = get('contact-message').value.trim();
-  if (!name || !message) {
-    contactStatus.textContent = 'Unesite ime i poruku.';
-    return;
+if (get('config-form')) {
+  const modelsByLine = {
+    soldo: [['058', 'TYP 058'], ['001', 'TYP 001'], ['057', 'TYP 057'], ['e01', 'TYP E01-ESG'], ['069', 'TYP 069'], ['068', 'TYP 068']],
+    pirnar: [['ma01', 'MA01'], ['ma02', 'MA02'], ['ma03', 'MA03'], ['ma04', 'MA04']],
+  };
+  const colorsByLine = {
+    soldo: ['Prema modelu', 'RAL 9016', 'RAL 7016', 'RAL 9005', 'DB703', 'Druga boja prema dogovoru'],
+    pirnar: ['Prema modelu', 'FS 2900', 'FS 7016', 'FS 2100', 'Druga boja prema dogovoru'],
+  };
+  const swatchCodes = {
+    'RAL 9016': 'white',
+    'RAL 7016': 'anthracite',
+    'RAL 9005': 'black',
+    DB703: 'iron',
+    'FS 2900': 'carbon',
+    'FS 7016': 'anthracite',
+    'FS 2100': 'black',
+  };
+  const form = get('config-form');
+  const line = get('line');
+  const model = get('model');
+  const door = get('door');
+
+  function fillOptions(select, entries) {
+    select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
   }
-  const lines = ['PINA Aluplan Vrata', '', 'Ime: ' + name, 'E-pošta: ' + email, '', message];
-  if (!attachment.hidden) lines.push('', 'Konfiguracija:', contactConfig.textContent);
-  const body = lines.join('\n');
-  if (event.submitter === get('contact-download')) {
-    downloadText(body + '\n', 'pina-upit.txt');
-    contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
-    return;
+
+  function selectLine() {
+    const available = modelsByLine[line.value];
+    fillOptions(model, available);
+    fillOptions(get('finish'), colorsByLine[line.value].map((color) => [color, color]));
+    get('swatches').replaceChildren(...colorsByLine[line.value].filter((color) => swatchCodes[color]).map((color) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.color = color;
+      button.className = 'swatch ' + swatchCodes[color];
+      button.textContent = color;
+      button.addEventListener('click', () => {
+        get('finish').value = color;
+        update();
+      });
+      return button;
+    }));
+    get('system-label').hidden = line.value !== 'soldo';
+    get('system').selectedIndex = 0;
+    get('models').replaceChildren(...available.map(([key, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.model = key;
+      const image = new Image();
+      image.src = new URL(key + '.webp', assetDirectory);
+      image.alt = '';
+      button.append(image, label);
+      button.addEventListener('click', () => {
+        model.value = key;
+        update();
+      });
+      return button;
+    }));
+    update();
   }
-  const subject = attachment.hidden ? 'PINA – upit' : 'PINA – upit za konfigurirana vrata';
-  const emailDraft = 'mailto:info@alupina.com?subject=' + encodeURIComponent(subject) +
-    '&body=' + encodeURIComponent(body);
-  if (emailDraft.length > 7000) {
-    contactStatus.textContent = 'Poruka je duga. Preuzmite upit i priložite ga e-pošti.';
-    return;
+
+  function update() {
+    const label = model.selectedOptions[0].textContent;
+    door.src = new URL(model.value + '.webp', assetDirectory);
+    door.alt = 'Kataloški prikaz modela ' + label;
+    get('caption').textContent = label + ' · Kataloški prikaz';
+    for (const tile of get('models').children) {
+      tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
+    }
+    for (const swatch of get('swatches').children) {
+      swatch.setAttribute('aria-pressed', String(swatch.dataset.color === get('finish').value));
+    }
+    for (const layout of get('layouts').children) {
+      const selected = Number(layout.dataset.side) === get('side').selectedIndex &&
+        Number(layout.dataset.top) === get('top').selectedIndex;
+      layout.setAttribute('aria-pressed', String(selected));
+    }
+    const lines = [
+      line.selectedOptions[0].textContent + ' · ' + label,
+      'Širina: ' + (get('width').value ? get('width').value + ' mm' : 'prema izmjeri'),
+      'Visina: ' + (get('height').value ? get('height').value + ' mm' : 'prema izmjeri'),
+    ];
+    if (line.value === 'soldo') lines.push('Sustav: ' + get('system').value);
+    lines.push('Smjer otvaranja: ' + get('direction').value, 'Boja: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
+      'Nadsvjetlo: ' + get('top').value, 'Rukohvat: ' + get('handle').value,
+      'Otključavanje: ' + get('access').value);
+    if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
+    get('summary').textContent = lines.join('\n');
+    get('status').textContent = '';
   }
-  contactStatus.textContent = 'Ako se e-pošta ne otvori, možete preuzeti upit.';
-  window.location.href = emailDraft;
-});
+
+  form.addEventListener('input', (event) => {
+    if (event.target === line) selectLine();
+    else update();
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (activeStep !== steps.length - 1) {
+      moveStep(1);
+      return;
+    }
+    const content = 'PINA Aluplan Vrata\nŽeljena konfiguracija za ponudu\n\n' +
+      get('summary').textContent + '\n\nDostupnost i izvedba podliježu potvrdi.\n';
+    downloadText(content, 'pina-' + model.value + '.txt');
+    get('status').textContent = 'Datoteka s konfiguracijom je pripremljena.';
+  });
+  const sideOptions = ['Bez bočnog dijela', 'Lijevo', 'Desno', 'Obostrano'];
+  for (const top of [0, 1]) {
+    for (const [side, label] of sideOptions.entries()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.side = side;
+      button.dataset.top = top;
+      const diagram = document.createElement('span');
+      diagram.className = 'door-diagram';
+      diagram.setAttribute('aria-hidden', 'true');
+      diagram.append(document.createElement('i'));
+      button.append(diagram, top ? label + ' + nadsvjetlo' : label);
+      button.addEventListener('click', () => {
+        get('side').selectedIndex = side;
+        get('top').selectedIndex = top;
+        update();
+      });
+      get('layouts').append(button);
+    }
+  }
+  const requestedModel = new URLSearchParams(location.search).get('model');
+  for (const [collection, models] of Object.entries(modelsByLine)) {
+    if (models.some(([key]) => key === requestedModel)) line.value = collection;
+  }
+  selectLine();
+  if (requestedModel && [...model.options].some((option) => option.value === requestedModel)) {
+    model.value = requestedModel;
+    update();
+  }
+
+  const photoInput = get('facade-file');
+  const photoControls = get('facade-controls');
+  const photoStatus = get('facade-status');
+  const canvas = get('facade-canvas');
+  const context = canvas.getContext('2d');
+  let facadePhoto;
+  let photoRequest = 0;
+
+  function renderFacade() {
+    if (!facadePhoto) return;
+    context.drawImage(facadePhoto, 0, 0, canvas.width, canvas.height);
+    if (!door.complete || !door.naturalWidth) return;
+    const aspect = door.naturalWidth / door.naturalHeight;
+    const maxHeight = Math.min(canvas.height, canvas.width / aspect);
+    const height = maxHeight * Number(get('facade-size').value) / 100;
+    const width = height * aspect;
+    const x = (canvas.width - width) * Number(get('facade-x').value) / 100;
+    const y = (canvas.height - height) * Number(get('facade-y').value) / 100;
+    context.drawImage(door, x, y, width, height);
+  }
+
+  photoInput.addEventListener('change', async () => {
+    const request = ++photoRequest;
+    const file = photoInput.files[0];
+    photoStatus.textContent = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) {
+      photoStatus.textContent = 'Odaberite JPG, PNG ili WebP sliku do 15 MB.';
+      photoInput.value = '';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const photo = new Image();
+      photo.src = url;
+      await photo.decode();
+      if (request !== photoRequest) return;
+      if (photo.naturalWidth * photo.naturalHeight > 40_000_000) {
+        photoStatus.textContent = 'Odaberite sliku do 40 megapiksela.';
+        photoInput.value = '';
+        return;
+      }
+      const scale = Math.min(1, 1500 / Math.max(photo.naturalWidth, photo.naturalHeight));
+      canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+      facadePhoto = photo;
+      photoControls.hidden = false;
+      renderFacade();
+    } catch {
+      if (request === photoRequest) {
+        photoStatus.textContent = 'Fotografija se ne može otvoriti.';
+        photoInput.value = '';
+      }
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+  door.addEventListener('load', renderFacade);
+  for (const slider of ['facade-x', 'facade-y', 'facade-size']) {
+    get(slider).addEventListener('input', renderFacade);
+  }
+  get('facade-clear').addEventListener('click', () => {
+    ++photoRequest;
+    facadePhoto = undefined;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    photoControls.hidden = true;
+    photoInput.value = '';
+    photoStatus.textContent = 'Fotografija je uklonjena.';
+    photoInput.focus();
+  });
+
+  const steps = [...form.querySelectorAll('[data-step]')];
+  const back = get('step-back');
+  const next = get('step-next');
+  const progress = get('step-progress');
+  let activeStep = 0;
+
+  function showStep(index, focus = false) {
+    activeStep = index;
+    for (const [position, step] of steps.entries()) {
+      step.hidden = position !== index;
+    }
+    back.hidden = index === 0;
+    next.hidden = index === steps.length - 1;
+    get('step-download').hidden = !next.hidden;
+    get('step-label').textContent = 'Korak ' + (index + 1) + ' od ' + steps.length;
+    progress.value = index + 1;
+    if (focus) steps[index].querySelector('legend').focus();
+  }
+
+  function moveStep(direction) {
+    const target = activeStep + direction;
+    if (target < 0 || target >= steps.length) return;
+    if (direction > 0) {
+      for (const field of steps[activeStep].querySelectorAll('input, select')) {
+        if (!field.reportValidity()) return;
+      }
+    }
+    showStep(target, true);
+  }
+
+  back.addEventListener('click', () => moveStep(-1));
+  next.addEventListener('click', () => moveStep(1));
+  showStep(0);
+
+  document.body.classList.add('config-in-view');
+  get('attach-config').addEventListener('click', () => {
+    const target = new URL('kontakt/', siteRoot);
+    preserveMobile(target);
+    const summary = get('summary').textContent;
+    try {
+      sessionStorage.setItem(attachmentKey, summary);
+    } catch {
+      target.hash = new URLSearchParams({konfiguracija: summary}).toString();
+    }
+    location.assign(target);
+  });
+}
+
+if (get('contact-form')) {
+  const contactForm = get('contact-form');
+  const attachment = get('attached-config');
+  const contactConfig = get('contact-config');
+  const contactStatus = get('contact-status');
+
+  let savedConfig = new URLSearchParams(location.hash.slice(1)).get('konfiguracija');
+  try {
+    savedConfig ||= sessionStorage.getItem(attachmentKey);
+  } catch {
+    // The fragment can still carry the configuration when browser storage is disabled.
+  }
+  if (savedConfig && savedConfig.length <= 2000) {
+    contactConfig.textContent = savedConfig;
+    attachment.hidden = false;
+  }
+
+  get('remove-config').addEventListener('click', () => {
+    try {
+      sessionStorage.removeItem(attachmentKey);
+    } catch {
+      // The configuration remains removable from the current page.
+    }
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    attachment.hidden = true;
+    contactConfig.textContent = '';
+    get('contact-message').focus();
+  });
+  contactForm.addEventListener('input', () => { contactStatus.textContent = ''; });
+  contactForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = get('contact-name').value.trim();
+    const email = get('contact-email').value.trim();
+    const message = get('contact-message').value.trim();
+    if (!name || !message) {
+      contactStatus.textContent = 'Unesite ime i poruku.';
+      return;
+    }
+    const lines = ['PINA Aluplan Vrata', '', 'Ime: ' + name, 'E-pošta: ' + email, '', message];
+    if (!attachment.hidden) lines.push('', 'Konfiguracija:', contactConfig.textContent);
+    const body = lines.join('\n');
+    if (event.submitter === get('contact-download')) {
+      downloadText(body + '\n', 'pina-upit.txt');
+      contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
+      return;
+    }
+    const subject = attachment.hidden ? 'PINA – upit' : 'PINA – upit za konfigurirana vrata';
+    const emailDraft = 'mailto:info@alupina.com?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+    if (emailDraft.length > 7000) {
+      contactStatus.textContent = 'Poruka je duga. Preuzmite upit i priložite ga e-pošti.';
+      return;
+    }
+    contactStatus.textContent = 'Ako se e-pošta ne otvori, možete preuzeti upit.';
+    window.location.href = emailDraft;
+  });
+}

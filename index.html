@@ -6,96 +6,24 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>PINA Aluplan Vrata | Aluminijska ulazna vrata</title>
-<link rel="stylesheet" href="assets/site.css?v=4">
-<script src="assets/site.js?v=4" defer></script>
+<title>Aluminijska ulazna vrata | PINA Aluplan Vrata</title>
+<link rel="stylesheet" href="assets/site.css?v=5">
+<script src="assets/site.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
-<header><div class="wrap bar">
-<a href="#sadrzaj" aria-label="PINA Aluplan Vrata, početna"><img class="logo" src="assets/logo.svg" alt="PINA Aluplan Vrata"></a>
-<nav aria-label="Glavni izbornik"><a href="#kolekcije">Kolekcije</a><a href="#konfigurator">Konfigurator</a><a href="#kontakt">Kontakt</a></nav>
-<a class="view" href="vorschau/">Mobilni pregled</a>
+<header class="site-header"><div class="wrap bar">
+<button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false" aria-label="Izbornik"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+<a class="brand-home" href="./" aria-label="PINA Aluplan Vrata, početna"><img class="logo" src="assets/logo.svg" alt="PINA Aluplan Vrata"></a>
+<nav id="site-menu" aria-label="Glavni izbornik"><a href="./" aria-current="page">Početna</a><a href="kolekcije/">Kolekcije</a><a href="konfigurator/">Konfigurator</a><a href="kontakt/">Kontakt</a></nav>
+<a class="header-contact" href="kontakt/">Kontakt</a>
 </div></header>
-<main id="sadrzaj">
-<section class="hero"><div class="wrap hero-grid">
-<div><p class="eyebrow">PINA ALUPLAN VRATA</p><h1>Ulazna vrata<br>po vašoj mjeri.</h1><p class="intro">Istražite kolekcije PINA i PINA Premium te prilagodite aluminijska ulazna vrata svom domu.</p><div class="actions"><a class="button" href="#konfigurator">Konfigurirajte vrata <span aria-hidden="true">↗</span></a><a class="plain" href="#kolekcije">Pogledajte kolekcije</a></div></div>
+<main id="sadrzaj"><section class="hero"><div class="wrap hero-grid">
+<div><p class="eyebrow">PINA ALUPLAN VRATA</p><h1>Ulazna vrata<br>po vašoj mjeri.</h1><p class="intro">Istražite kolekcije PINA i PINA Premium te prilagodite aluminijska ulazna vrata svom domu.</p><div class="actions"><a class="button" href="konfigurator/">Konfigurirajte vrata <span aria-hidden="true">↗</span></a><a class="plain" href="kolekcije/">Pogledajte kolekcije</a></div></div>
 <figure><img src="assets/ma02.webp" alt="Tamna ulazna vrata s dugim rukohvatom i bočnim staklima"><figcaption>PINA Premium MA02</figcaption></figure>
 </div></section>
-<section class="wrap section" id="kolekcije"><p class="eyebrow">KOLEKCIJE</p><h2>Odaberite liniju vrata</h2>
-<div class="collections">
-<article><img src="assets/058.webp" alt="Aluminijska vrata TYP 058" loading="lazy"><div><p class="eyebrow">GLAVNA PONUDA</p><h3>PINA</h3><p>Aluminijska ulazna vrata u sustavima PR 65, S 86 i S 95. Izbor boja, stakla i rukohvata.</p><a class="plain" data-line="soldo" href="#konfigurator">Modeli PINA →</a></div></article>
-<article><img src="assets/ma03.webp" alt="PINA Premium MA03 s bočnim staklima" loading="lazy"><div><p class="eyebrow">PREMIUM</p><h3>PINA Premium</h3><p>Aluminijska vrata s karbonskim ojačanjem. Ovisno o izvedbi dostupni su pametno otključavanje i LUX rasvjeta.</p><a class="plain" data-line="pirnar" href="#konfigurator">Modeli PINA Premium →</a></div></article>
-</div><div class="partner-note"><h3>Partneri</h3><p><strong>PINA</strong> u suradnji sa <a href="https://soldometali.com/" rel="noopener noreferrer">Soldo Metali</a> · <strong>PINA Premium</strong> u suradnji s partnerom <a href="https://www.pirnar.ba/" rel="noopener noreferrer">Pirnar</a>.</p></div></section>
-<section class="config section" id="konfigurator"><div class="wrap"><p class="eyebrow">KONFIGURATOR</p><h2>Sastavite željenu izvedbu</h2><p>Odaberite model i zabilježite opcije za ponudu.</p>
-<div class="config-grid"><figure class="preview"><img id="door" src="assets/058.webp" alt="Kataloški prikaz modela TYP 058"><figcaption id="caption">TYP 058 · Kataloški prikaz</figcaption><p>Fotografija prikazuje katalošku izvedbu. Odabrane opcije navedene su u sažetku.</p>
-<details class="facade"><summary>Pogledajte vrata na svojoj kući</summary>
-<label>Fotografija kuće<input id="facade-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<p class="hint">JPG, PNG ili WebP do 15 MB. Fotografija ostaje u vašem pregledniku.</p>
-<div id="facade-controls" hidden>
-<canvas id="facade-canvas" aria-label="Fotografija kuće s prikazom odabranih vrata"></canvas>
-<label>Vodoravni položaj<input id="facade-x" type="range" min="0" max="100" value="50"></label>
-<label>Okomiti položaj<input id="facade-y" type="range" min="0" max="100" value="56"></label>
-<label>Veličina vrata<input id="facade-size" type="range" min="5" max="100" value="35"></label>
-<button id="facade-clear" type="button" class="view">Ukloni fotografiju</button>
-<p class="hint">Orijentacijski prikaz s kataloškom slikom modela.</p>
-</div><p id="facade-status" role="status"></p></details></figure>
-<form id="config-form">
-<div class="step-progress"><label for="step-progress" id="step-label">Korak 1 od 4</label><progress id="step-progress" max="4" value="1"></progress></div>
-<fieldset data-step><legend tabindex="-1">Model</legend><div class="fields">
-<label>Kolekcija<select id="line"><option value="soldo">PINA</option><option value="pirnar">PINA Premium</option></select></label>
-<label>Model<select id="model"></select></label>
-</div><div class="models" id="models" role="group" aria-label="Kataloške fotografije modela"></div></fieldset>
-<fieldset data-step><legend tabindex="-1">Mjere i izgled</legend><div class="fields">
-<label>Širina (mm)<input type="number" id="width" min="1" step="1" inputmode="numeric" placeholder="npr. 1050"></label>
-<label>Visina (mm)<input type="number" id="height" min="1" step="1" inputmode="numeric" placeholder="npr. 2100"></label>
-<label id="system-label">Sustav<select id="system"><option>Prema preporuci</option><option>PR 65</option><option>S 86</option><option>S 95</option></select></label>
-<label>Smjer otvaranja<select id="direction"><option>Prema dogovoru</option><option>DIN lijevo</option><option>DIN desno</option></select></label>
-<label>Staklo<select id="glazing"><option>Prema modelu</option><option>Prozirno</option><option>Matirano</option></select></label>
-<label>Bočni dio<select id="side"><option>Bez bočnog dijela</option><option>Lijevo</option><option>Desno</option><option>Obostrano</option></select></label>
-<label>Nadsvjetlo<select id="top"><option>Bez nadsvjetla</option><option>S nadsvjetlom</option></select></label>
-</div><div class="visual-options">
-<label for="finish">Boja</label><select id="finish"></select>
-<div id="swatches" class="swatches" role="group" aria-label="Uzorci boja"></div>
-<p class="hint">Uzorci boja služe za orijentaciju. Fotografija ostaje kataloški prikaz.</p>
-<div id="layouts" class="layouts" role="group" aria-label="Bočni dio i nadsvjetlo"></div>
-</div></fieldset>
-<fieldset data-step><legend tabindex="-1">Oprema</legend><div class="fields">
-<label>Rukohvat<select id="handle"><option>Prema modelu</option><option>Okrugli</option><option>Crni</option></select></label>
-<label>Otključavanje<select id="access"><option>Ključ</option><option>Čitač otiska prsta</option><option>Motorička brava</option></select></label>
-</div><label class="check"><input type="checkbox" id="rc2"> Želim provjeru izvedbe RC2</label>
-<p class="hint">Dostupnost opcija, dimenzije i razred RC2 potvrđuju se za kompletnu izvedbu.</p>
-</fieldset>
-<fieldset data-step><legend tabindex="-1">Sažetak konfiguracije</legend><pre id="summary"></pre><button class="view" type="button" id="attach-config">Dodaj konfiguraciju upitu</button><p id="status" role="status"></p></fieldset>
-<div class="step-actions">
-<button id="step-back" class="view" type="button" hidden>← Natrag</button>
-<button id="step-next" class="button" type="button">Dalje →</button>
-<button id="step-download" class="button" type="submit" hidden>Preuzmite konfiguraciju ↓</button>
-</div>
-<noscript><p>Za korištenje konfiguratora potreban je JavaScript.</p></noscript>
-</form>
-</div></div></section>
-<section class="wrap section" id="kontakt">
-<div class="contact-grid"><div><p class="eyebrow">KONTAKT</p><h2>Pošaljite upit</h2><p>Recite nam što tražite ili dodajte konfiguraciju odabranih vrata.</p><a class="plain" href="mailto:info@alupina.com">info@alupina.com</a></div>
-<form id="contact-form" class="contact-form">
-<div class="fields">
-<label>Ime i prezime<input id="contact-name" autocomplete="name" maxlength="100" required></label>
-<label>E-pošta<input id="contact-email" type="email" autocomplete="email" maxlength="254" required></label>
-</div>
-<label>Poruka<textarea id="contact-message" rows="5" maxlength="3000" required></textarea></label>
-<section id="attached-config" class="contact-attachment" hidden aria-label="Priložena konfiguracija">
-<strong>Priložena konfiguracija</strong><pre id="contact-config"></pre>
-<button type="button" class="view" id="remove-config">Ukloni konfiguraciju</button>
-</section>
-<p class="hint">Upit se otvara u vašoj aplikaciji za e-poštu. Ondje ga možete pregledati i poslati. <a href="#privatnost">Privatnost</a></p>
-<div class="actions"><button type="submit" class="button">Otvori e-poštu ↗</button><button type="submit" id="contact-download" class="view">Preuzmi upit ↓</button></div><p id="contact-status" role="status"></p>
-</form></div></section>
-<section class="wrap section" id="informacije"><h2>Informacije</h2><div class="info">
-<details id="tvrtka"><summary>Podaci o tvrtki</summary><p>Radni pregled projekta PINA Aluplan Vrata. Službeni podaci o trgovcu i kontakt bit će objavljeni nakon potvrde.</p></details>
-<details id="privatnost"><summary>Privatnost</summary><p>Podaci uneseni u obrazac i konfiguracija obrađuju se u pregledniku za izradu datoteke. Ako otvorite e-poštu, tekst se predaje vašoj aplikaciji za e-poštu. Slanje potvrđujete u aplikaciji. Stranica ne postavlja kolačiće za analitiku ili oglašavanje. Poslužitelj može obrađivati tehničke podatke o pristupu.</p></details>
-<details><summary>Dokumentacija i sigurnost vrata</summary><p>Za odabranu izvedbu provjeravaju se dokumentacija proizvođača, deklarirana svojstva i dostupni sigurnosni paketi. RC2 se potvrđuje prema dokumentaciji za kompletnu izvedbu.</p></details>
-</div></section>
-</main>
-<footer><div class="wrap bar"><img class="logo" src="assets/logo.svg" alt="PINA Aluplan Vrata"><a href="#tvrtka">Podaci o tvrtki</a><a href="#privatnost">Privatnost</a></div></footer>
-<nav class="mobile-nav" aria-label="Brzi pristup"><a href="#kolekcije">Kolekcije</a><a href="#konfigurator">Konfigurator</a><a href="#kontakt">Kontakt</a></nav>
+<section class="wrap section home-collections"><h2>Odaberite kolekciju</h2>
+<div class="home-lines"><a href="kolekcije/#pina"><strong>PINA</strong><span>Aluminijska ulazna vrata po mjeri →</span></a>
+<a href="kolekcije/#pina-premium"><strong>PINA Premium</strong><span>Vrata s karbonskim ojačanjem →</span></a></div></section></main>
+<footer><div class="wrap bar"><a href="./"><img class="logo" src="assets/logo.svg" alt="PINA Aluplan Vrata"></a><div class="footer-links"><a href="tvrtka/">Podaci o tvrtki</a><a href="privatnost/">Privatnost</a></div></div></footer>
 </body></html>
