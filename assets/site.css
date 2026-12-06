@@ -168,7 +168,7 @@ body.mobile-preview .contact-grid{grid-template-columns:1fr;gap:1rem}
 
 .site-header{background:#161b22;color:#f1f4f7;border-bottom-color:#344252}
 .site-header .bar{position:relative}
-.brand-home{display:block;background:#f7f6f2;border-radius:4px;padding:.45rem .65rem}
+.brand-home{display:block;padding:.35rem 0}
 .site-header nav a{padding:.75rem .2rem}
 .site-header nav a[aria-current=page]{text-decoration:underline;text-decoration-color:#8acbfa;text-decoration-thickness:2px;text-underline-offset:.45em}
 .header-contact,.menu-toggle{display:none}
