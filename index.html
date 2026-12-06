@@ -26,10 +26,10 @@
 <div class="collections">
 <article><img src="assets/058.webp" alt="Aluminijska vrata TYP 058" loading="lazy"><div><p class="eyebrow">GLAVNA PONUDA</p><h3>PINA</h3><p>Aluminijska ulazna vrata u sustavima PR 65, S 86 i S 95. Izbor boja, stakla i rukohvata.</p><a class="plain" data-line="soldo" href="#konfigurator">Modeli PINA →</a></div></article>
 <article><img src="assets/ma03.webp" alt="PINA Premium MA03 s bočnim staklima" loading="lazy"><div><p class="eyebrow">PREMIUM</p><h3>PINA Premium</h3><p>Aluminijska vrata s karbonskim ojačanjem. Ovisno o izvedbi dostupni su pametno otključavanje i LUX rasvjeta.</p><a class="plain" data-line="pirnar" href="#konfigurator">Modeli PINA Premium →</a></div></article>
-</div></section>
+</div><div class="partner-note"><h3>Partneri</h3><p><strong>PINA</strong> u suradnji sa <a href="https://soldometali.com/" rel="noopener noreferrer">Soldo Metali</a> · <strong>PINA Premium</strong> u suradnji s <a href="https://www.pirnar.ba/" rel="noopener noreferrer">Pirnarom</a>.</p></div></section>
 <section class="config section" id="konfigurator"><div class="wrap"><p class="eyebrow">KONFIGURATOR</p><h2>Sastavite željenu izvedbu</h2><p>Odaberite model i zabilježite opcije za ponudu.</p>
 <div class="config-grid"><figure class="preview"><img id="door" src="assets/058.webp" alt="Kataloški prikaz modela TYP 058"><figcaption id="caption">TYP 058 · Kataloški prikaz</figcaption><p>Fotografija prikazuje katalošku izvedbu. Odabrane opcije navedene su u sažetku.</p>
-<details class="facade"><summary>Isprobajte vrata na svojoj kući</summary>
+<details class="facade"><summary>Pogledajte vrata na svojoj kući</summary>
 <label>Fotografija kuće<input id="facade-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <p class="hint">JPG, PNG ili WebP do 15 MB. Fotografija ostaje u vašem pregledniku.</p>
 <div id="facade-controls" hidden>
@@ -50,10 +50,15 @@
 <label>Širina (mm)<input type="number" id="width" min="1" step="1" inputmode="numeric" placeholder="npr. 1050"></label>
 <label>Visina (mm)<input type="number" id="height" min="1" step="1" inputmode="numeric" placeholder="npr. 2100"></label>
 <label id="system-label">Sustav<select id="system"><option>Prema preporuci</option><option>PR 65</option><option>S 86</option><option>S 95</option></select></label>
-<label>Boja<select id="finish"></select></label>
+<label>Smjer otvaranja<select id="direction"><option>Prema dogovoru</option><option>DIN lijevo</option><option>DIN desno</option></select></label>
 <label>Staklo<select id="glazing"><option>Prema modelu</option><option>Prozirno</option><option>Matirano</option></select></label>
 <label>Bočni dio<select id="side"><option>Bez bočnog dijela</option><option>Lijevo</option><option>Desno</option><option>Obostrano</option></select></label>
 <label>Nadsvjetlo<select id="top"><option>Bez nadsvjetla</option><option>S nadsvjetlom</option></select></label>
+</div><div class="visual-options">
+<label for="finish">Boja</label><select id="finish"></select>
+<div id="swatches" class="swatches" role="group" aria-label="Uzorci boja"></div>
+<p class="hint">Uzorci boja služe za orijentaciju. Fotografija ostaje kataloški prikaz.</p>
+<div id="layouts" class="layouts" role="group" aria-label="Bočni dio i nadsvjetlo"></div>
 </div></fieldset>
 <fieldset data-step><legend tabindex="-1">Oprema</legend><div class="fields">
 <label>Rukohvat<select id="handle"><option>Prema modelu</option><option>Okrugli</option><option>Crni</option></select></label>
@@ -61,10 +66,11 @@
 </div><label class="check"><input type="checkbox" id="rc2"> Želim provjeru izvedbe RC2</label>
 <p class="hint">Dostupnost opcija, dimenzije i razred RC2 potvrđuju se za kompletnu izvedbu.</p>
 </fieldset>
-<fieldset data-step><legend tabindex="-1">Sažetak konfiguracije</legend><pre id="summary"></pre><button class="button" type="submit">Preuzmite konfiguraciju <span aria-hidden="true">↓</span></button><p class="hint">Radni pregled. Slanje upita još nije aktivno.</p><p id="status" role="status"></p></fieldset>
+<fieldset data-step><legend tabindex="-1">Sažetak konfiguracije</legend><pre id="summary"></pre><p class="hint">Radni pregled. Slanje upita još nije aktivno.</p><p id="status" role="status"></p></fieldset>
 <div class="step-actions">
 <button id="step-back" class="view" type="button" hidden>← Natrag</button>
 <button id="step-next" class="button" type="button">Dalje →</button>
+<button id="step-download" class="button" type="submit" hidden>Preuzmite konfiguraciju ↓</button>
 </div>
 <noscript><p>Za korištenje konfiguratora potreban je JavaScript.</p></noscript>
 </form>

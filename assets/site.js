@@ -8,6 +8,15 @@ const colorsByLine = {
   soldo: ['Prema modelu', 'RAL 9016', 'RAL 7016', 'RAL 9005', 'DB703', 'Druga boja prema dogovoru'],
   pirnar: ['Prema modelu', 'FS 2900', 'FS 7016', 'FS 2100', 'Druga boja prema dogovoru'],
 };
+const swatchCodes = {
+  'RAL 9016': 'white',
+  'RAL 7016': 'anthracite',
+  'RAL 9005': 'black',
+  DB703: 'iron',
+  'FS 2900': 'carbon',
+  'FS 7016': 'anthracite',
+  'FS 2100': 'black',
+};
 const get = (id) => document.getElementById(id);
 const form = get('config-form');
 const line = get('line');
@@ -23,6 +32,18 @@ function selectLine() {
   const available = modelsByLine[line.value];
   fillOptions(model, available);
   fillOptions(get('finish'), colorsByLine[line.value].map((color) => [color, color]));
+  get('swatches').replaceChildren(...colorsByLine[line.value].filter((color) => swatchCodes[color]).map((color) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.color = color;
+    button.className = 'swatch ' + swatchCodes[color];
+    button.textContent = color;
+    button.addEventListener('click', () => {
+      get('finish').value = color;
+      update();
+    });
+    return button;
+  }));
   get('system-label').hidden = line.value !== 'soldo';
   get('system').selectedIndex = 0;
   get('models').replaceChildren(...available.map(([key, label]) => {
@@ -50,13 +71,21 @@ function update() {
   for (const tile of get('models').children) {
     tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
   }
+  for (const swatch of get('swatches').children) {
+    swatch.setAttribute('aria-pressed', String(swatch.dataset.color === get('finish').value));
+  }
+  for (const layout of get('layouts').children) {
+    const selected = Number(layout.dataset.side) === get('side').selectedIndex &&
+      Number(layout.dataset.top) === get('top').selectedIndex;
+    layout.setAttribute('aria-pressed', String(selected));
+  }
   const lines = [
     line.selectedOptions[0].textContent + ' · ' + label,
     'Širina: ' + (get('width').value ? get('width').value + ' mm' : 'prema izmjeri'),
     'Visina: ' + (get('height').value ? get('height').value + ' mm' : 'prema izmjeri'),
   ];
   if (line.value === 'soldo') lines.push('Sustav: ' + get('system').value);
-  lines.push('Boja: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
+  lines.push('Smjer otvaranja: ' + get('direction').value, 'Boja: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
     'Nadsvjetlo: ' + get('top').value, 'Rukohvat: ' + get('handle').value,
     'Otključavanje: ' + get('access').value);
   if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
@@ -93,6 +122,26 @@ form.addEventListener('submit', (event) => {
 });
 for (const link of document.querySelectorAll('a[href="#tvrtka"], a[href="#privatnost"]')) {
   link.addEventListener('click', () => { document.querySelector(link.hash).open = true; });
+}
+const sideOptions = ['Bez bočnog dijela', 'Lijevo', 'Desno', 'Obostrano'];
+for (const top of [0, 1]) {
+  for (const [side, label] of sideOptions.entries()) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.side = side;
+    button.dataset.top = top;
+    const diagram = document.createElement('span');
+    diagram.className = 'door-diagram';
+    diagram.setAttribute('aria-hidden', 'true');
+    diagram.append(document.createElement('i'));
+    button.append(diagram, top ? label + ' + nadsvjetlo' : label);
+    button.addEventListener('click', () => {
+      get('side').selectedIndex = side;
+      get('top').selectedIndex = top;
+      update();
+    });
+    get('layouts').append(button);
+  }
 }
 selectLine();
 
@@ -180,6 +229,7 @@ function showStep(index, focus = false) {
   }
   back.hidden = index === 0;
   next.hidden = index === steps.length - 1;
+  get('step-download').hidden = !next.hidden;
   get('step-label').textContent = 'Korak ' + (index + 1) + ' od ' + steps.length;
   progress.value = index + 1;
   if (focus) steps[index].querySelector('legend').focus();
@@ -199,3 +249,8 @@ function moveStep(direction) {
 back.addEventListener('click', () => moveStep(-1));
 next.addEventListener('click', () => moveStep(1));
 showStep(0);
+
+const formObserver = new IntersectionObserver(([entry]) => {
+  document.body.classList.toggle('config-in-view', entry.isIntersecting);
+}, { rootMargin: '-80px 0px -90px 0px' });
+formObserver.observe(form);
