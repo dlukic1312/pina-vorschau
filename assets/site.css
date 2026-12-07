@@ -305,3 +305,8 @@ body.mobile-preview .config .preview:not(:has(.facade[open])) img{height:clamp(6
 body.mobile-preview .config .preview:not(:has(.facade[open]))>p{font-size:.72rem;margin:.25rem 0}
 body.mobile-preview .config .preview:not(:has(.facade[open])) .facade{padding:.25rem 0}
 body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
+
+.door-views { display: flex; gap: .75rem; margin-block: .75rem; }
+.door-views[hidden] { display: none; }
+.door-views button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
+#marlex-details summary { cursor: pointer; }

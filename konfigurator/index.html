@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=9">
-<script src="../assets/site.js?v=8" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=marlex25">
+<script src="../assets/site.js?v=marlex25-main" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -19,7 +19,7 @@
 <a class="header-contact" href="../kontakt/">Kontakt</a>
 </div></header>
 <main id="sadrzaj"><section class="config section" id="konfigurator"><div class="wrap"><div class="config-heading"><h1>Konfigurator ulaznih vrata</h1><a href="../kolekcije/">← Sve kolekcije</a></div>
-<div class="config-grid"><figure class="preview"><img id="door" src="../assets/058.webp" alt="Kataloški prikaz modela TYP 058"><figcaption id="caption">TYP 058 · Kataloški prikaz</figcaption><p>Fotografija prikazuje katalošku izvedbu. Odabrane opcije navedene su u sažetku.</p>
+<div class="config-grid"><figure class="preview"><img id="door" src="../assets/marlex/ma01-izvana.webp" alt="Vanjski prikaz modela MA01"><figcaption id="caption">MA01 · Vanjski prikaz</figcaption><div id="door-views" class="door-views" role="group" aria-label="Prikaz vrata" hidden><button type="button" class="button secondary" id="door-outside" aria-pressed="true">Izvana</button><button type="button" class="button secondary" id="door-inside" aria-pressed="false">Iznutra</button></div><details id="marlex-details" hidden><summary>Tehnički podaci</summary><p id="marlex-specs"></p><p id="marlex-hardware-note"></p></details><p>Fotografija prikazuje katalošku izvedbu. Odabrane opcije navedene su u sažetku.</p>
 <details class="facade" id="fasada"><summary>Pogledajte vrata na svojoj kući</summary>
 <div class="photo-picker" role="group" aria-labelledby="facade-label">
 <strong id="facade-label">Fotografija kuće</strong>
@@ -45,7 +45,7 @@
 <li><button type="button" data-go-step="3" disabled><span aria-hidden="true">4</span> Sažetak</button></li>
 </ol>
 <fieldset data-step><legend tabindex="-1">Model</legend><div class="fields">
-<label>Kolekcija<select id="line"><option value="soldo">PINA</option><option value="pirnar">PINA Premium</option></select></label>
+<label>Kolekcija<select id="line"><option value="pina">PINA</option></select></label>
 <label>Model<select id="model"></select></label>
 </div><div class="models" id="models" role="group" aria-label="Kataloške fotografije modela"></div></fieldset>
 <fieldset data-step><legend tabindex="-1">Mjere i izgled</legend><div class="fields">
@@ -64,6 +64,8 @@
 </div></fieldset>
 <fieldset data-step><legend tabindex="-1">Oprema</legend><div class="fields">
 <label>Rukohvat<select id="handle"><option>Prema modelu</option><option>Okrugli</option><option>Crni</option></select></label>
+<label id="inside-handle-label" hidden>Unutarnja kvaka<select id="inside-handle"></select></label>
+<label id="lock-type-label" hidden>Sustav zaključavanja<select id="lock-type"></select></label>
 <label>Otključavanje<select id="access"><option>Ključ</option><option>Čitač otiska prsta</option><option>Motorička brava</option></select></label>
 </div><label class="check"><input type="checkbox" id="rc2"> Želim provjeru izvedbe RC2</label>
 <p class="hint">Dostupnost opcija, dimenzije i razred RC2 potvrđuju se za kompletnu izvedbu.</p>

@@ -51,13 +51,17 @@ function downloadText(content, filename) {
 
 
 if (get('config-form')) {
+  const marlexColors = ["80077","80077","FS 7016","Noir 2100 Sablé","Noir 2100 Sablé","FS 8019","FS 9005","FS 1015","FS 3004","FS 7016","90147","FS 9016","FS 9016"];
+  const marlexModels = Object.fromEntries(marlexColors.map((color, index) => {
+    const number = index + 1;
+    return ['ma' + String(number).padStart(2, '0'), {number, color}];
+  }));
+  const marlexEntries = Object.keys(marlexModels).map((id) => [id, id.toUpperCase()]);
   const modelsByLine = {
-    soldo: [['058', 'TYP 058'], ['001', 'TYP 001'], ['057', 'TYP 057'], ['e01', 'TYP E01-ESG'], ['069', 'TYP 069'], ['068', 'TYP 068']],
-    pirnar: [['ma01', 'MA01'], ['ma02', 'MA02'], ['ma03', 'MA03'], ['ma04', 'MA04']],
+    pina: marlexEntries,
   };
   const colorsByLine = {
-    soldo: ['Prema modelu', 'RAL 9016', 'RAL 7016', 'RAL 9005', 'DB703', 'Druga boja prema dogovoru'],
-    pirnar: ['Prema modelu', 'FS 2900', 'FS 7016', 'FS 2100', 'Druga boja prema dogovoru'],
+    pina: ['Prema modelu', 'RAL 9016', 'RAL 7016', 'RAL 9005', 'DB703', 'Druga boja prema dogovoru'],
   };
   const swatchCodes = {
     'RAL 9016': 'white',
@@ -77,6 +81,68 @@ if (get('config-form')) {
     select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
   }
 
+  const facadeDoor = new Image();
+  let configuredModel;
+  let interiorView = false;
+  const genericHandles = Array.from(get('handle').options, (option) => option.text);
+  const genericGlazing = Array.from(get('glazing').options, (option) => option.text);
+  const genericAccess = Array.from(get('access').options, (option) => option.text);
+
+  function chooseOptions(id, choices) {
+    fillOptions(get(id), choices.map((choice) => [choice, choice]));
+  }
+
+  function imageFor(key, inside = false) {
+    const path = marlexModels[key]
+      ? 'marlex/' + key + (inside ? '-unutra.webp' : '-izvana.webp')
+      : key + '.webp';
+    return new URL(path, assetDirectory).href;
+  }
+
+  function setModelOptions() {
+    const marlex = marlexModels[model.value];
+    const isMarlex = Boolean(marlex);
+    get('system-label').hidden = isMarlex;
+    get('marlex-details').hidden = !isMarlex;
+    get('door-views').hidden = !isMarlex;
+    get('inside-handle-label').hidden = !isMarlex;
+    get('lock-type-label').hidden = !isMarlex;
+    const colors = marlex
+      ? ['Prema modelu', marlex.color, 'Druga boja prema dogovoru']
+      : colorsByLine[line.value];
+    chooseOptions('finish', colors);
+    const enabledColors = colors.filter((color) => swatchCodes[color]);
+    for (const swatch of get('swatches').children) {
+      swatch.hidden = !enabledColors.includes(swatch.dataset.color);
+    }
+    const exterior = marlex?.number === 1
+      ? ['9617', '9617 LUX', 'Okrugli rukohvat', 'Pravokutni rukohvat']
+      : [4, 13].includes(marlex?.number)
+        ? ['Kvaka 6022', 'Kvaka 6039', 'Okrugli rukohvat', 'Pravokutni rukohvat']
+        : ['Okrugli rukohvat', 'Pravokutni rukohvat', 'Okrugli rukohvat LUX', 'Pravokutni rukohvat LUX'];
+    chooseOptions('handle', isMarlex ? ['Prema modelu', ...exterior] : genericHandles);
+    chooseOptions('inside-handle', ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022']);
+    const locks = ['Armo', 'Armo Max', 'Armo Comfort'];
+    if ([2, 3, 4, 10].includes(marlex?.number)) locks.push('Armo Comfort Electro');
+    chooseOptions('lock-type', ['Prema modelu', ...locks]);
+    chooseOptions('access', isMarlex ? ['Ključ', 'Čitač otiska prsta'] : genericAccess);
+    const hasPanelGlass = [5, 6, 7, 8, 9, 10, 11, 13].includes(marlex?.number);
+    chooseOptions('glazing', isMarlex
+      ? ['Prema modelu', ...(hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru'] : [])]
+      : genericGlazing);
+    if (marlex) {
+      const shownColors = marlex.number === 6 ? marlex.color + ' / FS 9016 (krilo iznutra)' : marlex.color;
+      get('marlex-specs').textContent =
+        'Profil: CarbonCore LEVEL. Referentne vanjske mjere: 1100 × 2200 mm. ' +
+        'Krilo: 962 × 2131 mm. Otvaranje prema unutra (DIN lijevo ili desno). ' +
+        'Boja prikazane izvedbe: ' + shownColors + '.';
+      get('marlex-hardware-note').textContent = 'WeatherSeal, standardna ili nadograđena izolacija. ' +
+        'Sigurnosni paket RC2 ovisi o kompletnoj izvedbi.';
+    }
+    interiorView = false;
+    facadeDoor.src = imageFor(model.value);
+  }
+
   function selectLine() {
     const available = modelsByLine[line.value];
     fillOptions(model, available);
@@ -93,14 +159,13 @@ if (get('config-form')) {
       });
       return button;
     }));
-    get('system-label').hidden = line.value !== 'soldo';
     get('system').selectedIndex = 0;
     get('models').replaceChildren(...available.map(([key, label]) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.model = key;
       const image = new Image();
-      image.src = new URL(key + '.webp', assetDirectory);
+      image.src = imageFor(key);
       image.alt = '';
       button.append(image, label);
       button.addEventListener('click', () => {
@@ -114,9 +179,20 @@ if (get('config-form')) {
 
   function update() {
     const label = model.selectedOptions[0].textContent;
-    door.src = new URL(model.value + '.webp', assetDirectory);
-    door.alt = 'Kataloški prikaz modela ' + label;
-    get('caption').textContent = label + ' · Kataloški prikaz';
+    if (configuredModel !== model.value) {
+      const previousWasMarlex = Boolean(marlexModels[configuredModel]);
+      configuredModel = model.value;
+      if (previousWasMarlex || marlexModels[configuredModel] || !facadeDoor.src) setModelOptions();
+      else facadeDoor.src = imageFor(model.value);
+    }
+    const marlex = marlexModels[model.value];
+    const viewLabel = interiorView ? 'Unutarnji prikaz' : 'Vanjski prikaz';
+    const src = imageFor(model.value, interiorView);
+    if (door.src !== src) door.src = src;
+    door.alt = (marlex ? viewLabel : 'Kataloški prikaz') + ' modela ' + label;
+    get('caption').textContent = label + ' · ' + (marlex ? viewLabel : 'Kataloški prikaz');
+    get('door-outside').setAttribute('aria-pressed', String(!interiorView));
+    get('door-inside').setAttribute('aria-pressed', String(interiorView));
     for (const tile of get('models').children) {
       tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
     }
@@ -133,15 +209,19 @@ if (get('config-form')) {
       'Širina: ' + (get('width').value ? get('width').value + ' mm' : 'prema izmjeri'),
       'Visina: ' + (get('height').value ? get('height').value + ' mm' : 'prema izmjeri'),
     ];
-    if (line.value === 'soldo') lines.push('Sustav: ' + get('system').value);
+    if (marlex) lines.push('Sustav: CarbonCore LEVEL');
+    else lines.push('Sustav: ' + get('system').value);
     lines.push('Smjer otvaranja: ' + get('direction').value, 'Boja: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
       'Nadsvjetlo: ' + get('top').value, 'Rukohvat: ' + get('handle').value,
       'Otključavanje: ' + get('access').value);
+    if (marlex) lines.push('Unutarnja kvaka: ' + get('inside-handle').value, 'Sustav zaključavanja: ' + get('lock-type').value);
     if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
     get('summary').textContent = lines.join('\n');
     get('status').textContent = '';
   }
 
+  get('door-outside').addEventListener('click', () => { interiorView = false; update(); });
+  get('door-inside').addEventListener('click', () => { interiorView = true; update(); });
   form.addEventListener('input', (event) => {
     if (event.target === line) selectLine();
     else update();
@@ -203,14 +283,14 @@ if (get('config-form')) {
   function renderFacade() {
     if (!facadePhoto) return;
     context.drawImage(facadePhoto, 0, 0, canvas.width, canvas.height);
-    if (!door.complete || !door.naturalWidth) return;
-    const aspect = door.naturalWidth / door.naturalHeight;
+    if (!facadeDoor.complete || !facadeDoor.naturalWidth) return;
+    const aspect = facadeDoor.naturalWidth / facadeDoor.naturalHeight;
     const maxHeight = Math.min(canvas.height, canvas.width / aspect);
     const height = maxHeight * Number(get('facade-size').value) / 100;
     const width = height * aspect;
     const x = (canvas.width - width) * Number(get('facade-x').value) / 100;
     const y = (canvas.height - height) * Number(get('facade-y').value) / 100;
-    context.drawImage(door, x, y, width, height);
+    context.drawImage(facadeDoor, x, y, width, height);
   }
 
   photoInput.addEventListener('change', async () => {
@@ -250,7 +330,7 @@ if (get('config-form')) {
       URL.revokeObjectURL(url);
     }
   });
-  door.addEventListener('load', renderFacade);
+  facadeDoor.addEventListener('load', renderFacade);
   for (const slider of ['facade-x', 'facade-y', 'facade-size']) {
     get(slider).addEventListener('input', renderFacade);
   }
