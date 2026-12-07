@@ -411,3 +411,23 @@ body.mobile-preview .config .preview { position: static; }
 .photo-attachment input[type="checkbox"] { width: auto; margin: 0; }
 .config .photo-attachment .hint { margin-block: .6rem 0; }
 .photo-attachment [role="status"]:empty { display: none; }
+
+.test-notice {
+  padding: .8rem 1rem;
+  border: 1px solid #8a783f;
+  border-radius: .3rem;
+  background: #fff3cc;
+  color: #172130;
+}
+.test-receipt {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #e8f4eb;
+  border: 1px solid #4d785b;
+  color: #172130;
+}
+.test-receipt h2 { margin: 0 0 .45rem; font-size: 1.15rem; }
+.test-receipt pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.test-receipt ul { display: flex; gap: .75rem; flex-wrap: wrap; padding: 0; list-style: none; }
+.test-receipt ul:empty { display: none; }
+.test-receipt img { display: block; width: 7rem; height: 5rem; object-fit: contain; }

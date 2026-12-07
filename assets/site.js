@@ -6,6 +6,7 @@ const siteRoot = new URL('../', assetDirectory);
 const attachmentKey = siteRoot.pathname + 'pina-door-configuration';
 const photoAttachmentKey = attachmentKey + '-photos';
 const photoNames = {outside: 'pina-fasada.jpg', inside: 'pina-interijer.jpg'};
+const testSubmission = new URLSearchParams(location.search).get('test-upita') === '1';
 const forcedMobile = document.body.classList.contains('mobile-preview') ||
   new URLSearchParams(location.search).get('ansicht') === 'mobil';
 
@@ -514,9 +515,11 @@ if (get('config-form')) {
   }
   showStep(0);
 
+  get('config-test-notice').hidden = !testSubmission;
   document.body.classList.add('config-in-view');
   get('attach-config').addEventListener('click', () => {
     const target = new URL('kontakt/', siteRoot);
+    if (testSubmission) target.searchParams.set('test-upita', '1');
     preserveMobile(target);
     const summary = get('summary').textContent;
     const hash = new URLSearchParams();
@@ -553,6 +556,37 @@ if (get('contact-form')) {
   const submitButton = get('contact-send');
   const downloadButton = get('contact-download');
   const fragment = new URLSearchParams(location.hash.slice(1));
+  const testReceipt = get('test-receipt');
+  const testTitle = get('test-receipt-title');
+  const receiptFiles = get('test-receipt-files');
+  const receiptUrls = [];
+  get('contact-test-notice').hidden = !testSubmission;
+
+  function clearTestReceipt() {
+    testReceipt.hidden = true;
+    receiptFiles.replaceChildren();
+    for (const url of receiptUrls.splice(0)) URL.revokeObjectURL(url);
+  }
+
+  function showTestReceipt(body, attachments) {
+    clearTestReceipt();
+    get('test-receipt-details').textContent = body;
+    get('test-receipt-empty').hidden = Object.keys(attachments).length > 0;
+    for (const [side, data] of Object.entries(attachments)) {
+      const file = new Blob([Uint8Array.from(atob(data), (character) => character.charCodeAt(0))],
+        {type: 'image/jpeg'});
+      const url = URL.createObjectURL(file);
+      receiptUrls.push(url);
+      const item = document.createElement('li');
+      const img = new Image();
+      img.src = url;
+      img.alt = side === 'outside' ? 'Fotografija fasade' : 'Fotografija interijera';
+      item.append(img, photoNames[side]);
+      receiptFiles.append(item);
+    }
+    testReceipt.hidden = false;
+    testTitle.focus();
+  }
   let photos = {};
   const photoToken = fragment.get('fotografije');
   if (photoToken) {
@@ -576,6 +610,13 @@ if (get('contact-form')) {
   }
 
   function updateContactActions() {
+    if (testSubmission) {
+      submitButton.textContent = 'Pošalji probni upit';
+      downloadButton.hidden = true;
+      get('email-app-hint').hidden = true;
+      get('email-file-hint').hidden = true;
+      return;
+    }
     const hasPhotos = Boolean(Object.keys(chosenPhotos()).length);
     submitButton.textContent = hasPhotos ? 'Preuzmi e-poštu s fotografijama ↓' : 'Otvori e-poštu ↗';
     downloadButton.hidden = hasPhotos;
@@ -620,11 +661,15 @@ if (get('contact-form')) {
     attachment.hidden = true;
     contactConfig.textContent = '';
     photos = {};
+    if (testSubmission) clearTestReceipt();
     photoReview.hidden = true;
     updateContactActions();
     get('contact-message').focus();
   });
-  contactForm.addEventListener('input', () => { contactStatus.textContent = ''; });
+  contactForm.addEventListener('input', () => {
+    contactStatus.textContent = '';
+    if (testSubmission && !testReceipt.hidden) clearTestReceipt();
+  });
   contactForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const name = get('contact-name').value.trim();
@@ -637,13 +682,22 @@ if (get('contact-form')) {
     const lines = ['PINA Aluplan Vrata', '', 'Ime: ' + name, 'E-pošta: ' + email, '', message];
     if (!attachment.hidden) lines.push('', 'Konfiguracija:', contactConfig.textContent);
     const body = lines.join('\n');
+    const attachments = chosenPhotos();
+    if (testSubmission) {
+      if (attachment.hidden) {
+        contactStatus.textContent = 'Vratite se u konfigurator i odaberite vrata za probni upit.';
+        return;
+      }
+      showTestReceipt(body, attachments);
+      contactStatus.textContent = '';
+      return;
+    }
     if (event.submitter === get('contact-download')) {
       downloadText(body + '\n', 'pina-upit.txt');
       contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
       return;
     }
     const subject = attachment.hidden ? 'PINA – upit' : 'PINA – upit za konfigurirana vrata';
-    const attachments = chosenPhotos();
     if (Object.keys(attachments).length) {
       downloadEmail(subject, body, attachments);
       contactStatus.textContent = 'Datoteka s fotografijama je pripremljena. Otvorite je u programu za e-poštu i pošaljite upit.';
