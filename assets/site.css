@@ -213,3 +213,46 @@ body.mobile-preview footer{padding-bottom:0}
 .photo-picker{display:grid;gap:.45rem;margin-top:.7rem}
 .photo-picker .view{min-height:44px;justify-self:start}
 .photo-picker span{font-size:.9rem;overflow-wrap:anywhere}
+
+/* Home, collections and configuration flow */
+.pina-hero{background:#161b22;color:#f1f4f7}
+.pina-hero .hero-grid{grid-template-columns:1.04fr 1fr;gap:4%;padding:clamp(2rem,4vw,4.5rem) 0}
+.pina-hero h1{font-size:clamp(3.2rem,6.6vw,6.1rem);letter-spacing:-.055em;line-height:1}
+.pina-hero .intro{color:#d0dbe4}
+.pina-hero .plain{color:#f1f4f7}
+.pina-hero .hero-product{background:linear-gradient(145deg,#eeefec,#d9dedf);color:#182330;padding:clamp(1rem,3vw,2.4rem);text-align:left}
+.pina-hero .hero-product img{height:clamp(250px,28vw,440px);width:100%;object-fit:contain;mix-blend-mode:multiply}
+.hero-product figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:.7rem;border-top:1px solid #aeb8bf;padding-top:.7rem}
+.hero-product figcaption a{font-weight:700}
+.home-lines a{grid-template-columns:minmax(80px,32%) 1fr;align-items:center;padding:clamp(.65rem,2vw,1.35rem);gap:clamp(.6rem,2vw,1.5rem)}
+.home-lines img{display:block;width:100%;height:clamp(100px,13vw,160px);object-fit:contain;background:#f3f4f1}
+.home-lines p{margin:.45rem 0 .75rem;font-size:.95rem}
+.home-lines span{font-weight:700}
+.project-band{background:#e8eef2;padding:2.6rem 0}
+.project-band .wrap{display:flex;align-items:center;justify-content:space-between;gap:1.3rem}
+.project-band h2{font-size:clamp(1.7rem,3.8vw,2.65rem);margin:0}
+.project-band p{margin:.5rem 0 0}
+.collection-intro{margin:1rem 0 0}
+.config-heading{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.config-heading h1{font-size:clamp(2rem,4.5vw,4rem)}
+.config-heading a{color:#b8dafa;font-size:.9rem;white-space:nowrap}
+.step-counter{margin:0 0 .5rem;color:#c3ceda;font-size:.85rem}
+.step-list{list-style:none;padding:0;margin:0 0 1.15rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+.step-list button{display:grid;justify-items:center;align-content:center;gap:.22rem;width:100%;min-height:60px;height:100%;padding:.28rem .12rem;background:#222a34;border:1px solid #536170;color:#eef6ff;font:inherit;font-size:.75rem;line-height:1.15;cursor:pointer}
+.step-list button span{font-weight:750}
+.step-list button[aria-current=step]{background:#0d5079;border-color:#83c8f6}
+.step-list button:disabled{background:transparent;color:#acb8c5;cursor:default}
+.config #attach-config{background:#0872b1;color:white}
+.step-actions #step-download{margin-inline-start:auto}
+@media (max-width:760px){
+  .pina-hero .hero-grid{grid-template-columns:1fr;gap:1.35rem}
+  .pina-hero h1{font-size:clamp(2.6rem,10vw,4rem)}
+  .pina-hero .hero-product img{height:clamp(185px,54vw,295px)}
+  .project-band .wrap,.config-heading{align-items:flex-start;flex-direction:column}
+  .config-in-view footer{padding-bottom:5rem}
+}
+body.mobile-preview .pina-hero .hero-grid{grid-template-columns:1fr;gap:1.35rem}
+body.mobile-preview .pina-hero h1{font-size:clamp(2.6rem,10vw,4rem)}
+body.mobile-preview .pina-hero .hero-product img{height:225px}
+body.mobile-preview .project-band .wrap,body.mobile-preview .config-heading{align-items:flex-start;flex-direction:column}
+body.mobile-preview.config-in-view footer{padding-bottom:5rem}

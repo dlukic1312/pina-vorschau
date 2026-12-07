@@ -149,7 +149,7 @@ if (get('config-form')) {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (activeStep !== steps.length - 1) {
-      moveStep(1);
+      goToStep(activeStep + 1);
       return;
     }
     const content = 'PINA Aluplan Vrata\nŽeljena konfiguracija za ponudu\n\n' +
@@ -187,6 +187,7 @@ if (get('config-form')) {
     update();
   }
 
+  if (location.hash === '#fasada') get('fasada').open = true;
   const photoInput = get('facade-file');
   const photoPicker = get('facade-pick');
   const photoFileName = get('facade-file-name');
@@ -267,8 +268,9 @@ if (get('config-form')) {
   const steps = [...form.querySelectorAll('[data-step]')];
   const back = get('step-back');
   const next = get('step-next');
-  const progress = get('step-progress');
+  const stepButtons = [...form.querySelectorAll('[data-go-step]')];
   let activeStep = 0;
+  let furthestStep = 0;
 
   function showStep(index, focus = false) {
     activeStep = index;
@@ -279,23 +281,33 @@ if (get('config-form')) {
     next.hidden = index === steps.length - 1;
     get('step-download').hidden = !next.hidden;
     get('step-label').textContent = 'Korak ' + (index + 1) + ' od ' + steps.length;
-    progress.value = index + 1;
+    furthestStep = Math.max(furthestStep, index);
+    for (const [position, button] of stepButtons.entries()) {
+      button.disabled = position > furthestStep;
+      if (position === index) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    }
     if (focus) steps[index].querySelector('legend').focus();
   }
 
-  function moveStep(direction) {
-    const target = activeStep + direction;
+  function goToStep(target) {
     if (target < 0 || target >= steps.length) return;
-    if (direction > 0) {
-      for (const field of steps[activeStep].querySelectorAll('input, select')) {
-        if (!field.reportValidity()) return;
+    for (let index = activeStep; index < target; index++) {
+      const invalid = steps[index].querySelector(':invalid');
+      if (invalid) {
+        showStep(index);
+        invalid.reportValidity();
+        return;
       }
     }
     showStep(target, true);
   }
 
-  back.addEventListener('click', () => moveStep(-1));
-  next.addEventListener('click', () => moveStep(1));
+  back.addEventListener('click', () => goToStep(activeStep - 1));
+  next.addEventListener('click', () => goToStep(activeStep + 1));
+  for (const [index, button] of stepButtons.entries()) {
+    button.addEventListener('click', () => goToStep(index));
+  }
   showStep(0);
 
   document.body.classList.add('config-in-view');
