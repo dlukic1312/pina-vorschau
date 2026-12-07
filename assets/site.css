@@ -404,3 +404,10 @@ body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 .door-panel .facade [role="status"]:empty { display: none; }
 
 body.mobile-preview .config .preview { position: static; }
+
+.photo-attachment { margin: 1rem 0; padding: .8rem 1rem; }
+.photo-attachment label { display: flex; align-items: center; gap: .55rem; margin-block: .4rem; }
+.photo-attachment label[hidden], .photo-attachment button[hidden], .photo-attachment[hidden], .contact-form .actions [hidden] { display: none; }
+.photo-attachment input[type="checkbox"] { width: auto; margin: 0; }
+.config .photo-attachment .hint { margin-block: .6rem 0; }
+.photo-attachment [role="status"]:empty { display: none; }

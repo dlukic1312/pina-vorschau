@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=marlex-views-1">
-<script src="../assets/site.js?v=marlex-views-1" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=marlex-photos-2">
+<script src="../assets/site.js?v=marlex-photos-2" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -118,7 +118,14 @@
 </div><label class="check"><input type="checkbox" id="rc2"> Želim provjeru izvedbe RC2</label>
 <p class="hint">Dostupnost opcija, dimenzije i razred RC2 potvrđuju se za kompletnu izvedbu.</p>
 </fieldset>
-<fieldset data-step><legend tabindex="-1">Sažetak konfiguracije</legend><pre id="summary"></pre><button class="button" type="button" id="attach-config">Pripremite upit <span aria-hidden="true">↗</span></button><p id="status" role="status"></p></fieldset>
+<fieldset data-step><legend tabindex="-1">Sažetak konfiguracije</legend><pre id="summary"></pre><fieldset class="photo-attachment" id="photo-attachment-options" hidden>
+<legend>Želite li priložiti fotografije?</legend>
+<label hidden><input id="include-outside" type="checkbox"> Priloži fotografiju fasade</label>
+<label hidden><input id="include-inside" type="checkbox"> Priloži fotografiju interijera</label>
+<p class="hint">Odabrane fotografije dodat će se upitu koji možete preuzeti kao e-poštu.</p>
+<p id="photo-attachment-status" role="status"></p>
+</fieldset>
+<button class="button" type="button" id="attach-config">Pripremite upit <span aria-hidden="true">↗</span></button><p id="status" role="status"></p></fieldset>
 <div class="step-actions">
 <button id="step-back" class="view" type="button" hidden>← Natrag</button>
 <button id="step-next" class="button" type="button">Dalje →</button>

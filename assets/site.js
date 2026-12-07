@@ -4,6 +4,8 @@ const get = (id) => document.getElementById(id);
 const assetDirectory = new URL('.', document.currentScript.src);
 const siteRoot = new URL('../', assetDirectory);
 const attachmentKey = siteRoot.pathname + 'pina-door-configuration';
+const photoAttachmentKey = attachmentKey + '-photos';
+const photoNames = {outside: 'pina-fasada.jpg', inside: 'pina-interijer.jpg'};
 const forcedMobile = document.body.classList.contains('mobile-preview') ||
   new URLSearchParams(location.search).get('ansicht') === 'mobil';
 
@@ -40,15 +42,48 @@ document.addEventListener('click', (event) => {
   if (!event.target.closest('.site-header')) setMenu(false);
 });
 
-function downloadText(content, filename) {
-  const file = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}));
+function downloadFile(content, filename, type) {
+  const url = URL.createObjectURL(new Blob([content], {type}));
   const link = document.createElement('a');
-  link.href = file;
+  link.href = url;
   link.download = filename;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(file), 30000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function downloadText(content, filename) {
+  downloadFile(content, filename, 'text/plain;charset=utf-8');
+}
+
+function base64Text(text) {
+  const bytes = new TextEncoder().encode(text);
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
+}
+
+function downloadEmail(subject, body, photos) {
+  const boundary = 'pina-' + crypto.randomUUID();
+  const lines = [
+    'To: info@alupina.com',
+    'Subject: =?UTF-8?B?' + base64Text(subject) + '?=',
+    'X-Unsent: 1',
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/mixed; boundary="' + boundary + '"',
+    '',
+    '--' + boundary,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    ...base64Text(body).match(/.{1,76}/g),
+  ];
+  for (const [side, data] of Object.entries(photos)) {
+    const filename = photoNames[side];
+    lines.push('', '--' + boundary, 'Content-Type: image/jpeg',
+      'Content-Transfer-Encoding: base64', 'Content-Disposition: attachment; filename="' + filename + '"',
+      '', ...data.match(/.{1,76}/g));
+  }
+  lines.push('', '--' + boundary + '--', '');
+  downloadFile(lines.join('\r\n'), 'pina-upit.eml', 'message/rfc822');
+}
 
 if (get('config-form')) {
   const marlexColors = ["80077","80077","FS 7016","Noir 2100 Sablé","Noir 2100 Sablé","FS 8019","FS 9005","FS 1015","FS 3004","FS 7016","90147","FS 9016","FS 9016"];
@@ -295,8 +330,27 @@ if (get('config-form')) {
     get('interijer').open = true;
   }
 
+  const selectedPhotoSources = {};
+  const photoOptions = get('photo-attachment-options');
+  function updatePhotoOptions() {
+    photoOptions.hidden = !Object.keys(selectedPhotoSources).length;
+  }
+
+  function preparePhoto(image) {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.78).split(',')[1];
+  }
+
   for (const [side, doorImage] of Object.entries(doorViews)) {
     const input = get(side + '-file');
+    const photoOption = get('include-' + side);
     const picker = get(side + '-pick');
     const name = get(side + '-file-name');
     const controls = get(side + '-controls');
@@ -355,6 +409,10 @@ if (get('config-form')) {
         canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
         photo = image;
         name.textContent = file.name;
+        selectedPhotoSources[side] = image;
+        photoOption.closest('label').hidden = false;
+        photoOption.checked = false;
+        updatePhotoOptions();
         controls.hidden = false;
         render();
       } catch {
@@ -397,6 +455,10 @@ if (get('config-form')) {
 
     get(side + '-clear').addEventListener('click', () => {
       ++photoRequest;
+      delete selectedPhotoSources[side];
+      photoOption.checked = false;
+      photoOption.closest('label').hidden = true;
+      updatePhotoOptions();
       photo = undefined;
       drag = undefined;
       context.clearRect(0, 0, canvas.width, canvas.height);
@@ -457,11 +519,26 @@ if (get('config-form')) {
     const target = new URL('kontakt/', siteRoot);
     preserveMobile(target);
     const summary = get('summary').textContent;
+    const hash = new URLSearchParams();
+    const included = Object.keys(selectedPhotoSources).filter((side) => get('include-' + side).checked);
+    if (included.length) {
+      try {
+        const token = crypto.randomUUID();
+        const photos = Object.fromEntries(included.map((side) => [side, preparePhoto(selectedPhotoSources[side])]));
+        sessionStorage.setItem(photoAttachmentKey, JSON.stringify({token, photos}));
+        hash.set('fotografije', token);
+      } catch {
+        get('photo-attachment-status').textContent =
+          'Fotografije nisu dodane. Dopustite pohranu u pregledniku ili nastavite bez fotografija.';
+        return;
+      }
+    }
     try {
       sessionStorage.setItem(attachmentKey, summary);
     } catch {
-      target.hash = new URLSearchParams({konfiguracija: summary}).toString();
+      hash.set('konfiguracija', summary);
     }
+    if (hash.size) target.hash = hash.toString();
     location.assign(target);
   });
 }
@@ -471,6 +548,55 @@ if (get('contact-form')) {
   const attachment = get('attached-config');
   const contactConfig = get('contact-config');
   const contactStatus = get('contact-status');
+
+  const photoReview = get('contact-photos');
+  const submitButton = get('contact-send');
+  const downloadButton = get('contact-download');
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  let photos = {};
+  const photoToken = fragment.get('fotografije');
+  if (photoToken) {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(photoAttachmentKey));
+      if (draft?.token === photoToken) {
+        photos = Object.fromEntries(Object.keys(photoNames).flatMap((side) => {
+          const image = draft.photos?.[side];
+          return typeof image === 'string' && image.length <= 1_500_000 && /^[A-Za-z0-9+/=]+$/.test(image)
+            ? [[side, image]] : [];
+        }));
+      }
+    } catch {
+      // The email and text actions are still available.
+    }
+    if (!Object.keys(photos).length) contactStatus.textContent = 'Fotografije nisu dostupne u ovoj kartici.';
+  }
+
+  function chosenPhotos() {
+    return Object.fromEntries(Object.entries(photos).filter(([side]) => get('send-' + side).checked));
+  }
+
+  function updateContactActions() {
+    const hasPhotos = Boolean(Object.keys(chosenPhotos()).length);
+    submitButton.textContent = hasPhotos ? 'Preuzmi e-poštu s fotografijama ↓' : 'Otvori e-poštu ↗';
+    downloadButton.hidden = hasPhotos;
+    get('email-app-hint').hidden = hasPhotos;
+    get('email-file-hint').hidden = !hasPhotos;
+  }
+
+  for (const side of Object.keys(photos)) {
+    const input = get('send-' + side);
+    input.closest('label').hidden = false;
+    input.checked = true;
+    input.addEventListener('change', updateContactActions);
+    const downloadPhoto = get('save-' + side);
+    downloadPhoto.hidden = false;
+    downloadPhoto.addEventListener('click', () => {
+      const bytes = Uint8Array.from(atob(photos[side]), (character) => character.charCodeAt(0));
+      downloadFile(bytes, photoNames[side], 'image/jpeg');
+    });
+  }
+  photoReview.hidden = !Object.keys(photos).length;
+  updateContactActions();
 
   let savedConfig = new URLSearchParams(location.hash.slice(1)).get('konfiguracija');
   try {
@@ -485,6 +611,7 @@ if (get('contact-form')) {
 
   get('remove-config').addEventListener('click', () => {
     try {
+      if (photoToken) sessionStorage.removeItem(photoAttachmentKey);
       sessionStorage.removeItem(attachmentKey);
     } catch {
       // The configuration remains removable from the current page.
@@ -492,6 +619,9 @@ if (get('contact-form')) {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     attachment.hidden = true;
     contactConfig.textContent = '';
+    photos = {};
+    photoReview.hidden = true;
+    updateContactActions();
     get('contact-message').focus();
   });
   contactForm.addEventListener('input', () => { contactStatus.textContent = ''; });
@@ -513,6 +643,12 @@ if (get('contact-form')) {
       return;
     }
     const subject = attachment.hidden ? 'PINA – upit' : 'PINA – upit za konfigurirana vrata';
+    const attachments = chosenPhotos();
+    if (Object.keys(attachments).length) {
+      downloadEmail(subject, body, attachments);
+      contactStatus.textContent = 'Datoteka s fotografijama je pripremljena. Otvorite je u programu za e-poštu i pošaljite upit.';
+      return;
+    }
     const emailDraft = 'mailto:info@alupina.com?subject=' + encodeURIComponent(subject) +
       '&body=' + encodeURIComponent(body);
     if (emailDraft.length > 7000) {
