@@ -310,3 +310,49 @@ body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 .door-views[hidden] { display: none; }
 .door-views button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
 #marlex-details summary { cursor: pointer; }
+
+.config .option-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.4rem), 1fr));
+  gap: .55rem;
+}
+.config .option-samples[hidden],
+.config .sample-section:has(.option-samples[hidden]) { display: none; }
+.option-samples button {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: .35rem;
+  padding: .35rem;
+  overflow-wrap: anywhere;
+  border: 1px solid #8795a4;
+  border-radius: 4px;
+  background: #172029;
+  color: #f1f4f7;
+  font-size: .79rem;
+  cursor: pointer;
+}
+.option-samples img {
+  display: block;
+  width: 100%;
+  height: 5.2rem;
+  object-fit: contain;
+  border-radius: 2px;
+  background: #373737;
+}
+.finish-samples img { height: 2.8rem; object-fit: cover; }
+.sample-title {
+  margin: .45rem 0;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.hardware-reference summary { cursor: pointer; }
+.hardware-reference-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .75rem;
+  margin-top: .6rem;
+}
+.hardware-reference-images figure { margin: 0; }
+.hardware-reference-images img { width: 100%; height: 8rem; object-fit: contain; background: #373737; }
+.hardware-reference-images figcaption { font-size: .79rem; }

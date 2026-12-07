@@ -60,17 +60,26 @@ if (get('config-form')) {
   const modelsByLine = {
     pina: marlexEntries,
   };
-  const colorsByLine = {
-    pina: ['Prema modelu', 'RAL 9016', 'RAL 7016', 'RAL 9005', 'DB703', 'Druga boja prema dogovoru'],
+  const availableFinishes = [
+    'FS 9016', 'FS 9010', 'FS 1015', '90147', 'FS 7039', 'FS 2900', '80077',
+    'FS 7016', 'FS 3004', 'FS 8019', 'FS 2100', 'FS 9005',
+  ];
+  const finishSamples = Object.fromEntries(availableFinishes.map((code) =>
+    [code, code.toLowerCase().replace(' ', '-')]
+  ));
+  const handleSamples = {
+    'Okrugli rukohvat': 'okrugli', 'Pravokutni rukohvat': 'pravokutni',
+    'Okrugli rukohvat LUX': 'okrugli-lux', 'Pravokutni rukohvat LUX': 'pravokutni-lux',
+    'Kvaka 6039': '6039', 'Kvaka 6022': '6022', 'Kvaka 6055': '6055',
   };
-  const swatchCodes = {
-    'RAL 9016': 'white',
-    'RAL 7016': 'anthracite',
-    'RAL 9005': 'black',
-    DB703: 'iron',
-    'FS 2900': 'carbon',
-    'FS 7016': 'anthracite',
-    'FS 2100': 'black',
+  const sampleGroups = {
+    finish: finishSamples,
+    glazing: {Prozirno: 'prozirno', Satensko: 'satensko', 'Pjeskareno prema dogovoru': 'pjeskareno', 'Satensko s motivom': 'motiv'},
+    handle: handleSamples,
+    'inside-handle': handleSamples,
+    access: {'Ključ': 'kljuc', 'Čitač otiska prsta': 'otisak'},
+    'lock-type': {Armo: 'armo', 'Armo Max': 'armo-max', 'Armo Comfort Electro': 'armo-electro'},
+    hinges: {'Joker panti': 'joker', 'Roll panti': 'roll', 'Skriveni panti': 'skriveni'},
   };
   const form = get('config-form');
   const line = get('line');
@@ -99,6 +108,34 @@ if (get('config-form')) {
     return new URL(path, assetDirectory).href;
   }
 
+  function renderSampleOptions() {
+    for (const [id, samples] of Object.entries(sampleGroups)) {
+      const select = get(id);
+      const group = get(id + '-samples');
+      const cards = [];
+      for (const option of select.options) {
+        const sample = samples[option.value];
+        if (!sample) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.value = option.value;
+        const image = new Image();
+        image.src = new URL('marlex/opcije/' + sample + '.webp', assetDirectory).href;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        button.append(image, option.text);
+        button.addEventListener('click', () => {
+          select.value = option.value;
+          update();
+        });
+        cards.push(button);
+      }
+      group.replaceChildren(...cards);
+      group.hidden = cards.length === 0;
+    }
+  }
+
   function setModelOptions() {
     const marlex = marlexModels[model.value];
     const isMarlex = Boolean(marlex);
@@ -107,28 +144,22 @@ if (get('config-form')) {
     get('door-views').hidden = !isMarlex;
     get('inside-handle-label').hidden = !isMarlex;
     get('lock-type-label').hidden = !isMarlex;
-    const colors = marlex
-      ? ['Prema modelu', marlex.color, 'Druga boja prema dogovoru']
-      : colorsByLine[line.value];
-    chooseOptions('finish', colors);
-    const enabledColors = colors.filter((color) => swatchCodes[color]);
-    for (const swatch of get('swatches').children) {
-      swatch.hidden = !enabledColors.includes(swatch.dataset.color);
-    }
+    chooseOptions('finish', ['Prema modelu', ...availableFinishes, 'Druga boja prema dogovoru']);
     const exterior = marlex?.number === 1
       ? ['9617', '9617 LUX', 'Okrugli rukohvat', 'Pravokutni rukohvat']
       : [4, 13].includes(marlex?.number)
-        ? ['Kvaka 6022', 'Kvaka 6039', 'Okrugli rukohvat', 'Pravokutni rukohvat']
+        ? ['Kvaka 6022', 'Kvaka 6039', 'Kvaka 6055', 'Okrugli rukohvat', 'Pravokutni rukohvat']
         : ['Okrugli rukohvat', 'Pravokutni rukohvat', 'Okrugli rukohvat LUX', 'Pravokutni rukohvat LUX'];
     chooseOptions('handle', isMarlex ? ['Prema modelu', ...exterior] : genericHandles);
-    chooseOptions('inside-handle', ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022']);
+    chooseOptions('inside-handle', ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022', 'Kvaka 6055']);
+    chooseOptions('hinges', ['Prema modelu', ...Object.keys(sampleGroups.hinges)]);
     const locks = ['Armo', 'Armo Max', 'Armo Comfort'];
     if ([2, 3, 4, 10].includes(marlex?.number)) locks.push('Armo Comfort Electro');
     chooseOptions('lock-type', ['Prema modelu', ...locks]);
     chooseOptions('access', isMarlex ? ['Ključ', 'Čitač otiska prsta'] : genericAccess);
     const hasPanelGlass = [5, 6, 7, 8, 9, 10, 11, 13].includes(marlex?.number);
     chooseOptions('glazing', isMarlex
-      ? ['Prema modelu', ...(hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru'] : [])]
+      ? ['Prema modelu', ...(hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru', 'Satensko s motivom'] : [])]
       : genericGlazing);
     if (marlex) {
       const shownColors = marlex.number === 6 ? marlex.color + ' / FS 9016 (krilo iznutra)' : marlex.color;
@@ -139,6 +170,7 @@ if (get('config-form')) {
       get('marlex-hardware-note').textContent = 'WeatherSeal, standardna ili nadograđena izolacija. ' +
         'Sigurnosni paket RC2 ovisi o kompletnoj izvedbi.';
     }
+    renderSampleOptions();
     interiorView = false;
     facadeDoor.src = imageFor(model.value);
   }
@@ -146,19 +178,6 @@ if (get('config-form')) {
   function selectLine() {
     const available = modelsByLine[line.value];
     fillOptions(model, available);
-    fillOptions(get('finish'), colorsByLine[line.value].map((color) => [color, color]));
-    get('swatches').replaceChildren(...colorsByLine[line.value].filter((color) => swatchCodes[color]).map((color) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.color = color;
-      button.className = 'swatch ' + swatchCodes[color];
-      button.textContent = color;
-      button.addEventListener('click', () => {
-        get('finish').value = color;
-        update();
-      });
-      return button;
-    }));
     get('system').selectedIndex = 0;
     get('models').replaceChildren(...available.map(([key, label]) => {
       const button = document.createElement('button');
@@ -196,8 +215,10 @@ if (get('config-form')) {
     for (const tile of get('models').children) {
       tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
     }
-    for (const swatch of get('swatches').children) {
-      swatch.setAttribute('aria-pressed', String(swatch.dataset.color === get('finish').value));
+    for (const id of Object.keys(sampleGroups)) {
+      for (const button of get(id + '-samples').children) {
+        button.setAttribute('aria-pressed', String(button.value === get(id).value));
+      }
     }
     for (const layout of get('layouts').children) {
       const selected = Number(layout.dataset.side) === get('side').selectedIndex &&
@@ -214,7 +235,7 @@ if (get('config-form')) {
     lines.push('Smjer otvaranja: ' + get('direction').value, 'Boja: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
       'Nadsvjetlo: ' + get('top').value, 'Rukohvat: ' + get('handle').value,
       'Otključavanje: ' + get('access').value);
-    if (marlex) lines.push('Unutarnja kvaka: ' + get('inside-handle').value, 'Sustav zaključavanja: ' + get('lock-type').value);
+    if (marlex) lines.push('Unutarnja kvaka: ' + get('inside-handle').value, 'Sustav zaključavanja: ' + get('lock-type').value, 'Panti: ' + get('hinges').value);
     if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
     get('summary').textContent = lines.join('\n');
     get('status').textContent = '';

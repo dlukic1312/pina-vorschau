@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=marlex25">
-<script src="../assets/site.js?v=marlex25-main" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=marlex-samples-1">
+<script src="../assets/site.js?v=marlex-samples-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -19,7 +19,7 @@
 <a class="header-contact" href="../kontakt/">Kontakt</a>
 </div></header>
 <main id="sadrzaj"><section class="config section" id="konfigurator"><div class="wrap"><div class="config-heading"><h1>Konfigurator ulaznih vrata</h1><a href="../kolekcije/">← Sve kolekcije</a></div>
-<div class="config-grid"><figure class="preview"><img id="door" src="../assets/marlex/ma01-izvana.webp" alt="Vanjski prikaz modela MA01"><figcaption id="caption">MA01 · Vanjski prikaz</figcaption><div id="door-views" class="door-views" role="group" aria-label="Prikaz vrata" hidden><button type="button" class="button secondary" id="door-outside" aria-pressed="true">Izvana</button><button type="button" class="button secondary" id="door-inside" aria-pressed="false">Iznutra</button></div><details id="marlex-details" hidden><summary>Tehnički podaci</summary><p id="marlex-specs"></p><p id="marlex-hardware-note"></p></details><p>Fotografija prikazuje katalošku izvedbu. Odabrane opcije navedene su u sažetku.</p>
+<div class="config-grid"><figure class="preview"><img id="door" src="../assets/marlex/ma01-izvana.webp" alt="Vanjski prikaz modela MA01"><figcaption id="caption">MA01 · Vanjski prikaz</figcaption><div id="door-views" class="door-views" role="group" aria-label="Prikaz vrata" hidden><button type="button" class="button secondary" id="door-outside" aria-pressed="true">Izvana</button><button type="button" class="button secondary" id="door-inside" aria-pressed="false">Iznutra</button></div><details id="marlex-details" hidden><summary>Tehnički podaci</summary><p id="marlex-specs"></p><p id="marlex-hardware-note"></p></details><p>Fotografija prikazuje katalošku izvedbu vrata. Uzorci odabranih opcija prikazuju se zasebno.</p>
 <details class="facade" id="fasada"><summary>Pogledajte vrata na svojoj kući</summary>
 <div class="photo-picker" role="group" aria-labelledby="facade-label">
 <strong id="facade-label">Fotografija kuće</strong>
@@ -58,15 +58,28 @@
 <label>Nadsvjetlo<select id="top"><option>Bez nadsvjetla</option><option>S nadsvjetlom</option></select></label>
 </div><div class="visual-options">
 <label for="finish">Boja</label><select id="finish"></select>
-<div id="swatches" class="swatches" role="group" aria-label="Uzorci boja"></div>
-<p class="hint">Uzorci boja služe za orijentaciju. Fotografija ostaje kataloški prikaz.</p>
+<div id="finish-samples" class="option-samples finish-samples" role="group" aria-label="Uzorci boja" hidden></div>
+<p class="hint">Boje i stakla prikazani su kao uzorci iz kataloga. Nijanse se na zaslonu mogu razlikovati.</p>
+<div id="glazing-samples" class="option-samples" role="group" aria-label="Uzorci stakla" hidden></div>
 <div id="layouts" class="layouts" role="group" aria-label="Bočni dio i nadsvjetlo"></div>
 </div></fieldset>
 <fieldset data-step><legend tabindex="-1">Oprema</legend><div class="fields">
 <label>Rukohvat<select id="handle"><option>Prema modelu</option><option>Okrugli</option><option>Crni</option></select></label>
 <label id="inside-handle-label" hidden>Unutarnja kvaka<select id="inside-handle"></select></label>
 <label id="lock-type-label" hidden>Sustav zaključavanja<select id="lock-type"></select></label>
+<label>Panti<select id="hinges"></select></label>
 <label>Otključavanje<select id="access"><option>Ključ</option><option>Čitač otiska prsta</option><option>Motorička brava</option></select></label>
+</div><div class="visual-options">
+<div class="sample-section"><p class="sample-title">Vanjski rukohvati i kvake</p><div id="handle-samples" class="option-samples" role="group" aria-label="Vanjski rukohvati i kvake" hidden></div></div>
+<div class="sample-section"><p class="sample-title">Unutarnje kvake</p><div id="inside-handle-samples" class="option-samples" role="group" aria-label="Unutarnje kvake" hidden></div></div>
+<div class="sample-section"><p class="sample-title">Načini otključavanja</p><div id="access-samples" class="option-samples" role="group" aria-label="Načini otključavanja" hidden></div></div>
+<div class="sample-section"><p class="sample-title">Sustavi zaključavanja</p><div id="lock-type-samples" class="option-samples" role="group" aria-label="Sustavi zaključavanja" hidden></div></div>
+<div class="sample-section"><p class="sample-title">Panti</p><div id="hinges-samples" class="option-samples" role="group" aria-label="Panti" hidden></div></div>
+<details class="hardware-reference"><summary>Duljine rukohvata i SmartLux</summary>
+<div class="hardware-reference-images">
+<figure><img src="../assets/marlex/opcije/duljine.webp" alt="Duljine rukohvata od 750 do 1700 mm" loading="lazy"><figcaption>Duljine rukohvata prema izvedbi</figcaption></figure>
+<figure><img src="../assets/marlex/opcije/smartlux.webp" alt="Detalj rukohvata s čitačem otiska prsta" loading="lazy"><figcaption>Rukohvat s čitačem otiska prsta, uz mogućnost SmartLux rasvjete</figcaption></figure>
+</div></details>
 </div><label class="check"><input type="checkbox" id="rc2"> Želim provjeru izvedbe RC2</label>
 <p class="hint">Dostupnost opcija, dimenzije i razred RC2 potvrđuju se za kompletnu izvedbu.</p>
 </fieldset>
