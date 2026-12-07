@@ -84,13 +84,15 @@ if (get('config-form')) {
   const form = get('config-form');
   const line = get('line');
   const model = get('model');
-  const door = get('door');
+  const doorViews = {
+    outside: get('outside-door'),
+    inside: get('inside-door'),
+  };
 
   function fillOptions(select, entries) {
     select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
   }
 
-  const facadeDoor = new Image();
   let configuredModel;
   let interiorView = false;
   const genericHandles = Array.from(get('handle').options, (option) => option.text);
@@ -141,7 +143,6 @@ if (get('config-form')) {
     const isMarlex = Boolean(marlex);
     get('system-label').hidden = isMarlex;
     get('marlex-details').hidden = !isMarlex;
-    get('door-views').hidden = !isMarlex;
     get('inside-handle-label').hidden = !isMarlex;
     get('lock-type-label').hidden = !isMarlex;
     chooseOptions('finish', ['Prema modelu', ...availableFinishes, 'Druga boja prema dogovoru']);
@@ -171,8 +172,6 @@ if (get('config-form')) {
         'Sigurnosni paket RC2 ovisi o kompletnoj izvedbi.';
     }
     renderSampleOptions();
-    interiorView = false;
-    facadeDoor.src = imageFor(model.value);
   }
 
   function selectLine() {
@@ -199,17 +198,18 @@ if (get('config-form')) {
   function update() {
     const label = model.selectedOptions[0].textContent;
     if (configuredModel !== model.value) {
-      const previousWasMarlex = Boolean(marlexModels[configuredModel]);
       configuredModel = model.value;
-      if (previousWasMarlex || marlexModels[configuredModel] || !facadeDoor.src) setModelOptions();
-      else facadeDoor.src = imageFor(model.value);
+      setModelOptions();
     }
     const marlex = marlexModels[model.value];
-    const viewLabel = interiorView ? 'Unutarnji prikaz' : 'Vanjski prikaz';
-    const src = imageFor(model.value, interiorView);
-    if (door.src !== src) door.src = src;
-    door.alt = (marlex ? viewLabel : 'Kataloški prikaz') + ' modela ' + label;
-    get('caption').textContent = label + ' · ' + (marlex ? viewLabel : 'Kataloški prikaz');
+    for (const [side, image] of Object.entries(doorViews)) {
+      const inside = side === 'inside';
+      const url = imageFor(model.value, inside);
+      if (image.src !== url) image.src = url;
+      image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label;
+    }
+    get('caption').textContent = label;
+    get('door-comparison').dataset.activeSide = interiorView ? 'inside' : 'outside';
     get('door-outside').setAttribute('aria-pressed', String(!interiorView));
     get('door-inside').setAttribute('aria-pressed', String(interiorView));
     for (const tile of get('models').children) {
@@ -289,82 +289,123 @@ if (get('config-form')) {
   }
 
   if (location.hash === '#fasada') get('fasada').open = true;
-  const photoInput = get('facade-file');
-  const photoPicker = get('facade-pick');
-  const photoFileName = get('facade-file-name');
-  const emptyPhotoText = photoFileName.textContent;
-  photoPicker.addEventListener('click', () => photoInput.click());
-  const photoControls = get('facade-controls');
-  const photoStatus = get('facade-status');
-  const canvas = get('facade-canvas');
-  const context = canvas.getContext('2d');
-  let facadePhoto;
-  let photoRequest = 0;
-
-  function renderFacade() {
-    if (!facadePhoto) return;
-    context.drawImage(facadePhoto, 0, 0, canvas.width, canvas.height);
-    if (!facadeDoor.complete || !facadeDoor.naturalWidth) return;
-    const aspect = facadeDoor.naturalWidth / facadeDoor.naturalHeight;
-    const maxHeight = Math.min(canvas.height, canvas.width / aspect);
-    const height = maxHeight * Number(get('facade-size').value) / 100;
-    const width = height * aspect;
-    const x = (canvas.width - width) * Number(get('facade-x').value) / 100;
-    const y = (canvas.height - height) * Number(get('facade-y').value) / 100;
-    context.drawImage(facadeDoor, x, y, width, height);
+  if (location.hash === '#interijer') {
+    interiorView = true;
+    update();
+    get('interijer').open = true;
   }
 
-  photoInput.addEventListener('change', async () => {
-    const request = ++photoRequest;
-    const file = photoInput.files[0];
-    photoStatus.textContent = '';
-    if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) {
-      photoStatus.textContent = 'Odaberite JPG, PNG ili WebP sliku do 15 MB.';
-      photoInput.value = '';
-      return;
+  for (const [side, doorImage] of Object.entries(doorViews)) {
+    const input = get(side + '-file');
+    const picker = get(side + '-pick');
+    const name = get(side + '-file-name');
+    const controls = get(side + '-controls');
+    const status = get(side + '-status');
+    const canvas = get(side + '-canvas');
+    const xSlider = get(side + '-x');
+    const ySlider = get(side + '-y');
+    const sizeSlider = get(side + '-size');
+    const context = canvas.getContext('2d');
+    let photo;
+    let photoRequest = 0;
+    let drag;
+
+    function doorBounds() {
+      // The Marlex images share a catalogue margin around the door frame.
+      const source = [159, 78, 791, 1571];
+      const aspect = source[2] / source[3];
+      const height = Math.min(canvas.height, canvas.width / aspect) * Number(sizeSlider.value) / 100;
+      const width = height * aspect;
+      const x = (canvas.width - width) * Number(xSlider.value) / 100;
+      const y = (canvas.height - height) * Number(ySlider.value) / 100;
+      return {source, x, y, width, height};
     }
-    const url = URL.createObjectURL(file);
-    try {
-      const photo = new Image();
-      photo.src = url;
-      await photo.decode();
-      if (request !== photoRequest) return;
-      if (photo.naturalWidth * photo.naturalHeight > 40_000_000) {
-        photoStatus.textContent = 'Odaberite sliku do 40 megapiksela.';
-        photoInput.value = '';
+
+    function render() {
+      if (!photo) return;
+      context.drawImage(photo, 0, 0, canvas.width, canvas.height);
+      if (!doorImage.complete || !doorImage.naturalWidth) return;
+      const {source, x, y, width, height} = doorBounds();
+      context.drawImage(doorImage, ...source, x, y, width, height);
+    }
+
+    picker.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+      const request = ++photoRequest;
+      input.value = '';
+      status.textContent = '';
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024) {
+        status.textContent = 'Odaberite JPG, PNG ili WebP sliku do 15 MB.';
         return;
       }
-      const scale = Math.min(1, 1500 / Math.max(photo.naturalWidth, photo.naturalHeight));
-      canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
-      facadePhoto = photo;
-      photoFileName.textContent = file.name;
-      photoControls.hidden = false;
-      renderFacade();
-    } catch {
-      if (request === photoRequest) {
-        photoStatus.textContent = 'Fotografija se ne može otvoriti.';
-        photoInput.value = '';
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (request !== photoRequest) return;
+        if (image.naturalWidth * image.naturalHeight > 40_000_000) {
+          status.textContent = 'Odaberite sliku do 40 megapiksela.';
+          return;
+        }
+        const scale = Math.min(1, 1500 / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        photo = image;
+        name.textContent = file.name;
+        controls.hidden = false;
+        render();
+      } catch {
+        if (request === photoRequest) status.textContent = 'Fotografija se ne može otvoriti.';
+      } finally {
+        URL.revokeObjectURL(url);
       }
-    } finally {
-      URL.revokeObjectURL(url);
+    });
+
+    doorImage.addEventListener('load', render);
+    for (const slider of [xSlider, ySlider, sizeSlider]) {
+      slider.addEventListener('input', render);
     }
-  });
-  facadeDoor.addEventListener('load', renderFacade);
-  for (const slider of ['facade-x', 'facade-y', 'facade-size']) {
-    get(slider).addEventListener('input', renderFacade);
+
+    function canvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height,
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      if (!photo || !event.isPrimary || event.button !== 0 || !doorImage.complete || !doorImage.naturalWidth) return;
+      const cursor = canvasPoint(event);
+      const {x, y, width, height} = doorBounds();
+      if (cursor.x < x || cursor.x > x + width || cursor.y < y || cursor.y > y + height) return;
+      drag = {id: event.pointerId, x: cursor.x - x, y: cursor.y - y};
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== drag?.id) return;
+      const cursor = canvasPoint(event);
+      const {width, height} = doorBounds();
+      xSlider.value = 100 * (cursor.x - drag.x) / Math.max(1, canvas.width - width);
+      ySlider.value = 100 * (cursor.y - drag.y) / Math.max(1, canvas.height - height);
+      render();
+    });
+    canvas.addEventListener('lostpointercapture', () => { drag = undefined; });
+
+    get(side + '-clear').addEventListener('click', () => {
+      ++photoRequest;
+      photo = undefined;
+      drag = undefined;
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      controls.hidden = true;
+      status.textContent = 'Fotografija je uklonjena.';
+      name.textContent = '';
+      picker.focus();
+    });
   }
-  get('facade-clear').addEventListener('click', () => {
-    ++photoRequest;
-    facadePhoto = undefined;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    photoControls.hidden = true;
-    photoInput.value = '';
-    photoStatus.textContent = 'Fotografija je uklonjena.';
-    photoFileName.textContent = emptyPhotoText;
-    photoPicker.focus();
-  });
 
   const steps = [...form.querySelectorAll('[data-step]')];
   const back = get('step-back');

@@ -288,10 +288,6 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   .brand-hero-image img{height:clamp(215px,62vw,390px);object-position:50% 56%}
   .brand-hero-content{padding-block:2.4rem}
   .benefit-grid,.install-steps,.home-safety{grid-template-columns:1fr}
-  .config .preview:not(:has(.facade[open])){position:sticky;top:62px;z-index:2;padding:.65rem}
-  .config .preview:not(:has(.facade[open])) img{height:clamp(65px,13svh,120px)}
-  .config .preview:not(:has(.facade[open]))>p{font-size:.72rem;margin:.25rem 0}
-  .config .preview:not(:has(.facade[open])) .facade{padding:.25rem 0}
   .config :is(legend,input,select){scroll-margin-top:12rem}
 }
 body.mobile-preview .brand-hero{min-height:0}
@@ -300,15 +296,8 @@ body.mobile-preview .brand-hero-image{position:static;order:2}
 body.mobile-preview .brand-hero-image img{height:clamp(215px,62vw,270px);object-position:50% 56%}
 body.mobile-preview .brand-hero-content{padding-block:2.4rem}
 body.mobile-preview :is(.benefit-grid,.install-steps,.home-safety){grid-template-columns:1fr}
-body.mobile-preview .config .preview:not(:has(.facade[open])){position:sticky;top:62px;z-index:2;padding:.65rem}
-body.mobile-preview .config .preview:not(:has(.facade[open])) img{height:clamp(65px,13svh,120px)}
-body.mobile-preview .config .preview:not(:has(.facade[open]))>p{font-size:.72rem;margin:.25rem 0}
-body.mobile-preview .config .preview:not(:has(.facade[open])) .facade{padding:.25rem 0}
 body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 
-.door-views { display: flex; gap: .75rem; margin-block: .75rem; }
-.door-views[hidden] { display: none; }
-.door-views button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
 #marlex-details summary { cursor: pointer; }
 
 .config .option-samples {
@@ -356,3 +345,62 @@ body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 .hardware-reference-images figure { margin: 0; }
 .hardware-reference-images img { width: 100%; height: 8rem; object-fit: contain; background: #373737; }
 .hardware-reference-images figcaption { font-size: .79rem; }
+
+/* Responsive comparison uses the width of the preview card. */
+.door-comparison { container: door-preview / inline-size; }
+.config .preview .door-model-name {
+  margin: 0 0 .65rem;
+  color: #172130;
+  font-size: 1rem;
+  font-weight: 750;
+}
+.door-views {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: min(100%, 19rem);
+  margin: 0 auto .8rem;
+  padding: .2rem;
+  gap: .2rem;
+  border: 1px solid #aeb8bf;
+  border-radius: .5rem;
+  background: #e2e7e9;
+}
+.door-views button {
+  min-height: 44px;
+  padding: .45rem .7rem;
+  border: none;
+  border-radius: .3rem;
+  color: #172130;
+  background: transparent;
+  cursor: pointer;
+}
+.config .door-views button[aria-pressed="true"] {
+  outline: none;
+  background: #004d80;
+  color: white;
+  font-weight: 700;
+}
+.config .door-views button:focus-visible { outline: 2px solid #004d80; outline-offset: 3px; }
+.door-panels { display: grid; align-items: start; gap: .85rem; }
+.door-panel { min-width: 0; }
+.door-panel h2 { display: none; margin: 0 0 .3rem; font-size: .9rem; }
+.config .door-panel img {
+  display: block;
+  width: 100%;
+  height: clamp(185px, 30svh, 275px);
+  object-fit: contain;
+}
+.door-comparison[data-active-side="outside"] [data-door-side="inside"],
+.door-comparison[data-active-side="inside"] [data-door-side="outside"] { display: none; }
+@container door-preview (min-width: 25rem) {
+  .door-comparison .door-views { display: none; }
+  .door-comparison .door-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .door-comparison[data-active-side] .door-panel[data-door-side] { display: block; }
+  .door-comparison .door-panel h2 { display: block; }
+}
+.door-panel .facade { padding: .6rem 0; }
+.door-panel .facade canvas { touch-action: none; cursor: grab; }
+.door-panel .facade canvas:active { cursor: grabbing; }
+.door-panel .facade [role="status"]:empty { display: none; }
+
+body.mobile-preview .config .preview { position: static; }
