@@ -256,3 +256,52 @@ body.mobile-preview .pina-hero h1{font-size:clamp(2.6rem,10vw,4rem)}
 body.mobile-preview .pina-hero .hero-product img{height:225px}
 body.mobile-preview .project-band .wrap,body.mobile-preview .config-heading{align-items:flex-start;flex-direction:column}
 body.mobile-preview.config-in-view footer{padding-bottom:5rem}
+
+/* Customer-facing home and mobile door preview */
+.brand-hero{position:relative;display:grid;align-items:center;min-height:clamp(34rem,45vw,45rem);isolation:isolate;background:#161b22;color:#f1f4f7}
+.brand-hero-image{position:absolute;inset:0 0 0 28%;z-index:-2}
+.brand-hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 56%}
+.brand-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#161b22 25%,rgba(22,27,34,.97) 34%,rgba(22,27,34,.82) 43%,rgba(22,27,34,.28) 58%,transparent 72%)}
+.brand-hero-content{padding-block:3.75rem}
+.brand-hero-content>div{max-width:32rem}
+.brand-hero h1{font-size:clamp(2.7rem,5vw,4.7rem);font-weight:550;letter-spacing:-.043em;line-height:1.04;text-wrap:balance}
+.brand-hero p{max-width:34ch;color:#e2e8ef;font-size:1.08rem;margin:1.15rem 0 1.65rem}
+.brand-hero .actions>a:not(.button){color:inherit;font-weight:650}
+.home-benefits h2,.install-band h2,.home-safety h2,.home-faq h2{font-size:clamp(1.9rem,3.8vw,3rem)}
+.benefit-grid,.install-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.4rem);margin-top:1.8rem}
+.benefit-grid article{border-top:2px solid #4985a9;padding-top:1rem}
+.benefit-grid h3,.security-note h3{font-size:1.3rem}
+.benefit-grid p,.install-steps p,.security-note p{margin:.65rem 0 1rem}
+.install-band{background:#e8eef2}
+.install-steps{padding-inline-start:1.4rem;margin-bottom:0}
+.install-steps li::marker{font-weight:750;color:#004e79}
+.home-safety{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem;align-items:center}
+.security-note{background:#e8eef2;padding:1.4rem}
+.home-faq{padding-top:0;max-width:900px}
+.home-faq h2{margin-bottom:1rem}
+.home-faq summary{padding-block:.35rem}
+.home-faq details p{margin:.4rem 0}
+@media (max-width:760px){
+  .brand-hero{min-height:0}
+  .brand-hero::before{display:none}
+  .brand-hero-image{position:static;order:2}
+  .brand-hero-image img{height:clamp(215px,62vw,390px);object-position:50% 56%}
+  .brand-hero-content{padding-block:2.4rem}
+  .benefit-grid,.install-steps,.home-safety{grid-template-columns:1fr}
+  .config .preview:not(:has(.facade[open])){position:sticky;top:62px;z-index:2;padding:.65rem}
+  .config .preview:not(:has(.facade[open])) img{height:clamp(65px,13svh,120px)}
+  .config .preview:not(:has(.facade[open]))>p{font-size:.72rem;margin:.25rem 0}
+  .config .preview:not(:has(.facade[open])) .facade{padding:.25rem 0}
+  .config :is(legend,input,select){scroll-margin-top:12rem}
+}
+body.mobile-preview .brand-hero{min-height:0}
+body.mobile-preview .brand-hero::before{display:none}
+body.mobile-preview .brand-hero-image{position:static;order:2}
+body.mobile-preview .brand-hero-image img{height:clamp(215px,62vw,270px);object-position:50% 56%}
+body.mobile-preview .brand-hero-content{padding-block:2.4rem}
+body.mobile-preview :is(.benefit-grid,.install-steps,.home-safety){grid-template-columns:1fr}
+body.mobile-preview .config .preview:not(:has(.facade[open])){position:sticky;top:62px;z-index:2;padding:.65rem}
+body.mobile-preview .config .preview:not(:has(.facade[open])) img{height:clamp(65px,13svh,120px)}
+body.mobile-preview .config .preview:not(:has(.facade[open]))>p{font-size:.72rem;margin:.25rem 0}
+body.mobile-preview .config .preview:not(:has(.facade[open])) .facade{padding:.25rem 0}
+body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
