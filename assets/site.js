@@ -261,6 +261,19 @@ if (get('config-form')) {
         Number(layout.dataset.top) === get('top').selectedIndex;
       layout.setAttribute('aria-pressed', String(selected));
     }
+    const lookSummary = get('look-summary');
+    if (lookSummary) {
+      lookSummary.replaceChildren(...[
+        ['Boja', 'finish'], ['Staklo', 'glazing'],
+        ['Bočni dio', 'side'], ['Nadsvjetlo', 'top'],
+      ].flatMap(([name, id]) => {
+        const term = document.createElement('dt');
+        const value = document.createElement('dd');
+        term.textContent = name;
+        value.textContent = get(id).value;
+        return [term, value];
+      }));
+    }
     const lines = [
       line.selectedOptions[0].textContent + ' · ' + label,
       'Širina: ' + (get('width').value ? get('width').value + ' mm' : 'prema izmjeri'),

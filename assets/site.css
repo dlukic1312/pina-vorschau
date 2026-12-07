@@ -431,3 +431,20 @@ body.mobile-preview .config .preview { position: static; }
 .test-receipt ul { display: flex; gap: .75rem; flex-wrap: wrap; padding: 0; list-style: none; }
 .test-receipt ul:empty { display: none; }
 .test-receipt img { display: block; width: 7rem; height: 5rem; object-fit: contain; }
+
+.look-options { gap: .85rem; }
+.look-options .sample-title { font-size: .95rem; }
+.look-overview { border-top: 1px solid #536170; padding-top: .5rem; }
+.look-overview dl {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: .25rem .6rem;
+  margin: .55rem 0 .75rem;
+  font-size: .88rem;
+}
+.look-overview dt, .look-overview dd { margin: 0; overflow-wrap: anywhere; }
+.look-overview dt { color: #bfcad5; }
+.look-overview details summary { cursor: pointer; }
+.look-overview details .fields { margin-top: .7rem; }
+@media (max-width: 500px) { .look-overview details .fields { grid-template-columns: 1fr; } }
+body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr; }

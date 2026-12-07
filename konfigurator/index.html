@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=marlex-form-test-1">
-<script src="../assets/site.js?v=marlex-form-test-1" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=marlex-look-1">
+<script src="../assets/site.js?v=marlex-look-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -89,15 +89,28 @@
 <label>Visina (mm)<input type="number" id="height" min="1" step="1" inputmode="numeric" placeholder="npr. 2100"></label>
 <label id="system-label">Sustav<select id="system"><option>Prema preporuci</option><option>PR 65</option><option>S 86</option><option>S 95</option></select></label>
 <label>Smjer otvaranja<select id="direction"><option>Prema dogovoru</option><option>DIN lijevo</option><option>DIN desno</option></select></label>
+</div>
+<div class="visual-options look-options">
+<section class="sample-section"><h2 class="sample-title">Boja</h2>
+<div id="finish-samples" class="option-samples finish-samples" role="group" aria-label="Uzorci boja" hidden></div></section>
+<section class="sample-section"><h2 class="sample-title">Staklo</h2>
+<div id="glazing-samples" class="option-samples" role="group" aria-label="Uzorci stakla" hidden></div></section>
+<p class="hint">Boje i stakla prikazani su kao uzorci iz kataloga. Nijanse se na zaslonu mogu razlikovati.</p>
+<section class="sample-section"><h2 class="sample-title">Bočni dio i nadsvjetlo</h2>
+<div id="layouts" class="layouts" role="group" aria-label="Bočni dio i nadsvjetlo"></div></section>
+<section class="look-overview" aria-labelledby="look-heading">
+<h2 class="sample-title" id="look-heading">Odabrani izgled</h2>
+<dl id="look-summary"></dl>
+<details>
+<summary>Promijenite odabir</summary>
+<div class="fields">
+<label>Boja<select id="finish"></select></label>
 <label>Staklo<select id="glazing"><option>Prema modelu</option><option>Prozirno</option><option>Matirano</option></select></label>
 <label>Bočni dio<select id="side"><option>Bez bočnog dijela</option><option>Lijevo</option><option>Desno</option><option>Obostrano</option></select></label>
 <label>Nadsvjetlo<select id="top"><option>Bez nadsvjetla</option><option>S nadsvjetlom</option></select></label>
-</div><div class="visual-options">
-<label for="finish">Boja</label><select id="finish"></select>
-<div id="finish-samples" class="option-samples finish-samples" role="group" aria-label="Uzorci boja" hidden></div>
-<p class="hint">Boje i stakla prikazani su kao uzorci iz kataloga. Nijanse se na zaslonu mogu razlikovati.</p>
-<div id="glazing-samples" class="option-samples" role="group" aria-label="Uzorci stakla" hidden></div>
-<div id="layouts" class="layouts" role="group" aria-label="Bočni dio i nadsvjetlo"></div>
+</div>
+</details>
+</section>
 </div></fieldset>
 <fieldset data-step><legend tabindex="-1">Oprema</legend><div class="fields">
 <label>Rukohvat<select id="handle"><option>Prema modelu</option><option>Okrugli</option><option>Crni</option></select></label>
