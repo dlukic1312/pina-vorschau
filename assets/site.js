@@ -139,7 +139,15 @@ if (get('config-form')) {
     fillOptions(get(id), choices.map((choice) => [choice, choice]));
   }
 
-  function imageFor(key, inside = false) {
+  const renderedExteriorFinishes = {
+    ma07: {'FS 9016': 'fs-9016', 'FS 3004': 'fs-3004', 'FS 7016': 'fs-7016'},
+  };
+
+  function imageFor(key, inside = false, finish = '') {
+    const renderedColor = !inside && renderedExteriorFinishes[key]?.[finish];
+    if (renderedColor) {
+      return new URL('marlex/varijante/' + key + '-izvana-' + renderedColor + '.webp', assetDirectory).href;
+    }
     const path = marlexModels[key]
       ? 'marlex/' + key + (inside ? '-unutra.webp' : '-izvana.webp')
       : key + '.webp';
@@ -238,11 +246,20 @@ if (get('config-form')) {
       setModelOptions();
     }
     const marlex = marlexModels[model.value];
+    const finish = get('finish').value;
+    const renderedFinish = renderedExteriorFinishes[model.value]?.[finish];
+    const variantNote = get('door-variant-note');
+    if (variantNote) {
+      variantNote.hidden = finish === 'Prema modelu';
+      variantNote.textContent = renderedFinish
+        ? 'Prikazana je vanjska boja krila: ' + finish + '. Ostali detalji odgovaraju osnovnoj izvedbi.'
+        : 'Za odabranu boju prikazana je kataloška izvedba vrata. Uzorak boje nalazi se u odabiru.';
+    }
     for (const [side, image] of Object.entries(doorViews)) {
       const inside = side === 'inside';
-      const url = imageFor(model.value, inside);
+      const url = imageFor(model.value, inside, finish);
       if (image.src !== url) image.src = url;
-      image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label;
+      image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label + (!inside && renderedFinish ? ', boja krila ' + finish : '');
     }
     get('caption').textContent = label;
     get('door-comparison').dataset.activeSide = interiorView ? 'inside' : 'outside';
