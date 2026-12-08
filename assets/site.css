@@ -258,6 +258,7 @@ body.mobile-preview .project-band .wrap,body.mobile-preview .config-heading{alig
 body.mobile-preview.config-in-view footer{padding-bottom:5rem}
 
 /* Customer-facing home and mobile door preview */
+.home{container:landing-page / inline-size}
 .brand-hero{position:relative;display:grid;align-items:center;min-height:clamp(34rem,45vw,45rem);isolation:isolate;background:#161b22;color:#f1f4f7}
 .brand-hero-image{position:absolute;inset:0 0 0 28%;z-index:-2}
 .brand-hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 56%}
@@ -281,20 +282,22 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
 .home-faq h2{margin-bottom:1rem}
 .home-faq summary{padding-block:.35rem}
 .home-faq details p{margin:.4rem 0}
+@container landing-page (max-width:760px){
+  .brand-hero{align-items:end;min-height:clamp(34rem,78svh,42rem)}
+  .brand-hero-image{inset:0}
+  .brand-hero-image img{object-position:center}
+  .brand-hero::before{
+    background:linear-gradient(to bottom,transparent 12%,rgba(17,21,27,.28) 30%,rgba(17,21,27,.82) 52%,#11151b 100%);
+  }
+  .brand-hero-content{padding-block:14rem 2rem}
+  .brand-hero h1{font-size:clamp(2.15rem,8.5cqi,3.55rem)}
+  .brand-hero p{font-size:1rem;margin:.9rem 0 1.25rem}
+  .brand-hero .actions{align-items:flex-start;flex-direction:column;gap:.8rem}
+}
 @media (max-width:760px){
-  .brand-hero{min-height:0}
-  .brand-hero::before{display:none}
-  .brand-hero-image{position:static;order:2}
-  .brand-hero-image img{height:clamp(215px,62vw,390px);object-position:50% 56%}
-  .brand-hero-content{padding-block:2.4rem}
   .benefit-grid,.install-steps,.home-safety{grid-template-columns:1fr}
   .config :is(legend,input,select){scroll-margin-top:12rem}
 }
-body.mobile-preview .brand-hero{min-height:0}
-body.mobile-preview .brand-hero::before{display:none}
-body.mobile-preview .brand-hero-image{position:static;order:2}
-body.mobile-preview .brand-hero-image img{height:clamp(215px,62vw,270px);object-position:50% 56%}
-body.mobile-preview .brand-hero-content{padding-block:2.4rem}
 body.mobile-preview :is(.benefit-grid,.install-steps,.home-safety){grid-template-columns:1fr}
 body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 
