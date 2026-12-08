@@ -161,6 +161,9 @@ body.mobile-preview.config-in-view .config{padding-bottom:6rem}
 .contact-form textarea{resize:vertical;font:inherit;width:100%;padding:.55rem;border:1px solid #818e9a;background:white;color:var(--ink)}
 .contact-attachment{background:#eef1f3;padding:.85rem}
 .contact-form p{margin:0}
+.pdf-picker{display:grid;gap:.45rem;min-width:0}
+.pdf-picker button{min-height:44px}
+.pdf-picker span{font-size:.9rem;overflow-wrap:anywhere}
 .contact-form button,.config #attach-config{justify-self:start}
 .contact-form button.view,.config #attach-config{background:white;color:var(--ink);cursor:pointer}
 @media (max-width:760px){.contact-grid{grid-template-columns:1fr;gap:1rem}}

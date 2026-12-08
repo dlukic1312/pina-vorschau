@@ -762,7 +762,16 @@ if (get('contact-form')) {
     updateContactActions();
     get('contact-message').focus();
   });
-  pdfInput.addEventListener('change', updateContactActions);
+  function updatePdfSelection() {
+    const filenames = Array.from(pdfInput.files, (file) => file.name);
+    get('pdf-selection').textContent = filenames.length
+      ? filenames.join(', ')
+      : 'Nije odabrana nijedna datoteka.';
+    updateContactActions();
+  }
+
+  get('pdf-pick').addEventListener('click', () => pdfInput.click());
+  pdfInput.addEventListener('change', updatePdfSelection);
   contactForm.addEventListener('input', () => {
     submissionId = undefined;
     contactStatus.textContent = '';
@@ -839,6 +848,7 @@ if (get('contact-form')) {
             return;
           }
           contactForm.reset();
+          updatePdfSelection();
           if (configuration) {
             const removeConfig = get('remove-config');
             removeConfig.disabled = false;
