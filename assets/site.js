@@ -140,10 +140,11 @@ if (get('config-form')) {
     fillOptions(get(id), choices.map((choice) => [choice, choice]));
   }
 
-  const completeExteriorPalettes = new Set(['ma01', 'ma02', 'ma07']);
+  const completeExteriorPalettes = new Set(['ma01', 'ma02', 'ma03', 'ma07']);
   const renderedInteriorFinishes = {
     ma01: ['FS 9016', 'FS 2100'],
     ma02: ['FS 9016', 'FS 2100'],
+    ma03: ['FS 9016', 'FS 2100'],
     ma07: ['FS 9016', 'FS 9005'],
   };
 
