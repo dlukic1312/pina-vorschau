@@ -207,9 +207,16 @@ if (get('config-form')) {
         description: 'odabrana vanjska ručka',
       };
     }
-    if (key !== 'ma13' || !['Prema modelu', 'FS 9016', 'FS 7016'].includes(finish)) return null;
     const glazing = get('glazing').value;
-    const glassCode = glazing === 'Prema modelu' ? 'pjeskareno' : sampleGroups.glazing[glazing];
+    const selectedGlassCode = sampleGroups.glazing[glazing];
+    if (key === 'ma05' && finish === 'Prema modelu' && grip === 'Prema modelu' && selectedGlassCode) {
+      return {
+        url: new URL('marlex/varijante/ma05-izvana-' + selectedGlassCode + '.webp', assetDirectory).href,
+        description: 'odabrano staklo',
+      };
+    }
+    if (key !== 'ma13' || !['Prema modelu', 'FS 9016', 'FS 7016'].includes(finish)) return null;
+    const glassCode = glazing === 'Prema modelu' ? 'pjeskareno' : selectedGlassCode;
     const handleCode = grip === 'Prema modelu' ? '6022' : handleSamples[grip];
     if ((glazing === 'Prema modelu' && grip === 'Prema modelu') ||
         !glassCode || !['6022', '6039', '6055'].includes(handleCode)) return null;
