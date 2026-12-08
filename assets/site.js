@@ -140,11 +140,17 @@ if (get('config-form')) {
     fillOptions(get(id), choices.map((choice) => [choice, choice]));
   }
 
-  const renderedInteriorFinishes = {ma07: ['FS 9016', 'FS 9005']};
+  const completeExteriorPalettes = new Set(['ma01', 'ma02', 'ma07']);
+  const renderedInteriorFinishes = {
+    ma01: ['FS 9016', 'FS 2100'],
+    ma02: ['FS 9016', 'FS 2100'],
+    ma07: ['FS 9016', 'FS 9005'],
+  };
 
   function hasFinishImage(key, inside, finish) {
     if (inside) return renderedInteriorFinishes[key]?.includes(finish) ?? false;
-    return key === 'ma07' ? availableFinishes.includes(finish) : Boolean(marlexModels[key] && finish === 'FS 7016');
+    if (completeExteriorPalettes.has(key)) return availableFinishes.includes(finish);
+    return Boolean(marlexModels[key] && finish === 'FS 7016');
   }
 
   function imageFor(key, inside = false, finish = '') {
