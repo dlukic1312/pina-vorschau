@@ -110,6 +110,7 @@ if (get('config-form')) {
   };
   const sampleGroups = {
     finish: finishSamples,
+    'inside-finish': finishSamples,
     glazing: {Prozirno: 'prozirno', Satensko: 'satensko', 'Pjeskareno prema dogovoru': 'pjeskareno', 'Satensko s motivom': 'motiv'},
     handle: handleSamples,
     'inside-handle': handleSamples,
@@ -139,14 +140,17 @@ if (get('config-form')) {
     fillOptions(get(id), choices.map((choice) => [choice, choice]));
   }
 
-  const renderedExteriorFinishes = {
-    ma07: {'FS 9016': 'fs-9016', 'FS 3004': 'fs-3004', 'FS 7016': 'fs-7016'},
-  };
+  const renderedInteriorFinishes = {ma07: ['FS 9016', 'FS 9005']};
+
+  function hasFinishImage(key, inside, finish) {
+    if (inside) return renderedInteriorFinishes[key]?.includes(finish) ?? false;
+    return key === 'ma07' ? availableFinishes.includes(finish) : Boolean(marlexModels[key] && finish === 'FS 7016');
+  }
 
   function imageFor(key, inside = false, finish = '') {
-    const renderedColor = !inside && renderedExteriorFinishes[key]?.[finish];
-    if (renderedColor) {
-      return new URL('marlex/varijante/' + key + '-izvana-' + renderedColor + '.webp', assetDirectory).href;
+    if (hasFinishImage(key, inside, finish)) {
+      const side = inside ? 'unutra' : 'izvana';
+      return new URL('marlex/varijante/' + key + '-' + side + '-' + finishSamples[finish] + '.webp', assetDirectory).href;
     }
     const path = marlexModels[key]
       ? 'marlex/' + key + (inside ? '-unutra.webp' : '-izvana.webp')
@@ -158,6 +162,7 @@ if (get('config-form')) {
     for (const [id, samples] of Object.entries(sampleGroups)) {
       const select = get(id);
       const group = get(id + '-samples');
+      if (!select || !group) continue;
       const cards = [];
       for (const option of select.options) {
         const sample = samples[option.value];
@@ -190,6 +195,12 @@ if (get('config-form')) {
     get('inside-handle-label').hidden = !isMarlex;
     get('lock-type-label').hidden = !isMarlex;
     chooseOptions('finish', ['Prema modelu', ...availableFinishes, 'Druga boja prema dogovoru']);
+    const insideFinish = get('inside-finish');
+    if (insideFinish) {
+      const available = renderedInteriorFinishes[model.value] || [];
+      get('inside-finish-input').hidden = !available.length;
+      chooseOptions('inside-finish', ['Prema modelu', ...available]);
+    }
     const exterior = marlex?.number === 1
       ? ['9617', '9617 LUX', 'Okrugli rukohvat', 'Pravokutni rukohvat']
       : [4, 13].includes(marlex?.number)
@@ -246,20 +257,20 @@ if (get('config-form')) {
       setModelOptions();
     }
     const marlex = marlexModels[model.value];
-    const finish = get('finish').value;
-    const renderedFinish = renderedExteriorFinishes[model.value]?.[finish];
-    const variantNote = get('door-variant-note');
-    if (variantNote) {
-      variantNote.hidden = finish === 'Prema modelu';
-      variantNote.textContent = renderedFinish
-        ? 'Prikazana je vanjska boja krila: ' + finish + '. Ostali detalji odgovaraju osnovnoj izvedbi.'
-        : 'Za odabranu boju prikazana je kataloška izvedba vrata. Uzorak boje nalazi se u odabiru.';
-    }
     for (const [side, image] of Object.entries(doorViews)) {
       const inside = side === 'inside';
+      const finish = get(inside ? 'inside-finish' : 'finish')?.value || 'Prema modelu';
+      const rendered = hasFinishImage(model.value, inside, finish);
+      const note = get(side + '-variant-note');
+      if (note) {
+        note.hidden = finish === 'Prema modelu';
+        note.textContent = rendered
+          ? 'Prikazana boja krila: ' + finish + '. Ostali detalji odgovaraju osnovnoj izvedbi.'
+          : 'Za odabranu boju prikazana je kataloška izvedba vrata. Uzorak boje nalazi se u odabiru.';
+      }
       const url = imageFor(model.value, inside, finish);
       if (image.src !== url) image.src = url;
-      image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label + (!inside && renderedFinish ? ', boja krila ' + finish : '');
+      image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label + (rendered ? ', boja krila ' + finish : '');
     }
     get('caption').textContent = label;
     get('door-comparison').dataset.activeSide = interiorView ? 'inside' : 'outside';
@@ -269,7 +280,7 @@ if (get('config-form')) {
       tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
     }
     for (const id of Object.keys(sampleGroups)) {
-      for (const button of get(id + '-samples').children) {
+      for (const button of get(id + '-samples')?.children || []) {
         button.setAttribute('aria-pressed', String(button.value === get(id).value));
       }
     }
@@ -281,7 +292,9 @@ if (get('config-form')) {
     const lookSummary = get('look-summary');
     if (lookSummary) {
       lookSummary.replaceChildren(...[
-        ['Boja', 'finish'], ['Staklo', 'glazing'],
+        ['Vanjska boja krila', 'finish'],
+        ...(renderedInteriorFinishes[model.value] && get('inside-finish') ? [['Unutarnja boja krila', 'inside-finish']] : []),
+        ['Staklo', 'glazing'],
         ['Bočni dio', 'side'], ['Nadsvjetlo', 'top'],
       ].flatMap(([name, id]) => {
         const term = document.createElement('dt');
@@ -298,9 +311,12 @@ if (get('config-form')) {
     ];
     if (marlex) lines.push('Sustav: CarbonCore LEVEL');
     else lines.push('Sustav: ' + get('system').value);
-    lines.push('Smjer otvaranja: ' + get('direction').value, 'Boja: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
+    lines.push('Smjer otvaranja: ' + get('direction').value, 'Vanjska boja krila: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
       'Nadsvjetlo: ' + get('top').value, 'Rukohvat: ' + get('handle').value,
       'Otključavanje: ' + get('access').value);
+    if (renderedInteriorFinishes[model.value] && get('inside-finish')) {
+      lines.push('Unutarnja boja krila: ' + get('inside-finish').value);
+    }
     if (marlex) lines.push('Unutarnja kvaka: ' + get('inside-handle').value, 'Sustav zaključavanja: ' + get('lock-type').value, 'Panti: ' + get('hinges').value);
     if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
     get('summary').textContent = lines.join('\n');

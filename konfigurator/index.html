@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
 <link rel="stylesheet" href="../assets/site.css?v=marlex-look-1">
-<script src="../assets/site.js?v=marlex-variants-1" defer></script>
+<script src="../assets/site.js?v=marlex-variants-2" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -31,7 +31,7 @@
 <section class="door-panel" id="outside-panel" data-door-side="outside" aria-label="Izvana">
 <h2>Izvana</h2>
 <img id="outside-door" src="../assets/marlex/ma01-izvana.webp" alt="Izvana · MA01" width="1100" height="1754">
-<p class="hint" id="door-variant-note" hidden></p>
+<p class="hint" id="outside-variant-note" hidden></p>
 <details class="facade" id="fasada">
 <summary>Pogledajte na svojoj fasadi</summary>
 <input id="outside-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -52,6 +52,7 @@
 <section class="door-panel" id="inside-panel" data-door-side="inside" aria-label="Iznutra">
 <h2>Iznutra</h2>
 <img id="inside-door" src="../assets/marlex/ma01-unutra.webp" alt="Iznutra · MA01" width="1100" height="1754">
+<p class="hint" id="inside-variant-note" hidden></p>
 <details class="facade" id="interijer">
 <summary>Pogledajte u svom prostoru</summary>
 <input id="inside-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -92,8 +93,10 @@
 <label>Smjer otvaranja<select id="direction"><option>Prema dogovoru</option><option>DIN lijevo</option><option>DIN desno</option></select></label>
 </div>
 <div class="visual-options look-options">
-<section class="sample-section"><h2 class="sample-title">Boja</h2>
+<section class="sample-section"><h2 class="sample-title">Vanjska boja krila</h2>
 <div id="finish-samples" class="option-samples finish-samples" role="group" aria-label="Uzorci boja" hidden></div></section>
+<section class="sample-section"><h2 class="sample-title">Unutarnja boja krila</h2>
+<div id="inside-finish-samples" class="option-samples finish-samples" role="group" aria-label="Uzorci unutarnjih boja" hidden></div></section>
 <section class="sample-section"><h2 class="sample-title">Staklo</h2>
 <div id="glazing-samples" class="option-samples" role="group" aria-label="Uzorci stakla" hidden></div></section>
 <p class="hint">Boje i stakla prikazani su kao uzorci iz kataloga. Nijanse se na zaslonu mogu razlikovati.</p>
@@ -105,7 +108,8 @@
 <details>
 <summary>Promijenite odabir</summary>
 <div class="fields">
-<label>Boja<select id="finish"></select></label>
+<label>Vanjska boja krila<select id="finish"></select></label>
+<label id="inside-finish-input" hidden>Unutarnja boja krila<select id="inside-finish"></select></label>
 <label>Staklo<select id="glazing"><option>Prema modelu</option><option>Prozirno</option><option>Matirano</option></select></label>
 <label>Bočni dio<select id="side"><option>Bez bočnog dijela</option><option>Lijevo</option><option>Desno</option><option>Obostrano</option></select></label>
 <label>Nadsvjetlo<select id="top"><option>Bez nadsvjetla</option><option>S nadsvjetlom</option></select></label>
