@@ -186,14 +186,15 @@ if (get('config-form')) {
   const photoRenderers = {};
 
   function equipmentImage(key, inside, finish) {
-    if (key !== 'ma13' || inside || !['Prema modelu', 'FS 9016'].includes(finish)) return null;
+    if (key !== 'ma13' || inside || !['Prema modelu', 'FS 9016', 'FS 7016'].includes(finish)) return null;
     const glazing = get('glazing').value;
     const grip = get('handle').value;
     const glassCode = glazing === 'Prema modelu' ? 'pjeskareno' : sampleGroups.glazing[glazing];
     const handleCode = grip === 'Prema modelu' ? '6022' : handleSamples[grip];
     if ((glazing === 'Prema modelu' && grip === 'Prema modelu') ||
         !glassCode || !['6022', '6039', '6055'].includes(handleCode)) return null;
-    return new URL('marlex/varijante/ma13-izvana-' + glassCode + '-' + handleCode + '.webp', assetDirectory).href;
+    const finishSuffix = finish === 'FS 7016' ? '-fs-7016' : '';
+    return new URL('marlex/varijante/ma13-izvana-' + glassCode + '-' + handleCode + finishSuffix + '.webp', assetDirectory).href;
   }
 
   function renderAssembly(side, image) {
