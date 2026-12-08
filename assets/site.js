@@ -185,16 +185,36 @@ if (get('config-form')) {
   const doorSource = [159, 78, 791, 1571];
   const photoRenderers = {};
 
+  const exteriorHandleImages = {
+    ma02: {
+      'Prema modelu': {okrugli: 'okrugli-80077', 'okrugli-lux': 'okrugli-lux-80077'},
+      '80077': {okrugli: 'okrugli-80077', 'okrugli-lux': 'okrugli-lux-80077'},
+    },
+    ma04: {'Prema modelu': {pravokutni: 'pravokutni'}},
+  };
+
   function equipmentImage(key, inside, finish) {
-    if (key !== 'ma13' || inside || !['Prema modelu', 'FS 9016', 'FS 7016'].includes(finish)) return null;
-    const glazing = get('glazing').value;
+    if (inside) return null;
     const grip = get('handle').value;
+    const gripCode = handleSamples[grip];
+    const handleImage = exteriorHandleImages[key]?.[finish]?.[gripCode];
+    if (handleImage) {
+      return {
+        url: new URL('marlex/varijante/' + key + '-izvana-' + handleImage + '.webp', assetDirectory).href,
+        description: 'odabrana vanjska ručka',
+      };
+    }
+    if (key !== 'ma13' || !['Prema modelu', 'FS 9016', 'FS 7016'].includes(finish)) return null;
+    const glazing = get('glazing').value;
     const glassCode = glazing === 'Prema modelu' ? 'pjeskareno' : sampleGroups.glazing[glazing];
     const handleCode = grip === 'Prema modelu' ? '6022' : handleSamples[grip];
     if ((glazing === 'Prema modelu' && grip === 'Prema modelu') ||
         !glassCode || !['6022', '6039', '6055'].includes(handleCode)) return null;
     const finishSuffix = finish === 'FS 7016' ? '-fs-7016' : '';
-    return new URL('marlex/varijante/ma13-izvana-' + glassCode + '-' + handleCode + finishSuffix + '.webp', assetDirectory).href;
+    return {
+      url: new URL('marlex/varijante/ma13-izvana-' + glassCode + '-' + handleCode + finishSuffix + '.webp', assetDirectory).href,
+      description: 'staklo i vanjska kvaka',
+    };
   }
 
   function renderAssembly(side, image) {
@@ -349,7 +369,7 @@ if (get('config-form')) {
       }
       const hasGlazing = get('glazing').value !== 'Prema modelu';
       const hasGrip = get(inside ? 'inside-handle' : 'handle').value !== 'Prema modelu';
-      if (equipment) notes.push('Prikazani su odabrano staklo i vanjska kvaka.');
+      if (equipment) notes.push('Na vratima: ' + equipment.description + '.');
       else if (hasGlazing || hasGrip) notes.push('Odabrano staklo ili kvaka prikazani su kao zasebni uzorci.');
       if (get('side').selectedIndex || get('top').selectedIndex) {
         notes.push('Bočni dijelovi i nadsvjetlo prikazani su shematski.');
@@ -357,10 +377,10 @@ if (get('config-form')) {
       note.textContent = notes.join(' ');
       note.hidden = !notes.length;
 
-      const url = equipment || imageFor(model.value, inside, finish);
+      const url = equipment?.url || imageFor(model.value, inside, finish);
       image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label +
         (rendered ? ', boja krila ' + finish : '') +
-        (equipment ? ', odabrano staklo i vanjska kvaka' : '');
+        (equipment ? ', ' + equipment.description : '');
       if (image.src !== url) image.src = url;
       else {
         renderAssembly(side, image);
