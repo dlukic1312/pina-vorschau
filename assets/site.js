@@ -61,7 +61,12 @@ function base64Text(text) {
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
 }
 
-function downloadEmail(subject, body, photos) {
+function jpegAttachment(data, filename) {
+  return new File([Uint8Array.from(atob(data), (character) => character.charCodeAt(0))],
+    filename, {type: 'image/jpeg'});
+}
+
+async function downloadEmail(subject, body, files) {
   const boundary = 'pina-' + crypto.randomUUID();
   const lines = [
     'To: info@alupina.com',
@@ -76,11 +81,14 @@ function downloadEmail(subject, body, photos) {
     '',
     ...base64Text(body).match(/.{1,76}/g),
   ];
-  for (const [side, data] of Object.entries(photos)) {
-    const filename = photoNames[side];
-    lines.push('', '--' + boundary, 'Content-Type: image/jpeg',
-      'Content-Transfer-Encoding: base64', 'Content-Disposition: attachment; filename="' + filename + '"',
-      '', ...data.match(/.{1,76}/g));
+  for (const file of files) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const filename = file.name.replace(/[^a-zA-Z0-9._ -]/g, '_').slice(-100);
+    lines.push('', '--' + boundary, 'Content-Type: ' + file.type,
+      'Content-Transfer-Encoding: base64', 'Content-Disposition: attachment; filename="' + filename + '"', '');
+    for (let offset = 0; offset < bytes.length; offset += 57) {
+      lines.push(btoa(String.fromCharCode(...bytes.subarray(offset, offset + 57))));
+    }
   }
   lines.push('', '--' + boundary + '--', '');
   downloadFile(lines.join('\r\n'), 'pina-upit.eml', 'message/rfc822');
@@ -622,6 +630,26 @@ if (get('contact-form')) {
   const testTitle = get('test-receipt-title');
   const receiptFiles = get('test-receipt-files');
   const receiptUrls = [];
+  const pdfInput = get('contact-pdfs');
+  const verification = get('contact-verification');
+  const endpoint = contactForm.dataset.endpoint;
+  const siteKey = contactForm.dataset.turnstileSiteKey;
+  const direct = !testSubmission && Boolean(endpoint && siteKey);
+  let sending = false;
+  let widget;
+  let submissionId;
+  if (direct) {
+    verification.hidden = false;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.addEventListener('load', () => {
+      widget = window.turnstile.render(verification, {sitekey: siteKey, action: 'pina_inquiry'});
+    });
+    script.addEventListener('error', () => {
+      contactStatus.textContent = 'Sigurnosna provjera nije učitana. Pokušajte ponovno ili nam pišite e-poštom.';
+    });
+    document.head.append(script);
+  }
   get('contact-test-notice').hidden = !testSubmission;
 
   function clearTestReceipt() {
@@ -630,13 +658,12 @@ if (get('contact-form')) {
     for (const url of receiptUrls.splice(0)) URL.revokeObjectURL(url);
   }
 
-  function showTestReceipt(body, attachments) {
+  function showTestReceipt(body, attachments, pdfFiles) {
     clearTestReceipt();
     get('test-receipt-details').textContent = body;
-    get('test-receipt-empty').hidden = Object.keys(attachments).length > 0;
+    get('test-receipt-empty').hidden = Object.keys(attachments).length > 0 || pdfFiles.length > 0;
     for (const [side, data] of Object.entries(attachments)) {
-      const file = new Blob([Uint8Array.from(atob(data), (character) => character.charCodeAt(0))],
-        {type: 'image/jpeg'});
+      const file = jpegAttachment(data, photoNames[side]);
       const url = URL.createObjectURL(file);
       receiptUrls.push(url);
       const item = document.createElement('li');
@@ -644,6 +671,11 @@ if (get('contact-form')) {
       img.src = url;
       img.alt = side === 'outside' ? 'Fotografija fasade' : 'Fotografija interijera';
       item.append(img, photoNames[side]);
+      receiptFiles.append(item);
+    }
+    for (const file of pdfFiles) {
+      const item = document.createElement('li');
+      item.textContent = file.name;
       receiptFiles.append(item);
     }
     testReceipt.hidden = false;
@@ -679,11 +711,12 @@ if (get('contact-form')) {
       get('email-file-hint').hidden = true;
       return;
     }
-    const hasPhotos = Boolean(Object.keys(chosenPhotos()).length);
-    submitButton.textContent = hasPhotos ? 'Preuzmi e-poštu s fotografijama ↓' : 'Otvori e-poštu ↗';
-    downloadButton.hidden = hasPhotos;
-    get('email-app-hint').hidden = hasPhotos;
-    get('email-file-hint').hidden = !hasPhotos;
+    const hasFiles = Boolean(Object.keys(chosenPhotos()).length || pdfInput.files.length);
+    submitButton.textContent = direct ? 'Pošalji upit'
+      : hasFiles ? 'Preuzmi e-poštu s prilozima ↓' : 'Otvori e-poštu ↗';
+    downloadButton.hidden = direct || hasFiles;
+    get('email-app-hint').hidden = direct || hasFiles;
+    get('email-file-hint').hidden = direct || !hasFiles;
   }
 
   for (const side of Object.keys(photos)) {
@@ -719,6 +752,7 @@ if (get('contact-form')) {
     } catch {
       // The configuration remains removable from the current page.
     }
+    submissionId = undefined;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     attachment.hidden = true;
     contactConfig.textContent = '';
@@ -728,12 +762,15 @@ if (get('contact-form')) {
     updateContactActions();
     get('contact-message').focus();
   });
+  pdfInput.addEventListener('change', updateContactActions);
   contactForm.addEventListener('input', () => {
+    submissionId = undefined;
     contactStatus.textContent = '';
     if (testSubmission && !testReceipt.hidden) clearTestReceipt();
   });
-  contactForm.addEventListener('submit', (event) => {
+  contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return;
     const name = get('contact-name').value.trim();
     const email = get('contact-email').value.trim();
     const message = get('contact-message').value.trim();
@@ -741,37 +778,105 @@ if (get('contact-form')) {
       contactStatus.textContent = 'Unesite ime i poruku.';
       return;
     }
+    const configuration = attachment.hidden ? '' : contactConfig.textContent;
     const lines = ['PINA Aluplan Vrata', '', 'Ime: ' + name, 'E-pošta: ' + email, '', message];
-    if (!attachment.hidden) lines.push('', 'Konfiguracija:', contactConfig.textContent);
+    if (configuration) lines.push('', 'Konfiguracija:', configuration);
     const body = lines.join('\n');
     const attachments = chosenPhotos();
-    if (testSubmission) {
-      if (attachment.hidden) {
-        contactStatus.textContent = 'Vratite se u konfigurator i odaberite vrata za probni upit.';
+    const pdfFiles = Array.from(pdfInput.files);
+    const maxFileBytes = 2 * 1024 * 1024;
+    if (pdfFiles.length > 3 || pdfFiles.some((file) => !file.size || file.size > maxFileBytes)) {
+      contactStatus.textContent = 'Odaberite do tri PDF-a, do 2 MB po datoteci.';
+      return;
+    }
+    const photos = Object.entries(attachments).map(([side, data]) => jpegAttachment(data, photoNames[side]));
+    const totalBytes = [...photos, ...pdfFiles].reduce((total, file) => total + file.size, 0);
+    if (totalBytes > 4 * 1024 * 1024) {
+      contactStatus.textContent = 'Svi prilozi zajedno mogu zauzimati najviše 4 MB.';
+      return;
+    }
+    sending = true;
+    const fields = [...contactForm.elements].filter((field) => !field.disabled);
+    fields.forEach((field) => { field.disabled = true; });
+    try {
+      const files = [...photos];
+      for (const file of pdfFiles) {
+        if (!/\.pdf$/i.test(file.name) || await file.slice(0, 5).text() !== '%PDF-') {
+          contactStatus.textContent = 'Odaberite valjanu PDF datoteku.';
+          return;
+        }
+        files.push(new File([file], file.name, {type: 'application/pdf'}));
+      }
+      if (testSubmission) {
+        if (!configuration) {
+          contactStatus.textContent = 'Vratite se u konfigurator i odaberite vrata za probni upit.';
+          return;
+        }
+        showTestReceipt(body, attachments, pdfFiles);
+        contactStatus.textContent = '';
         return;
       }
-      showTestReceipt(body, attachments);
-      contactStatus.textContent = '';
-      return;
+      if (direct) {
+        const token = widget == null ? '' : window.turnstile.getResponse(widget);
+        if (!token) {
+          contactStatus.textContent = 'Dovršite sigurnosnu provjeru pa pokušajte ponovno.';
+          return;
+        }
+        const data = new FormData();
+        submissionId ||= crypto.randomUUID();
+        for (const [key, value] of Object.entries({
+          name, email, message, konfiguracija: configuration, submission_id: submissionId,
+          'cf-turnstile-response': token,
+        })) data.set(key, value);
+        for (const file of files) data.append('attachments', file);
+        contactStatus.textContent = 'Slanje upita…';
+        try {
+          const response = await fetch(endpoint, {method: 'POST', body: data, signal: AbortSignal.timeout(25000)});
+          if (!response.ok || (await response.json()).ok !== true) {
+            contactStatus.textContent = response.status === 429
+              ? 'Previše pokušaja. Pričekajte minutu pa pokušajte ponovno.'
+              : 'Slanje nije potvrđeno. Podaci su sačuvani u obrascu. Pokušajte ponovno.';
+            return;
+          }
+          contactForm.reset();
+          if (configuration) {
+            const removeConfig = get('remove-config');
+            removeConfig.disabled = false;
+            removeConfig.click();
+          }
+          submissionId = undefined;
+          contactStatus.textContent = 'Hvala! Vaš je upit poslan.';
+        } finally {
+          window.turnstile.reset(widget);
+        }
+        return;
+      }
+      if (event.submitter === downloadButton) {
+        downloadText(body + '\n', 'pina-upit.txt');
+        contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
+        return;
+      }
+      const subject = configuration ? 'PINA – upit za konfigurirana vrata' : 'PINA – upit';
+      if (files.length) {
+        await downloadEmail(subject, body, files);
+        contactStatus.textContent = 'Datoteka s prilozima je pripremljena. Otvorite je u programu za e-poštu i pošaljite upit.';
+        return;
+      }
+      const emailDraft = 'mailto:info@alupina.com?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(body);
+      if (emailDraft.length > 7000) {
+        contactStatus.textContent = 'Poruka je duga. Preuzmite upit i priložite ga e-pošti.';
+        return;
+      }
+      contactStatus.textContent = 'Ako se e-pošta ne otvori, možete preuzeti upit.';
+      window.location.href = emailDraft;
+    } catch {
+      contactStatus.textContent = direct
+        ? 'Slanje nije potvrđeno. Podaci su sačuvani u obrascu. Pokušajte ponovno.'
+        : 'Datoteka upita nije pripremljena. Pokušajte ponovno.';
+    } finally {
+      fields.forEach((field) => { field.disabled = false; });
+      sending = false;
     }
-    if (event.submitter === get('contact-download')) {
-      downloadText(body + '\n', 'pina-upit.txt');
-      contactStatus.textContent = 'Upit je pripremljen za preuzimanje.';
-      return;
-    }
-    const subject = attachment.hidden ? 'PINA – upit' : 'PINA – upit za konfigurirana vrata';
-    if (Object.keys(attachments).length) {
-      downloadEmail(subject, body, attachments);
-      contactStatus.textContent = 'Datoteka s fotografijama je pripremljena. Otvorite je u programu za e-poštu i pošaljite upit.';
-      return;
-    }
-    const emailDraft = 'mailto:info@alupina.com?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(body);
-    if (emailDraft.length > 7000) {
-      contactStatus.textContent = 'Poruka je duga. Preuzmite upit i priložite ga e-pošti.';
-      return;
-    }
-    contactStatus.textContent = 'Ako se e-pošta ne otvori, možete preuzeti upit.';
-    window.location.href = emailDraft;
   });
 }

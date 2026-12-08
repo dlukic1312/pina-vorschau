@@ -1,0 +1,12 @@
+name = "pina-upiti"
+main = "contact-worker.mjs"
+compatibility_date = "2026-12-08"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://dlukic1312.github.io"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "418213"
+simple = { limit = 5, period = 60 }

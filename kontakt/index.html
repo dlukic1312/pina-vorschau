@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Kontakt | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=marlex-form-test-1">
-<script src="../assets/site.js?v=marlex-form-test-1" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-contact-pdf-1">
+<script src="../assets/site.js?v=pina-contact-pdf-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -21,7 +21,7 @@
 <main id="sadrzaj"><section class="wrap section" id="kontakt">
 <div class="contact-grid"><div><h1>Kontakt</h1><p>Imate pitanje o modelu ili trebate ponudu za vrata po mjeri? Opišite svoj projekt.</p><a class="plain" href="mailto:info@alupina.com">info@alupina.com</a></div>
 <form id="contact-form" class="contact-form">
-<p id="contact-test-notice" class="test-notice" hidden>Probni način rada. Upit i odabrane fotografije prikazat će se u potvrdi na ovoj stranici. Upotrijebite ogledne podatke.</p>
+<p id="contact-test-notice" class="test-notice" hidden>Probni način rada. Upit i odabrani prilozi prikazat će se u potvrdi na ovoj stranici. Upotrijebite ogledne podatke.</p>
 <div class="fields">
 <label>Ime i prezime<input id="contact-name" autocomplete="name" maxlength="100" required></label>
 <label>E-pošta<input id="contact-email" type="email" autocomplete="email" maxlength="254" required></label>
@@ -38,15 +38,18 @@
 <label hidden><input id="send-inside" type="checkbox"> Fotografija interijera</label>
 <button type="button" class="view" id="save-inside" hidden>Preuzmi fotografiju interijera ↓</button>
 </fieldset>
-<p class="hint" id="email-file-hint" hidden>Preuzmite datoteku e-pošte (.eml) s odabranim fotografijama i otvorite je u programu koji podržava slanje takvih poruka.</p>
+<label>PDF prilozi <input id="contact-pdfs" type="file" accept=".pdf,application/pdf" multiple aria-describedby="pdf-help"></label>
+<p id="pdf-help" class="hint">Do 3 PDF-a, najviše 2 MB po datoteci i 4 MB za sve priloge zajedno.</p>
+<div id="contact-verification" hidden></div>
+<p class="hint" id="email-file-hint" hidden>Preuzmite datoteku e-pošte (.eml) s odabranim prilozima i otvorite je u programu koji podržava slanje takvih poruka.</p>
 <p class="hint" id="email-app-hint">Upit se otvara u vašoj aplikaciji za e-poštu. Ondje ga možete pregledati i poslati. <a href="../privatnost/">Privatnost</a></p>
 <div class="actions"><button type="submit" class="button" id="contact-send">Otvori e-poštu ↗</button><button type="submit" id="contact-download" class="view">Preuzmi upit ↓</button></div><p id="contact-status" role="status"></p>
 <section class="test-receipt" id="test-receipt" hidden aria-labelledby="test-receipt-title">
 <h2 id="test-receipt-title" tabindex="-1">Provjera probnog upita završena</h2>
 <p>Ovo je probni prikaz. Nije poslana e-pošta.</p>
 <pre id="test-receipt-details"></pre>
-<p id="test-receipt-empty">Nijedna fotografija nije priložena.</p>
-<ul id="test-receipt-files" aria-label="Odabrane fotografije"></ul>
+<p id="test-receipt-empty">Nema odabranih priloga.</p>
+<ul id="test-receipt-files" aria-label="Odabrani prilozi"></ul>
 </section>
 </form></div></section>
 </main>
