@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=marlex-look-1">
-<script src="../assets/site.js?v=model-entry-1" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=marlex-assembly-1">
+<script src="../assets/site.js?v=marlex-assembly-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -31,6 +31,7 @@
 <section class="door-panel" id="outside-panel" data-door-side="outside" aria-label="Izvana">
 <h2>Izvana</h2>
 <img id="outside-door" src="../assets/marlex/ma01-izvana.webp" alt="Izvana · MA01" width="1100" height="1754">
+<canvas class="door-assembly" id="outside-assembly" role="img" hidden></canvas>
 <p class="hint" id="outside-variant-note" hidden></p>
 <details class="facade" id="fasada">
 <summary>Pogledajte na svojoj fasadi</summary>
@@ -52,6 +53,7 @@
 <section class="door-panel" id="inside-panel" data-door-side="inside" aria-label="Iznutra">
 <h2>Iznutra</h2>
 <img id="inside-door" src="../assets/marlex/ma01-unutra.webp" alt="Iznutra · MA01" width="1100" height="1754">
+<canvas class="door-assembly" id="inside-assembly" role="img" hidden></canvas>
 <p class="hint" id="inside-variant-note" hidden></p>
 <details class="facade" id="interijer">
 <summary>Pogledajte u svom prostoru</summary>

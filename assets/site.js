@@ -182,6 +182,60 @@ if (get('config-form')) {
     return new URL(path, assetDirectory).href;
   }
 
+  const doorSource = [159, 78, 791, 1571];
+  const photoRenderers = {};
+
+  function equipmentImage(key, inside, finish) {
+    if (key !== 'ma13' || inside || !['Prema modelu', 'FS 9016'].includes(finish)) return null;
+    const glazing = get('glazing').value;
+    const grip = get('handle').value;
+    const glassCode = glazing === 'Prema modelu' ? 'pjeskareno' : sampleGroups.glazing[glazing];
+    const handleCode = grip === 'Prema modelu' ? '6022' : handleSamples[grip];
+    if ((glazing === 'Prema modelu' && grip === 'Prema modelu') ||
+        !glassCode || !['6022', '6039', '6055'].includes(handleCode)) return null;
+    return new URL('marlex/varijante/ma13-izvana-' + glassCode + '-' + handleCode + '.webp', assetDirectory).href;
+  }
+
+  function renderAssembly(side, image) {
+    const canvas = get(side + '-assembly');
+    const sidePosition = get('side').selectedIndex;
+    const hasTop = get('top').selectedIndex === 1;
+    const hasLayout = Boolean(sidePosition || hasTop);
+    canvas.hidden = !hasLayout;
+    image.hidden = hasLayout;
+    if (!hasLayout) return;
+
+    const [, , doorWidth, doorHeight] = doorSource;
+    const sideWidth = 280;
+    const topHeight = hasTop ? 245 : 0;
+    const left = sidePosition === 3 || sidePosition === (side === 'outside' ? 1 : 2);
+    const right = sidePosition === 3 || sidePosition === (side === 'outside' ? 2 : 1);
+    const x = left ? sideWidth : 0;
+    canvas.width = doorWidth + (Number(left) + Number(right)) * sideWidth;
+    canvas.height = doorHeight + topHeight;
+    canvas.setAttribute('aria-label', image.alt + ' · Shematski prikaz bočnih dijelova i nadsvjetla');
+
+    const context = canvas.getContext('2d');
+    const frame = 28;
+    const panel = (panelX, panelY, width, height) => {
+      const glass = context.createLinearGradient(panelX, panelY, panelX + width, panelY + height);
+      glass.addColorStop(0, '#e1e9ec');
+      glass.addColorStop(.55, '#aebfc6');
+      glass.addColorStop(1, '#e1e7e8');
+      context.fillStyle = '#535c63';
+      context.fillRect(panelX, panelY, width, height);
+      context.fillStyle = glass;
+      context.fillRect(panelX + frame, panelY + frame, width - frame * 2, height - frame * 2);
+    };
+
+    if (hasTop) panel(0, 0, canvas.width, topHeight);
+    if (left) panel(0, topHeight, sideWidth, doorHeight);
+    if (right) panel(x + doorWidth, topHeight, sideWidth, doorHeight);
+    if (image.complete && image.naturalWidth) {
+      context.drawImage(image, ...doorSource, x, topHeight, doorWidth, doorHeight);
+    }
+  }
+
   function renderSampleOptions() {
     for (const [id, samples] of Object.entries(sampleGroups)) {
       const select = get(id);
@@ -285,16 +339,32 @@ if (get('config-form')) {
       const inside = side === 'inside';
       const finish = get(inside ? 'inside-finish' : 'finish')?.value || 'Prema modelu';
       const rendered = hasFinishImage(model.value, inside, finish);
+      const equipment = equipmentImage(model.value, inside, finish);
       const note = get(side + '-variant-note');
-      if (note) {
-        note.hidden = finish === 'Prema modelu';
-        note.textContent = rendered
-          ? 'Prikazana boja krila: ' + finish + '. Ostali detalji odgovaraju osnovnoj izvedbi.'
-          : 'Za odabranu boju prikazana je kataloška izvedba vrata. Uzorak boje nalazi se u odabiru.';
+      const notes = [];
+      if (finish !== 'Prema modelu') {
+        notes.push(rendered ? 'Prikazana boja krila: ' + finish + '.'
+          : 'Za odabranu boju prikazana je kataloška izvedba vrata.');
       }
-      const url = imageFor(model.value, inside, finish);
+      const hasGlazing = get('glazing').value !== 'Prema modelu';
+      const hasGrip = get(inside ? 'inside-handle' : 'handle').value !== 'Prema modelu';
+      if (equipment) notes.push('Prikazani su odabrano staklo i vanjska kvaka.');
+      else if (hasGlazing || hasGrip) notes.push('Odabrano staklo ili kvaka prikazani su kao zasebni uzorci.');
+      if (get('side').selectedIndex || get('top').selectedIndex) {
+        notes.push('Bočni dijelovi i nadsvjetlo prikazani su shematski.');
+      }
+      note.textContent = notes.join(' ');
+      note.hidden = !notes.length;
+
+      const url = equipment || imageFor(model.value, inside, finish);
+      image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label +
+        (rendered ? ', boja krila ' + finish : '') +
+        (equipment ? ', odabrano staklo i vanjska kvaka' : '');
       if (image.src !== url) image.src = url;
-      image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label + (rendered ? ', boja krila ' + finish : '');
+      else {
+        renderAssembly(side, image);
+        photoRenderers[side]?.();
+      }
     }
     get('caption').textContent = label;
     get('door-comparison').dataset.activeSide = interiorView ? 'inside' : 'outside';
@@ -438,21 +508,24 @@ if (get('config-form')) {
 
     function doorBounds() {
       // The Marlex images share a catalogue margin around the door frame.
-      const source = [159, 78, 791, 1571];
+      const assembly = get(side + '-assembly');
+      const combined = !assembly.hidden;
+      const image = combined ? assembly : doorImage;
+      const source = combined ? [0, 0, assembly.width, assembly.height] : doorSource;
       const aspect = source[2] / source[3];
       const height = Math.min(canvas.height, canvas.width / aspect) * Number(sizeSlider.value) / 100;
       const width = height * aspect;
       const x = (canvas.width - width) * Number(xSlider.value) / 100;
       const y = (canvas.height - height) * Number(ySlider.value) / 100;
-      return {source, x, y, width, height};
+      return {image, source, x, y, width, height};
     }
 
     function render() {
       if (!photo) return;
       context.drawImage(photo, 0, 0, canvas.width, canvas.height);
       if (!doorImage.complete || !doorImage.naturalWidth) return;
-      const {source, x, y, width, height} = doorBounds();
-      context.drawImage(doorImage, ...source, x, y, width, height);
+      const {image, source, x, y, width, height} = doorBounds();
+      context.drawImage(image, ...source, x, y, width, height);
     }
 
     picker.addEventListener('click', () => input.click());
@@ -494,7 +567,11 @@ if (get('config-form')) {
       }
     });
 
-    doorImage.addEventListener('load', render);
+    photoRenderers[side] = render;
+    doorImage.addEventListener('load', () => {
+      renderAssembly(side, doorImage);
+      render();
+    });
     for (const slider of [xSlider, ySlider, sizeSlider]) {
       slider.addEventListener('input', render);
     }

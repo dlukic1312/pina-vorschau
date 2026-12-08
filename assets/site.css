@@ -390,12 +390,15 @@ body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 .door-panels { display: grid; align-items: start; gap: .85rem; }
 .door-panel { min-width: 0; }
 .door-panel h2 { display: none; margin: 0 0 .3rem; font-size: .9rem; }
-.config .door-panel img {
+.config .door-panel img,
+.config .door-panel .door-assembly {
   display: block;
   width: 100%;
   height: clamp(185px, 30svh, 275px);
   object-fit: contain;
 }
+.config .door-panel img[hidden],
+.config .door-panel .door-assembly[hidden] { display: none; }
 .door-comparison[data-active-side="outside"] [data-door-side="inside"],
 .door-comparison[data-active-side="inside"] [data-door-side="outside"] { display: none; }
 @container door-preview (min-width: 25rem) {
