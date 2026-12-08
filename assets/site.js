@@ -389,7 +389,8 @@ if (get('config-form')) {
     if (models.some(([key]) => key === requestedModel)) line.value = collection;
   }
   selectLine();
-  if (requestedModel && [...model.options].some((option) => option.value === requestedModel)) {
+  const hasRequestedModel = [...model.options].some((option) => option.value === requestedModel);
+  if (hasRequestedModel) {
     model.value = requestedModel;
     update();
   }
@@ -583,7 +584,8 @@ if (get('config-form')) {
   for (const [index, button] of stepButtons.entries()) {
     button.addEventListener('click', () => goToStep(index));
   }
-  showStep(0);
+  const opensPhotoPreview = ['#fasada', '#interijer'].includes(location.hash);
+  showStep(hasRequestedModel && !opensPhotoPreview ? 1 : 0);
 
   get('config-test-notice').hidden = !testSubmission;
   document.body.classList.add('config-in-view');
