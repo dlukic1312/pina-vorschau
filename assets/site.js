@@ -140,7 +140,7 @@ if (get('config-form')) {
     fillOptions(get(id), choices.map((choice) => [choice, choice]));
   }
 
-  const completeExteriorPalettes = new Set(['ma01', 'ma02', 'ma03', 'ma04', 'ma05', 'ma06', 'ma07', 'ma08', 'ma09', 'ma10', 'ma11']);
+  const completeExteriorPalettes = new Set(['ma01', 'ma02', 'ma03', 'ma04', 'ma05', 'ma06', 'ma07', 'ma08', 'ma09', 'ma10', 'ma11', 'ma12', 'ma13']);
   const renderedInteriorFinishes = {
     ma01: ['FS 9016', 'FS 2100'],
     ma02: ['FS 9016', 'FS 2100'],
@@ -153,6 +153,8 @@ if (get('config-form')) {
     ma09: ['FS 9016', 'FS 7016'],
     ma10: ['FS 9016', 'FS 2100'],
     ma11: ['FS 9016', 'FS 2100'],
+    ma12: ['FS 9016', 'FS 2100'],
+    ma13: ['FS 9016', 'FS 2100'],
   };
 
   function hasFinishImage(key, inside, finish) {
