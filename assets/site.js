@@ -196,6 +196,8 @@ if (get('config-form')) {
     ma04: {'Prema modelu': {okrugli: 'okrugli', pravokutni: 'pravokutni'}},
   };
 
+  const standardGlazingImages = new Set(['ma05', 'ma06']);
+
   function equipmentImage(key, inside, finish) {
     if (inside) return null;
     const grip = get('handle').value;
@@ -209,9 +211,9 @@ if (get('config-form')) {
     }
     const glazing = get('glazing').value;
     const selectedGlassCode = sampleGroups.glazing[glazing];
-    if (key === 'ma05' && finish === 'Prema modelu' && grip === 'Prema modelu' && selectedGlassCode) {
+    if (standardGlazingImages.has(key) && finish === 'Prema modelu' && grip === 'Prema modelu' && selectedGlassCode) {
       return {
-        url: new URL('marlex/varijante/ma05-izvana-' + selectedGlassCode + '.webp', assetDirectory).href,
+        url: new URL('marlex/varijante/' + key + '-izvana-' + selectedGlassCode + '.webp', assetDirectory).href,
         description: 'odabrano staklo',
       };
     }
