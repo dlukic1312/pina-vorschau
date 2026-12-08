@@ -185,12 +185,15 @@ if (get('config-form')) {
   const doorSource = [159, 78, 791, 1571];
   const photoRenderers = {};
 
+  const ma02HandleImages = {
+    okrugli: 'okrugli-80077',
+    'okrugli-lux': 'okrugli-lux-80077',
+    pravokutni: 'pravokutni-80077',
+    'pravokutni-lux': 'pravokutni-lux-80077',
+  };
   const exteriorHandleImages = {
-    ma02: {
-      'Prema modelu': {okrugli: 'okrugli-80077', 'okrugli-lux': 'okrugli-lux-80077'},
-      '80077': {okrugli: 'okrugli-80077', 'okrugli-lux': 'okrugli-lux-80077'},
-    },
-    ma04: {'Prema modelu': {pravokutni: 'pravokutni'}},
+    ma02: {'Prema modelu': ma02HandleImages, '80077': ma02HandleImages},
+    ma04: {'Prema modelu': {okrugli: 'okrugli', pravokutni: 'pravokutni'}},
   };
 
   function equipmentImage(key, inside, finish) {
