@@ -444,7 +444,9 @@ if (get('config-form')) {
     const x = left ? sideWidth : 0;
     canvas.width = doorWidth + sideCount * sideWidth;
     canvas.height = doorHeight + topHeight;
-    canvas.setAttribute('aria-label', image.alt + (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
+    canvas.setAttribute('aria-label', image.alt +
+      (direction.selectedIndex ? ' · ' + direction.value : '') +
+      (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
 
     const context = canvas.getContext('2d');
     const frame = 28;
@@ -463,7 +465,12 @@ if (get('config-form')) {
     if (left) panel(0, topHeight, sideWidth, doorHeight);
     if (right) panel(x + doorWidth, topHeight, sideWidth, doorHeight);
     if (image.complete && image.naturalWidth) {
-      context.drawImage(image, ...doorSource, x, topHeight, doorWidth, doorHeight);
+      // Catalogue renders show DIN left. Mirror the leaf, keeping the side panels in place.
+      context.save();
+      context.translate(x + (direction.value === 'DIN desno' ? doorWidth : 0), topHeight);
+      if (direction.value === 'DIN desno') context.scale(-1, 1);
+      context.drawImage(image, ...doorSource, 0, 0, doorWidth, doorHeight);
+      context.restore();
     }
   }
 
