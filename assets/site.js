@@ -495,14 +495,15 @@ if (get('config-form')) {
     doorColorPicker.showModal();
   });
 
-  function renderAssembly(side, image) {
-    const canvas = get(side + '-assembly');
+  function renderAssembly(side, image, canvas = get(side + '-assembly'), source = doorSource) {
     const sidePosition = get('side').selectedIndex;
     const hasTop = get('top').selectedIndex === 1;
     const hasLayout = Boolean(sidePosition || hasTop);
     const ready = image.complete && image.naturalWidth > 0;
-    canvas.hidden = !ready;
-    image.hidden = ready;
+    if (canvas.id) {
+      canvas.hidden = !ready;
+      image.hidden = ready;
+    }
     if (!ready) return;
 
     const [, , sourceWidth, sourceHeight] = doorSource;
@@ -549,7 +550,7 @@ if (get('config-form')) {
       context.save();
       context.translate(x + (direction.value === 'DIN desno' ? doorWidth : 0), topHeight);
       if (direction.value === 'DIN desno') context.scale(-1, 1);
-      context.drawImage(image, ...doorSource, 0, 0, doorWidth, doorHeight);
+      context.drawImage(image, ...source, 0, 0, doorWidth, doorHeight);
       context.restore();
     }
     return {x, y: topHeight, width: doorWidth, height: doorHeight};
@@ -768,8 +769,33 @@ if (get('config-form')) {
     };
 
     const views = await Promise.all(Object.entries(doorViews).map(async ([side, image]) => {
-      const assembly = get(side + '-assembly');
-      const bounds = renderAssembly(side, image);
+      const assembly = document.createElement('canvas');
+      const source = [...doorSource];
+      // Some hardware renders end above the catalogue threshold. Exclude their white studio floor.
+      const sample = document.createElement('canvas');
+      sample.width = 64;
+      sample.height = 140;
+      const sampleContext = sample.getContext('2d', {willReadFrequently: true});
+      sampleContext.drawImage(image, 240, source[1] + source[3] - sample.height, 620, sample.height,
+        0, 0, sample.width, sample.height);
+      const pixels = sampleContext.getImageData(0, 0, sample.width, sample.height).data;
+      const lightness = (row) => {
+        let total = 0;
+        const start = row * sample.width * 4;
+        for (let i = start; i < start + sample.width * 4; i += 4) {
+          total += pixels[i] + pixels[i + 1] + pixels[i + 2];
+        }
+        return total / (sample.width * 3);
+      };
+      if (lightness(sample.height - 15) > 250) {
+        for (let row = sample.height - 16; row > 8; row -= 1) {
+          if (lightness(row) < 198 && lightness(row - 2) < 198) {
+            source[3] -= sample.height - row - 1;
+            break;
+          }
+        }
+      }
+      const bounds = renderAssembly(side, image, assembly, source);
       if (!bounds) throw new Error('Door image unavailable');
       const door = capture(assembly, bounds.x, bounds.y, bounds.width, bounds.height);
       const note = get(side + '-variant-note').textContent;
@@ -785,9 +811,9 @@ if (get('config-form')) {
       const floorDepth = Number(styles.getPropertyValue('--scene-floor-depth')) || .099;
       const wallColor = styles.getPropertyValue('--preview-wall').trim();
       const background = new Image();
-      const source = styles.getPropertyValue('--scene-photo').match(/url\(["']?([^"')]+)["']?\)/);
-      if (!source) throw new Error('Scene image unavailable');
-      background.src = new URL(source[1], assetDirectory).href;
+      const sceneSource = styles.getPropertyValue('--scene-photo').match(/url\(["']?([^"')]+)["']?\)/);
+      if (!sceneSource) throw new Error('Scene image unavailable');
+      background.src = new URL(sceneSource[1], assetDirectory).href;
       await background.decode();
 
       const scene = document.createElement('canvas');
