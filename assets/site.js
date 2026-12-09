@@ -254,7 +254,7 @@ if (get('config-form')) {
     ma10: [265, 515],
     ma11: [265, 380],
   };
-  const luxHandleOffsets = {ma08: [211, 325], ma09: [252, 330]};
+  const luxHandleOffsets = {ma08: [211, 325], ma09: [252, 330], ma10: [255, 515], ma11: [255, 380]};
   const handleComposites = new Map();
 
   function withHandleLayer(key, gripCode, glassCode, baseUrl, offset) {
