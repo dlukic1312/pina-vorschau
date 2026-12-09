@@ -318,8 +318,11 @@ if (get('config-form')) {
     if ((glazing === 'Prema modelu' && grip === 'Prema modelu') ||
         !glassCode || !['6022', '6039', '6055'].includes(handleCode)) return null;
     const finishSuffix = finish === 'FS 7016' ? '-fs-7016' : '';
+    const filename = !finishSuffix && glassCode === 'pjeskareno' && handleCode === '6022'
+      ? 'ma13-izvana-fs-9016.webp'
+      : 'ma13-izvana-' + glassCode + '-' + handleCode + finishSuffix + '.webp';
     return {
-      url: new URL('marlex/varijante/ma13-izvana-' + glassCode + '-' + handleCode + finishSuffix + '.webp', assetDirectory).href,
+      url: new URL('marlex/varijante/' + filename, assetDirectory).href,
       description: 'staklo i vanjska kvaka',
     };
   }
