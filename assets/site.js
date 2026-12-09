@@ -56,30 +56,103 @@ function downloadText(content, filename) {
   downloadFile(content, filename, 'text/plain;charset=utf-8');
 }
 
-function configurationPdf(summary) {
-  const page = document.createElement('canvas');
-  page.width = 1240;
-  page.height = 1754;
-  const context = page.getContext('2d');
-  context.fillStyle = '#fff';
-  context.fillRect(0, 0, page.width, page.height);
-  context.fillStyle = '#173b50';
-  context.font = 'bold 52px sans-serif';
-  context.fillText('PINA Aluplan Vrata', 105, 145);
-  context.font = '32px sans-serif';
-  context.fillText('Željena konfiguracija za ponudu', 105, 205);
-  context.fillStyle = '#202830';
-  context.font = '28px sans-serif';
-  let y = 310;
-  for (const line of summary.split('\n')) {
-    context.fillText(line, 105, y, 1030);
-    y += 52;
+function configurationPdf(summary, views) {
+  function page(title, subtitle, number) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1240;
+    canvas.height = 1754;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#004d80';
+    context.font = 'bold 25px sans-serif';
+    context.fillText('PINA ALUPLAN VRATA', 72, 96);
+    context.fillStyle = '#172130';
+    context.font = 'bold 54px sans-serif';
+    context.fillText(title, 72, 172);
+    context.font = '29px sans-serif';
+    context.fillText(subtitle, 72, 222);
+    context.fillStyle = '#d7e1e8';
+    context.fillRect(72, 1621, 1096, 2);
+    context.fillStyle = '#425563';
+    context.font = '24px sans-serif';
+    context.fillText('Dostupnost i izvedba podliježu potvrdi.', 72, 1667);
+    context.textAlign = 'right';
+    context.fillText(number + ' / 2', 1168, 1667);
+    context.textAlign = 'left';
+    return {canvas, context};
   }
-  context.fillStyle = '#425563';
-  context.fillText('Dostupnost i izvedba podliježu potvrdi.', 105, y + 32, 1030);
 
-  const jpeg = Uint8Array.from(atob(page.toDataURL('image/jpeg', 0.94).split(',')[1]),
-    (character) => character.charCodeAt(0));
+  function fit(context, image, x, y, width, height) {
+    const scale = Math.min(width / image.width, height / image.height);
+    const w = image.width * scale;
+    const h = image.height * scale;
+    context.drawImage(image, x + (width - w) / 2, y + (height - h) / 2, w, h);
+  }
+
+  function wrap(context, text, x, y, width, lineHeight) {
+    let line = '';
+    for (const word of text.split(/\s+/)) {
+      const next = line ? line + ' ' + word : word;
+      if (line && context.measureText(next).width > width) {
+        context.fillText(line, x, y);
+        y += lineHeight;
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    context.fillText(line, x, y);
+    return y + lineHeight;
+  }
+
+  const [model, ...fields] = summary.split('\n');
+  const overview = page('Konfiguracija vrata', model, 1);
+  const details = page('Detaljni prikaz vrata', model, 2);
+
+  for (const [index, view] of views.entries()) {
+    const x = 72 + 564 * index;
+    for (const [context, image, height] of [
+      [overview.context, view.scene, 316],
+      [details.context, view.door, 1060],
+    ]) {
+      context.fillStyle = '#172130';
+      context.font = 'bold 30px sans-serif';
+      context.fillText(view.label, x, 303);
+      context.fillStyle = '#f1f4f6';
+      context.fillRect(x, 324, 532, height);
+      fit(context, image, x + 12, 336, 508, height - 24);
+    }
+    overview.context.fillStyle = '#425563';
+    overview.context.font = '24px sans-serif';
+    overview.context.fillText(view.caption, x, 680, 532);
+    details.context.fillStyle = '#425563';
+    details.context.font = '24px sans-serif';
+    wrap(details.context, view.note, x, 1432, 532, 32);
+  }
+
+  const context = overview.context;
+  context.fillStyle = '#172130';
+  context.font = 'bold 36px sans-serif';
+  context.fillText('Odabrane opcije', 72, 771);
+  const rows = Math.ceil(fields.length / 2);
+  for (let column = 0; column < 2; column += 1) {
+    const x = 72 + 564 * column;
+    let y = 835;
+    for (const field of fields.slice(column * rows, (column + 1) * rows)) {
+      const separator = field.indexOf(': ');
+      if (separator >= 0) {
+        context.fillStyle = '#425563';
+        context.font = 'bold 21px sans-serif';
+        context.fillText(field.slice(0, separator), x, y);
+        y += 31;
+      }
+      context.fillStyle = '#172130';
+      context.font = '27px sans-serif';
+      y = wrap(context, separator >= 0 ? field.slice(separator + 2) : field, x, y, 520, 31) + 22;
+    }
+  }
+
   const drawing = 'q\n595 0 0 842 0 0 cm\n/PinaPage Do\nQ\n';
   const chunks = ['%PDF-1.4\n'];
   const offsets = [0];
@@ -91,12 +164,19 @@ function configurationPdf(summary) {
     length += header.length + parts.reduce((sum, part) => sum + part.length, 0) + '\nendobj\n'.length;
   }
   object('<< /Type /Catalog /Pages 2 0 R >>');
-  object('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /PinaPage 4 0 R >> >> /Contents 5 0 R >>');
-  object('<< /Type /XObject /Subtype /Image /Width ' + page.width + ' /Height ' + page.height +
-    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length +
-    ' >>\nstream\n', jpeg, '\nendstream');
-  object('<< /Length ' + drawing.length + ' >>\nstream\n' + drawing + 'endstream');
+  const pages = [overview.canvas, details.canvas];
+  object('<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>');
+  for (const [index, canvas] of pages.entries()) {
+    const imageId = 4 + index * 3;
+    const jpeg = Uint8Array.from(atob(canvas.toDataURL('image/jpeg', 0.94).split(',')[1]),
+      (character) => character.charCodeAt(0));
+    object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /PinaPage ' +
+      imageId + ' 0 R >> >> /Contents ' + (imageId + 1) + ' 0 R >>');
+    object('<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length +
+      ' >>\nstream\n', jpeg, '\nendstream');
+    object('<< /Length ' + drawing.length + ' >>\nstream\n' + drawing + 'endstream');
+  }
   chunks.push('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n',
     ...offsets.slice(1).map((offset) => String(offset).padStart(10, '0') + ' 00000 n \n'),
     'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + length + '\n%%EOF\n');
@@ -472,6 +552,7 @@ if (get('config-form')) {
       context.drawImage(image, ...doorSource, 0, 0, doorWidth, doorHeight);
       context.restore();
     }
+    return {x, y: topHeight, width: doorWidth, height: doorHeight};
   }
 
   function renderSampleOptions() {
@@ -671,15 +752,87 @@ if (get('config-form')) {
     if (event.target === line) selectLine();
     else update();
   });
-  form.addEventListener('submit', (event) => {
+  async function pdfViews() {
+    await Promise.all(Object.values(doorViews).map((image) => image.decode()));
+    const snapshot = {summary: get('summary').textContent, modelKey: model.value};
+    const comparison = get('door-comparison');
+    const sceneName = comparison.dataset.scene === 'classic' ? 'Topli klasik' : 'Moderna kuća';
+
+    const capture = (image, x, y, width, height) => {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 1600 / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      canvas.getContext('2d').drawImage(image, x, y, width, height, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    };
+
+    const views = await Promise.all(Object.entries(doorViews).map(async ([side, image]) => {
+      const assembly = get(side + '-assembly');
+      const bounds = renderAssembly(side, image);
+      if (!bounds) throw new Error('Door image unavailable');
+      const door = capture(assembly, bounds.x, bounds.y, bounds.width, bounds.height);
+      const note = get(side + '-variant-note').textContent;
+      const label = side === 'inside' ? 'Iznutra' : 'Izvana';
+      if (selectedPhotoSources[side] && get('include-' + side).checked) {
+        photoRenderers[side]();
+        const photo = get(side + '-canvas');
+        return {label, note, door, caption: 'Vaša fotografija', scene: capture(photo, 0, 0, photo.width, photo.height)};
+      }
+
+      const full = capture(assembly, 0, 0, assembly.width, assembly.height);
+      const styles = getComputedStyle(get(side + '-panel').querySelector('.door-stage'));
+      const floorDepth = Number(styles.getPropertyValue('--scene-floor-depth')) || .099;
+      const wallColor = styles.getPropertyValue('--preview-wall').trim();
+      const background = new Image();
+      const source = styles.getPropertyValue('--scene-photo').match(/url\(["']?([^"')]+)["']?\)/);
+      if (!source) throw new Error('Scene image unavailable');
+      background.src = new URL(source[1], assetDirectory).href;
+      await background.decode();
+
+      const scene = document.createElement('canvas');
+      scene.width = 1000;
+      scene.height = 500;
+      const context = scene.getContext('2d');
+      context.drawImage(background, 0, 0, scene.width, scene.height);
+      const floor = Math.round(scene.height / (1 + floorDepth));
+      if (wallColor) {
+        context.save();
+        context.globalCompositeOperation = 'soft-light';
+        context.fillStyle = wallColor;
+        context.fillRect(0, 0, scene.width, floor);
+        context.restore();
+      }
+      const scale = Math.min(scene.width * .62 / full.width, (floor - 23) / full.height);
+      const width = full.width * scale;
+      const height = full.height * scale;
+      context.drawImage(full, (scene.width - width) / 2, floor - height, width, height);
+      return {label, note, door, caption: sceneName, scene};
+    }));
+    return {...snapshot, views};
+  }
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (activeStep !== steps.length - 1) {
       goToStep(activeStep + 1);
       return;
     }
-    const pdf = configurationPdf(get('summary').textContent);
-    downloadFile(pdf, 'pina-' + model.value + '.pdf', pdf.type);
-    get('status').textContent = 'PDF s konfiguracijom je pripremljen.';
+    const button = get('step-download');
+    if (button.disabled) return;
+    button.disabled = true;
+    const status = get('status');
+    status.textContent = 'Priprema PDF-a…';
+    try {
+      const {summary, modelKey, views} = await pdfViews();
+      const pdf = configurationPdf(summary, views);
+      downloadFile(pdf, 'pina-' + modelKey + '.pdf', pdf.type);
+      status.textContent = 'PDF s konfiguracijom je pripremljen.';
+    } catch {
+      status.textContent = 'PDF se ne može pripremiti. Pokušajte ponovno.';
+    } finally {
+      button.disabled = false;
+    }
   });
   const sideOptions = ['Bez bočnog dijela', 'Lijevo', 'Desno', 'Obostrano'];
   for (const top of [0, 1]) {
