@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-summary-colors">
-<script src="../assets/site.js?v=pina-selected-finishes" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-din-left">
+<script src="../assets/site.js?v=pina-din-left" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -33,9 +33,8 @@
 <h2 id="direction-title">Smjer otvaranja</h2>
 <p class="hint">Gledano sa strane šarki. Luk pokazuje kako se vrata otvaraju.</p>
 <div class="direction-options" role="group" aria-label="Smjer otvaranja prema DIN-u">
-<button type="button" class="view" data-direction="DIN lijevo" aria-pressed="false"><span class="hinge-diagram" aria-hidden="true"></span>DIN lijevo</button>
+<button type="button" class="view" data-direction="DIN lijevo" aria-pressed="true"><span class="hinge-diagram" aria-hidden="true"></span>DIN lijevo</button>
 <button type="button" class="view" data-direction="DIN desno" aria-pressed="false"><span class="hinge-diagram" aria-hidden="true"></span>DIN desno</button>
-<button type="button" class="view" data-direction="Prema dogovoru" aria-pressed="true">Prema dogovoru</button>
 </div>
 <button class="view dialog-close" type="submit" aria-label="Zatvori" title="Zatvori">×</button>
 </form>
@@ -136,7 +135,7 @@
 <label>Ukupna širina (mm)<input type="number" id="width" min="1" step="1" inputmode="numeric" placeholder="npr. 1050"></label>
 <label>Ukupna visina (mm)<input type="number" id="height" min="1" step="1" inputmode="numeric" placeholder="npr. 2100"></label>
 <label id="system-label">Sustav<select id="system"><option>Prema preporuci</option><option>PR 65</option><option>S 86</option><option>S 95</option></select></label>
-<label>Smjer otvaranja<select id="direction"><option>Prema dogovoru</option><option>DIN lijevo</option><option>DIN desno</option></select></label>
+<label>Smjer otvaranja<select id="direction"><option>DIN lijevo</option><option>DIN desno</option></select></label>
 </div>
 <select id="finish" hidden></select>
 <select id="inside-finish" hidden></select>

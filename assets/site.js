@@ -558,8 +558,7 @@ if (get('config-form')) {
     const x = left ? sideWidth : 0;
     canvas.width = doorWidth + sideCount * sideWidth;
     canvas.height = doorHeight + topHeight;
-    canvas.setAttribute('aria-label', image.alt +
-      (direction.selectedIndex ? ' · ' + direction.value : '') +
+    canvas.setAttribute('aria-label', image.alt + ' · ' + direction.value +
       (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
 
     const context = canvas.getContext('2d');
@@ -689,7 +688,7 @@ if (get('config-form')) {
 
   function update() {
     directionButton.dataset.direction = direction.value;
-    const directionLabel = direction.selectedIndex ? 'Smjer otvaranja · ' + direction.value : 'Smjer otvaranja';
+    const directionLabel = 'Smjer otvaranja · ' + direction.value;
     directionButton.setAttribute('aria-label', directionLabel);
     directionButton.title = directionLabel;
     const label = model.selectedOptions[0].textContent;

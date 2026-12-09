@@ -657,7 +657,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 
 .direction-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .85rem 0; }
 .direction-options button { min-height: 44px; cursor: pointer; }
-.direction-options button:last-child { grid-column: 1 / -1; }
 .config .direction-options button[aria-pressed="true"] { color: white; background: #004d80; border-color: #004d80; }
 .hinge-diagram {
   display: block;
