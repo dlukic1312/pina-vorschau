@@ -734,3 +734,28 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   border-radius: 50%;
   font-size: .85rem;
 }
+
+@media (min-width: 761px) {
+  body:not(.mobile-preview) .config > .wrap { width: min(1760px, calc(100% - 48px)); }
+  body:not(.mobile-preview) .config-grid { grid-template-columns: minmax(0, 2.2fr) minmax(19rem, 1fr); }
+  body:not(.mobile-preview) .door-panel { container-type: inline-size; }
+  body:not(.mobile-preview) .config .door-stage {
+    --leaf-height: min(52svh, 520px, calc(68cqw / var(--widest-assembly-aspect, .86)));
+    --leaf-width: calc(var(--leaf-height) * var(--leaf-aspect, .5035));
+    --stage-door-height: calc(var(--leaf-height) * 1.157);
+    grid-template: var(--stage-door-height) / minmax(0, 1fr);
+    place-items: end center;
+    padding-inline: 0;
+  }
+  body:not(.mobile-preview) .config .door-stage > .door-assembly {
+    width: calc(var(--leaf-width) * var(--assembly-width-ratio, 1));
+    height: calc(var(--leaf-height) * var(--assembly-height-ratio, 1));
+    translate: calc(var(--leaf-width) * var(--assembly-offset-ratio, 0)) 0;
+    object-fit: fill;
+  }
+}
+
+@media (761px <= width < 1050px) {
+  body:not(.mobile-preview) .config-grid { grid-template-columns: 1fr; }
+  body:not(.mobile-preview) .config .preview { position: static; }
+}
