@@ -449,7 +449,7 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
     min-height: calc(100lvh - 63px);
   }
   .home-scroll-stage:has(> .home-safety) { --home-band-tail-color: #e8eef2; }
-  .home-scroll-stage > .home-safety {
+  .home .home-scroll-stage > .home-safety {
     width: 100%;
     padding-bottom: 0;
   }
