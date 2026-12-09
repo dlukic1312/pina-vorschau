@@ -291,8 +291,9 @@ if (get('config-form')) {
   function equipmentImage(key, inside, finish) {
     if (inside) {
       const code = handleSamples[get('inside-handle').value];
-      if (!['ma07', 'ma08', 'ma09', 'ma10', 'ma11'].includes(key) || finish !== 'Prema modelu' || !['6022', '6039'].includes(code) ||
-          get('glazing').value !== 'Prozirno') return null;
+      const renderedHandles = key === 'ma07' ? ['6022', '6039'] : ['6022', '6039', '6055'];
+      if (!['ma07', 'ma08', 'ma09', 'ma10', 'ma11'].includes(key) || finish !== 'Prema modelu' ||
+          !renderedHandles.includes(code) || get('glazing').value !== 'Prozirno') return null;
       return {
         url: new URL('marlex/varijante/' + key + '-unutra-' + code + '.webp', assetDirectory).href,
         description: 'odabrana unutarnja kvaka',
@@ -510,7 +511,7 @@ if (get('config-form')) {
         : ['Okrugli rukohvat', 'Pravokutni rukohvat', 'Okrugli rukohvat LUX', 'Pravokutni rukohvat LUX'];
     chooseOptions('handle', isMarlex ? ['Prema modelu', ...exterior] : genericHandles);
     const interiorHandles = ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022'];
-    if (!['ma08', 'ma09', 'ma10', 'ma11'].includes(model.value)) interiorHandles.push('Kvaka 6055');
+    if (isMarlex && ![2, 4].includes(marlex.number)) interiorHandles.push('Kvaka 6055');
     chooseOptions('inside-handle', interiorHandles);
     chooseOptions('hinges', ['Prema modelu', ...Object.keys(sampleGroups.hinges)]);
     const locks = ['Armo', 'Armo Max', 'Armo Comfort'];
