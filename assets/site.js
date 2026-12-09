@@ -691,6 +691,14 @@ if (get('config-form')) {
       }
       group.replaceChildren(...cards);
       group.hidden = cards.length === 0;
+      const info = get(id + '-info');
+      if (info) {
+        const available = new Set(Array.from(select.options, (option) => option.value));
+        for (const entry of info.querySelectorAll('[data-equipment-option]')) {
+          entry.hidden = !available.has(entry.dataset.equipmentOption);
+        }
+        info.hidden = group.hidden;
+      }
     }
   }
 

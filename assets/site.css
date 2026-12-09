@@ -359,6 +359,19 @@ body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
   font-size: .88rem;
   font-weight: 700;
 }
+.equipment-info {
+  padding: .3rem 0;
+  border-bottom: 0;
+  font-size: .85rem;
+}
+.equipment-info summary {
+  color: #a7cef0;
+  cursor: pointer;
+}
+.equipment-info dl { margin: .35rem 0 0; }
+.equipment-info dl > div + div { margin-top: .35rem; }
+.equipment-info dt { font-weight: 700; }
+.equipment-info dd { margin: 0; }
 .hardware-reference summary { cursor: pointer; }
 .hardware-reference-images {
   display: grid;
