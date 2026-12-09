@@ -509,7 +509,9 @@ if (get('config-form')) {
         ? ['Kvaka 6022', 'Kvaka 6039', 'Kvaka 6055', 'Okrugli rukohvat', 'Pravokutni rukohvat']
         : ['Okrugli rukohvat', 'Pravokutni rukohvat', 'Okrugli rukohvat LUX', 'Pravokutni rukohvat LUX'];
     chooseOptions('handle', isMarlex ? ['Prema modelu', ...exterior] : genericHandles);
-    chooseOptions('inside-handle', ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022', 'Kvaka 6055']);
+    const interiorHandles = ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022'];
+    if (!['ma08', 'ma09'].includes(model.value)) interiorHandles.push('Kvaka 6055');
+    chooseOptions('inside-handle', interiorHandles);
     chooseOptions('hinges', ['Prema modelu', ...Object.keys(sampleGroups.hinges)]);
     const locks = ['Armo', 'Armo Max', 'Armo Comfort'];
     if ([2, 3, 4, 10].includes(marlex?.number)) locks.push('Armo Comfort Electro');
