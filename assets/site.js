@@ -245,33 +245,35 @@ if (get('config-form')) {
 
   const standardGlazingImages = new Set(['ma05', 'ma06', 'ma07', 'ma08', 'ma09', 'ma10', 'ma11']);
 
-  const ma08Composites = new Map();
+  const rectangularHandleOffsets = {ma08: [265, 325], ma09: [260, 320]};
+  const handleComposites = new Map();
 
-  function ma08WithRectangularHandle(glassCode, baseUrl) {
-    if (!ma08Composites.has(glassCode)) {
-      ma08Composites.set(glassCode, null);
+  function withRectangularHandle(key, glassCode, baseUrl) {
+    const cacheKey = key + '-' + glassCode;
+    if (!handleComposites.has(cacheKey)) {
+      handleComposites.set(cacheKey, null);
       const base = new Image();
       const handle = new Image();
       base.src = baseUrl;
-      handle.src = new URL('marlex/varijante/ma08-pravokutni-detalj.webp', assetDirectory).href;
+      handle.src = new URL('marlex/varijante/' + key + '-pravokutni-detalj.webp', assetDirectory).href;
       Promise.all([base.decode(), handle.decode()]).then(() => {
         const canvas = document.createElement('canvas');
         canvas.width = base.naturalWidth;
         canvas.height = base.naturalHeight;
         const context = canvas.getContext('2d');
         context.drawImage(base, 0, 0);
-        // Pixel offset in the normalized MA08 EasySell exterior render.
-        context.drawImage(handle, 265, 325);
+        // Pixel offset in the normalized EasySell exterior render.
+        context.drawImage(handle, ...rectangularHandleOffsets[key]);
         canvas.toBlob((blob) => {
           if (!blob) return;
-          ma08Composites.set(glassCode, URL.createObjectURL(blob));
-          if (model.value === 'ma08') update();
+          handleComposites.set(cacheKey, URL.createObjectURL(blob));
+          if (model.value === key) update();
         });
       }).catch(() => {
         // Keep the catalog preview when a layer cannot be loaded.
       });
     }
-    return ma08Composites.get(glassCode);
+    return handleComposites.get(cacheKey);
   }
 
   function equipmentImage(key, inside, finish) {
@@ -287,10 +289,10 @@ if (get('config-form')) {
     }
     const glazing = get('glazing').value;
     const selectedGlassCode = sampleGroups.glazing[glazing];
-    if (key === 'ma08' && finish === 'Prema modelu' && selectedGlassCode &&
+    if (rectangularHandleOffsets[key] && finish === 'Prema modelu' && selectedGlassCode &&
         ['okrugli', 'pravokutni'].includes(gripCode)) {
-      const baseUrl = new URL('marlex/varijante/ma08-izvana-' + selectedGlassCode + '.webp', assetDirectory).href;
-      const url = gripCode === 'pravokutni' ? ma08WithRectangularHandle(selectedGlassCode, baseUrl) : baseUrl;
+      const baseUrl = new URL('marlex/varijante/' + key + '-izvana-' + selectedGlassCode + '.webp', assetDirectory).href;
+      const url = gripCode === 'pravokutni' ? withRectangularHandle(key, selectedGlassCode, baseUrl) : baseUrl;
       if (url) return {url, description: 'odabrano staklo i vanjska ručka'};
     }
     if (standardGlazingImages.has(key) && finish === 'Prema modelu' && grip === 'Prema modelu' && selectedGlassCode) {
