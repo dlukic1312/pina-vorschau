@@ -45,24 +45,51 @@ document.addEventListener('click', (event) => {
   if (!event.target.closest('.site-header')) setMenu(false);
 });
 
-const homeRevealSections = document.querySelectorAll('[data-home-reveal]');
-if (homeRevealSections.length && 'IntersectionObserver' in window &&
-    matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const bottomInset = Math.min(180, Math.round(window.innerHeight * .22));
-  const belowRevealLine = [...homeRevealSections].filter(section =>
-    section.getBoundingClientRect().top >= window.innerHeight - bottomInset);
-  const revealObserver = new IntersectionObserver((entries) => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) continue;
-      target.classList.replace('is-awaiting-reveal', 'is-revealing');
-      revealObserver.unobserve(target);
-    }
-  }, {rootMargin: `0px 0px -${bottomInset}px 0px`});
+const homeRevealSections = [...document.querySelectorAll('[data-home-reveal]')];
+if (homeRevealSections.length) {
+  const home = document.querySelector('.home');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const sections = homeRevealSections.map(element => ({
+    element,
+    isModelSection: element.parentElement.id === 'modeli',
+    offset: 0,
+  }));
+  let homeScrollFrame = 0;
 
-  for (const section of belowRevealLine) {
-    section.classList.add('is-awaiting-reveal');
-    revealObserver.observe(section);
+  function updateHomeSectionPositions() {
+    homeScrollFrame = 0;
+    const viewportHeight = window.innerHeight;
+    const mobile = home.clientWidth <= 760;
+    const scrollPosition = Math.max(0, window.scrollY);
+    const offsets = sections.map(({element, isModelSection, offset}) => {
+      if (!motion.matches || element.matches(':focus-within')) return 0;
+      if (mobile && isModelSection) return Math.round(72 * Math.max(0, 1 - scrollPosition / 220));
+
+      const top = element.getBoundingClientRect().top - offset;
+      const progress = Math.max(0, Math.min(1, (top / viewportHeight - .55) / .45));
+      return Math.round(70 * progress);
+    });
+
+    sections.forEach((section, index) => {
+      const offset = offsets[index];
+      if (offset === section.offset) return;
+      section.offset = offset;
+      if (offset) section.element.style.setProperty('--home-section-translation', `translateY(${offset}px)`);
+      else section.element.style.removeProperty('--home-section-translation');
+    });
   }
+
+  function scheduleHomeSectionPositions() {
+    if (!homeScrollFrame) homeScrollFrame = requestAnimationFrame(updateHomeSectionPositions);
+  }
+
+  window.addEventListener('scroll', scheduleHomeSectionPositions, {passive: true});
+  window.addEventListener('resize', scheduleHomeSectionPositions);
+  window.addEventListener('pageshow', scheduleHomeSectionPositions);
+  motion.addEventListener('change', scheduleHomeSectionPositions);
+  home.addEventListener('focusin', scheduleHomeSectionPositions);
+  home.addEventListener('focusout', scheduleHomeSectionPositions);
+  updateHomeSectionPositions();
 }
 
 const modelRail = get('home-model-rail');
