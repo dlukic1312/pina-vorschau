@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-color-reset">
+<link rel="stylesheet" href="../assets/site.css?v=pina-color-dialog">
 <script src="../assets/site.js?v=pina-color-reset" defer></script>
 </head>
 <body>
@@ -42,14 +42,16 @@
 </dialog>
 <dialog id="door-color-picker" aria-labelledby="door-color-title">
 <form method="dialog">
+<div class="door-color-header">
 <h2 id="door-color-title">Boja vrata</h2>
+<button class="view dialog-close" type="submit" aria-label="Zatvori" title="Zatvori">×</button>
+</div>
 <div class="door-color-sides" role="group" aria-label="Strana vrata">
 <button type="button" class="view" data-color-side="outside" aria-pressed="true">Izvana</button>
 <button type="button" class="view" data-color-side="inside" aria-pressed="false">Iznutra</button>
 </div>
 <div id="door-color-options" role="group" aria-label="Uzorci boja"></div>
 <button id="door-color-reset" type="button" hidden>Vrati zadanu boju</button>
-<button class="view dialog-close" type="submit" aria-label="Zatvori" title="Zatvori">×</button>
 </form>
 </dialog>
 <dialog id="background-picker" aria-labelledby="background-title">

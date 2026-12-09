@@ -694,6 +694,22 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 :is(#background-picker, #direction-picker, #door-color-picker) { position: fixed; }
 .config .dialog-close { position: absolute; top: .45rem; right: .45rem; min-width: 44px; min-height: 44px; padding: 0; font-size: 1.35rem; cursor: pointer; }
 :is(#background-picker, #direction-picker, #door-color-picker) h2 { padding-inline-end: 2rem; }
+.door-color-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: .25rem;
+}
+#door-color-picker .door-color-header h2 {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+.config #door-color-picker .door-color-header .dialog-close {
+  position: static;
+  width: 44px;
+}
 .background-swatches button[aria-pressed="true"]::after {
   content: "✓";
   display: inline-grid;
