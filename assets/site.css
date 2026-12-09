@@ -281,6 +281,16 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
 
 /* Customer-facing home and mobile door preview */
 .home{container:landing-page / inline-size}
+@media (prefers-reduced-motion: no-preference) {
+  [data-home-reveal] {
+    transition: opacity .45s ease-out, transform .45s ease-out;
+  }
+  [data-home-reveal].is-awaiting-reveal:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  [data-home-reveal]:focus-within { transition: none; }
+}
 .brand-hero{position:relative;display:grid;align-items:center;min-height:clamp(34rem,45vw,45rem);isolation:isolate;background:#161b22;color:#f1f4f7}
 .brand-hero-image{position:absolute;inset:0 0 0 28%;z-index:-2}
 .brand-hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 56%}

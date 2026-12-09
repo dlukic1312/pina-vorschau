@@ -45,6 +45,25 @@ document.addEventListener('click', (event) => {
   if (!event.target.closest('.site-header')) setMenu(false);
 });
 
+const homeRevealSections = document.querySelectorAll('[data-home-reveal]');
+if (homeRevealSections.length && 'IntersectionObserver' in window &&
+    matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const belowViewport = [...homeRevealSections].filter(section =>
+    section.getBoundingClientRect().top >= window.innerHeight);
+  const revealObserver = new IntersectionObserver((entries) => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.remove('is-awaiting-reveal');
+      revealObserver.unobserve(target);
+    }
+  }, {rootMargin: '0px 0px -48px 0px'});
+
+  for (const section of belowViewport) {
+    section.classList.add('is-awaiting-reveal');
+    revealObserver.observe(section);
+  }
+}
+
 const modelRail = get('home-model-rail');
 if (modelRail) {
   const modelDots = document.querySelector('.home-model-dots');
