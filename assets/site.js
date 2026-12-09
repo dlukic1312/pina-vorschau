@@ -52,6 +52,7 @@ if (homeRevealSections.length) {
   const sections = homeRevealSections.map(element => ({
     element,
     isModelSection: element.parentElement.id === 'modeli',
+    initiallyVisible: element.getBoundingClientRect().top < window.innerHeight,
     offset: 0,
   }));
   let homeScrollFrame = 0;
@@ -60,14 +61,13 @@ if (homeRevealSections.length) {
     homeScrollFrame = 0;
     const viewportHeight = window.innerHeight;
     const mobile = home.clientWidth <= 760;
-    const scrollPosition = Math.max(0, window.scrollY);
-    const offsets = sections.map(({element, isModelSection, offset}) => {
-      if (!motion.matches || element.matches(':focus-within')) return 0;
-      if (mobile && isModelSection) return Math.round(72 * Math.max(0, 1 - scrollPosition / 220));
+    const offsets = sections.map(({element, isModelSection, initiallyVisible, offset}) => {
+      if (!motion.matches || element.matches(':focus-within') ||
+          (mobile ? isModelSection : initiallyVisible)) return 0;
 
       const top = element.getBoundingClientRect().top - offset;
       const progress = Math.max(0, Math.min(1, (top / viewportHeight - .55) / .45));
-      return Math.round(70 * progress);
+      return Math.round(110 * progress);
     });
 
     sections.forEach((section, index) => {

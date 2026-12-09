@@ -437,7 +437,16 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   .brand-hero h1{font-size:clamp(2.15rem,8.5cqi,3.55rem)}
   .brand-hero p{font-size:1rem;margin:.9rem 0 1.25rem}
   .brand-hero .actions{align-items:flex-start;flex-direction:column;gap:.8rem}
-  .home-models { padding-top: 1.25rem; }
+  .brand-hero-stage::after {
+    content: "";
+    display: block;
+    height: clamp(3.75rem, 11svh, 6rem);
+    background: #e6e1d7;
+  }
+  .brand-hero-stage .brand-hero {
+    position: sticky;
+    top: 63px;
+  }
   .home-model-rail {
     grid-template-columns: none;
     grid-auto-flow: column;
