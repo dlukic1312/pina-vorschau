@@ -45,51 +45,46 @@ document.addEventListener('click', (event) => {
   if (!event.target.closest('.site-header')) setMenu(false);
 });
 
-const homeRevealSections = [...document.querySelectorAll('[data-home-reveal]')];
-if (homeRevealSections.length) {
+const homeScrollStages = [...document.querySelectorAll('.home-scroll-stage')];
+if (homeScrollStages.length) {
   const home = document.querySelector('.home');
+  const footer = home.nextElementSibling;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const sections = homeRevealSections.map(element => ({
-    element,
-    isModelSection: element.parentElement.id === 'modeli',
-    initiallyVisible: element.getBoundingClientRect().top < window.innerHeight,
-    offset: 0,
-  }));
-  let homeScrollFrame = 0;
 
-  function updateHomeSectionPositions() {
-    homeScrollFrame = 0;
-    const viewportHeight = window.innerHeight;
+  function updateHomeScrollStages() {
+    const viewportHeight = document.documentElement.clientHeight;
     const mobile = home.clientWidth <= 760;
-    const offsets = sections.map(({element, isModelSection, initiallyVisible, offset}) => {
-      if (!motion.matches || element.matches(':focus-within') ||
-          (mobile ? isModelSection : initiallyVisible)) return 0;
+    const footerBottom = footer.getBoundingClientRect().bottom;
+    const headerHeight = document.querySelector('.site-header').offsetHeight;
+    let removedGap = 0;
+    const layouts = homeScrollStages.map(stage => {
+      const panelHeight = stage.firstElementChild.offsetHeight;
+      const {top, bottom, height} = stage.getBoundingClientRect();
+      const nextSectionTop = top + window.scrollY + panelHeight - removedGap;
+      const enabled = mobile || (motion.matches && nextSectionTop >= viewportHeight);
+      if (!enabled) removedGap += height - panelHeight;
 
-      const top = element.getBoundingClientRect().top - offset;
-      const progress = Math.max(0, Math.min(1, (top / viewportHeight - .55) / .45));
-      return Math.round(110 * progress);
+      // Near the footer the gap must close within the remaining scroll distance.
+      const pinLine = Math.max(viewportHeight * .67, viewportHeight - (footerBottom - bottom), headerHeight);
+      return {enabled, pin: Math.round(pinLine - panelHeight)};
     });
 
-    sections.forEach((section, index) => {
-      const offset = offsets[index];
-      if (offset === section.offset) return;
-      section.offset = offset;
-      if (offset) section.element.style.setProperty('--home-section-translation', `translateY(${offset}px)`);
-      else section.element.style.removeProperty('--home-section-translation');
+    homeScrollStages.forEach((stage, index) => {
+      const {enabled, pin} = layouts[index];
+      stage.classList.toggle('has-scroll-gap', enabled);
+      stage.style.setProperty('--home-stage-pin', `${pin}px`);
     });
   }
 
-  function scheduleHomeSectionPositions() {
-    if (!homeScrollFrame) homeScrollFrame = requestAnimationFrame(updateHomeSectionPositions);
+  window.addEventListener('resize', updateHomeScrollStages);
+  window.addEventListener('pageshow', updateHomeScrollStages);
+  motion.addEventListener('change', updateHomeScrollStages);
+  if ('ResizeObserver' in window) {
+    const stageResize = new ResizeObserver(updateHomeScrollStages);
+    homeScrollStages.forEach(stage => stageResize.observe(stage.firstElementChild));
+    stageResize.observe(footer);
   }
-
-  window.addEventListener('scroll', scheduleHomeSectionPositions, {passive: true});
-  window.addEventListener('resize', scheduleHomeSectionPositions);
-  window.addEventListener('pageshow', scheduleHomeSectionPositions);
-  motion.addEventListener('change', scheduleHomeSectionPositions);
-  home.addEventListener('focusin', scheduleHomeSectionPositions);
-  home.addEventListener('focusout', scheduleHomeSectionPositions);
-  updateHomeSectionPositions();
+  updateHomeScrollStages();
 }
 
 const modelRail = get('home-model-rail');
