@@ -45,6 +45,48 @@ document.addEventListener('click', (event) => {
   if (!event.target.closest('.site-header')) setMenu(false);
 });
 
+const modelRail = get('home-model-rail');
+if (modelRail) {
+  const modelDots = document.querySelector('.home-model-dots');
+  const cards = [...modelRail.children];
+  const dots = [...modelDots.querySelectorAll('button')];
+  const positionFor = (index) => Math.min(cards[index].offsetLeft - cards[0].offsetLeft,
+    modelRail.scrollWidth - modelRail.clientWidth);
+  function updateModelDots() {
+    const active = cards.reduce((nearest, card, index) =>
+      Math.abs(positionFor(index) - modelRail.scrollLeft) <
+      Math.abs(positionFor(nearest) - modelRail.scrollLeft) ? index : nearest, 0);
+    dots.forEach((dot, index) => {
+      if (index === active) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+  dots.forEach((dot, index) => {
+    dot.addEventListener('click', () => modelRail.scrollTo({
+      left: positionFor(index),
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    }));
+  });
+  modelRail.addEventListener('scroll', updateModelDots, {passive: true});
+  new ResizeObserver(updateModelDots).observe(modelRail);
+  modelDots.hidden = false;
+}
+
+const facadeColors = document.querySelector('.facade-colors');
+if (facadeColors) {
+  const buttons = [...facadeColors.querySelectorAll('button')];
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) {
+        const selected = option === button;
+        option.setAttribute('aria-pressed', String(selected));
+        get(option.getAttribute('aria-controls')).classList.toggle('is-selected', selected);
+      }
+    });
+  }
+  facadeColors.hidden = false;
+}
+
 function downloadFile(content, filename, type) {
   const url = URL.createObjectURL(new Blob([content], {type}));
   const link = document.createElement('a');

@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Aluminijska ulazna vrata | PINA Aluplan Vrata</title>
 <meta name="description" content="Aluminijska ulazna vrata PINA po mjeri. Prilagodite izgled, provjerite sigurnosne opcije i saznajte kako zatražiti ponudu.">
-<link rel="stylesheet" href="assets/site.css?v=pina-home-models">
-<script src="assets/site.js?v=8" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=pina-home-details">
+<script src="assets/site.js?v=pina-home-details" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -27,7 +27,7 @@
 </picture>
 <div class="wrap brand-hero-content"><div>
 <h1 id="brand-title">Aluminijska ulazna vrata po mjeri</h1>
-<p>Odaberite model, prilagodite ga svom domu i pogledajte kako izgleda na fotografiji vašeg ulaza.</p>
+<p>Odaberite vrata i isprobajte ih na fotografiji svog ulaza.</p>
 <div class="actions"><a class="button" href="#modeli">Pogledajte modele <span aria-hidden="true">↓</span></a><a href="#isprobajte">Isprobajte na svojoj fasadi</a></div>
 </div></div></section>
 <section class="home-models" id="modeli" aria-labelledby="home-models-title"><div class="wrap section">
@@ -35,23 +35,28 @@
 <h2 id="home-models-title">Odaberite model vrata</h2>
 <a class="plain" href="kolekcije/#pina">Svi modeli PINA <span aria-hidden="true">→</span></a>
 </div>
-<ul class="home-model-rail" role="list">
+<ul class="home-model-rail" id="home-model-rail" role="list">
 <li><a class="home-model-card" href="konfigurator/?model=ma01">
 <img src="assets/marlex/ma01-izvana.webp" alt="" width="1100" height="1754" loading="lazy" decoding="async">
 <strong>MA01</strong><span>Puna vrata</span>
-<span class="plain">Konfigurirajte model <span aria-hidden="true">↗</span></span>
+<span class="plain">Konfigurirajte <span aria-hidden="true">↗</span></span>
 </a></li>
 <li><a class="home-model-card" href="konfigurator/?model=ma08">
 <img src="assets/marlex/ma08-izvana.webp" alt="" width="1100" height="1754" loading="lazy" decoding="async">
 <strong>MA08</strong><span>Uski stakleni umetak</span>
-<span class="plain">Konfigurirajte model <span aria-hidden="true">↗</span></span>
+<span class="plain">Konfigurirajte <span aria-hidden="true">↗</span></span>
 </a></li>
 <li><a class="home-model-card" href="konfigurator/?model=ma13">
 <img src="assets/marlex/ma13-izvana.webp" alt="" width="1100" height="1754" loading="lazy" decoding="async">
 <strong>MA13</strong><span>Veća staklena površina</span>
-<span class="plain">Konfigurirajte model <span aria-hidden="true">↗</span></span>
+<span class="plain">Konfigurirajte <span aria-hidden="true">↗</span></span>
 </a></li>
 </ul>
+<div class="home-model-dots" role="group" aria-label="Prikaži model u nizu" hidden>
+<button type="button" aria-label="Prikaži MA01" aria-controls="home-model-rail" aria-current="true"></button>
+<button type="button" aria-label="Prikaži MA08" aria-controls="home-model-rail"></button>
+<button type="button" aria-label="Prikaži MA13" aria-controls="home-model-rail"></button>
+</div>
 </div></section>
 <section class="home-facade" id="isprobajte" aria-labelledby="home-facade-title"><div class="wrap section home-facade-grid">
 <div>
@@ -60,20 +65,24 @@
 <a class="button" href="konfigurator/?model=ma08#fasada">Isprobajte na svojoj fasadi <span aria-hidden="true">↗</span></a>
 </div>
 <div class="facade-examples" role="group" aria-label="Primjer modela MA08 u dvije boje">
-<figure>
+<figure class="is-selected" id="facade-light">
 <div class="facade-example-image">
 <img src="assets/scenes/modern-outside.webp" alt="" width="1000" height="500" loading="lazy" decoding="async">
 <div class="facade-example-door"><img src="assets/marlex/varijante/ma08-izvana-fs-9016.webp" alt="" width="1100" height="1754" loading="lazy" decoding="async"></div>
 </div>
 <figcaption>Svijetla · FS 9016</figcaption>
 </figure>
-<figure>
+<figure id="facade-dark">
 <div class="facade-example-image">
 <img src="assets/scenes/modern-outside.webp" alt="" width="1000" height="500" loading="lazy" decoding="async">
 <div class="facade-example-door"><img src="assets/marlex/varijante/ma08-izvana-fs-7016.webp" alt="" width="1100" height="1754" loading="lazy" decoding="async"></div>
 </div>
 <figcaption>Antracit · FS 7016</figcaption>
 </figure>
+<div class="facade-colors" role="group" aria-label="Boja modela MA08" hidden>
+<button type="button" aria-controls="facade-light" aria-pressed="true"><span class="facade-color-chip" aria-hidden="true"></span>Svijetla · FS 9016</button>
+<button type="button" aria-controls="facade-dark" aria-pressed="false"><span class="facade-color-chip" aria-hidden="true"></span>Antracit · FS 7016</button>
+</div>
 </div>
 </div></section>
 <section class="install-band" id="montaza"><div class="wrap section">
@@ -89,10 +98,10 @@
 <div class="security-note"><h3>Što znači RC2?</h3><p>RC2 je razred otpornosti na provalu. Za odabrani model provjerava se dokumentacija za cijeli sklop, uključujući okvir, bravu, ostakljenje i bočne dijelove ako su predviđeni.</p><a class="plain" href="konfigurator/">Odaberite željenu opremu →</a></div>
 </section>
 <section class="wrap section home-faq" id="pitanja"><h2>Česta pitanja</h2>
-<details><summary>Mogu li poslati upit bez točnih mjera?</summary><p>Da. U konfiguratoru možete ostaviti polja za mjere prazna. Točne dimenzije treba potvrditi prije narudžbe.</p></details>
-<details><summary>Mogu li ugraditi nova vrata u postojeći otvor?</summary><p>To ovisi o mjerama i stanju otvora. U upitu navedite želite li zadržati postojeći otvor i priložite njegovu fotografiju ako je imate.</p></details>
-<details><summary>Što utječe na cijenu i rok isporuke?</summary><p>Model, dimenzije i odabrana oprema utječu na ponudu. Cijenu i rok za vašu izvedbu zatražite prije narudžbe.</p></details>
-<details><summary>Kako mogu provjeriti jamstvo?</summary><p>U upitu zatražite uvjete jamstva za odabrana vrata i opremu.</p></details>
+<details><summary>Mogu li poslati upit bez točnih mjera?<span class="faq-icon" aria-hidden="true"></span></summary><p>Da. U konfiguratoru možete ostaviti polja za mjere prazna. Točne dimenzije treba potvrditi prije narudžbe.</p></details>
+<details><summary>Mogu li ugraditi nova vrata u postojeći otvor?<span class="faq-icon" aria-hidden="true"></span></summary><p>To ovisi o mjerama i stanju otvora. U upitu navedite želite li zadržati postojeći otvor i priložite njegovu fotografiju ako je imate.</p></details>
+<details><summary>Što utječe na cijenu i rok isporuke?<span class="faq-icon" aria-hidden="true"></span></summary><p>Model, dimenzije i odabrana oprema utječu na ponudu. Cijenu i rok za vašu izvedbu zatražite prije narudžbe.</p></details>
+<details><summary>Kako mogu provjeriti jamstvo?<span class="faq-icon" aria-hidden="true"></span></summary><p>U upitu zatražite uvjete jamstva za odabrana vrata i opremu.</p></details>
 </section>
 <section class="project-band"><div class="wrap"><div><h2>Imate pitanje o svom ulazu?</h2><p>Pošaljite željenu konfiguraciju ili opišite što vam treba.</p></div><a class="button" href="kontakt/">Kontaktirajte nas <span aria-hidden="true">↗</span></a></div></section>
 </main>

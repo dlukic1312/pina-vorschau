@@ -311,8 +311,32 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   list-style: none;
 }
 .home-model-rail li { display: grid; min-width: 0; }
+.home-model-dots, .facade-colors { display: none; }
+.home-model-dots button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: .3rem;
+  background: transparent;
+  cursor: pointer;
+}
+.home-model-dots button::before {
+  content: "";
+  width: .55rem;
+  height: .55rem;
+  border: 1px solid #536575;
+  border-radius: 50%;
+}
+.home-model-dots button[aria-current="true"]::before {
+  border-color: var(--brand);
+  background: var(--brand);
+}
 .home-model-card {
   display: grid;
+  grid-template-rows: auto auto 1fr auto;
   gap: .25rem;
   padding: 1rem;
   border: 1px solid #d5d9de;
@@ -326,11 +350,12 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   width: 100%;
   height: clamp(12rem, 22vw, 17rem);
   object-fit: contain;
+  object-position: center bottom;
   margin-bottom: .4rem;
   transition: transform 180ms ease-out;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .home-model-card:hover img { transform: translateY(-4px); }
+  .home-model-card:hover img { transform: scale(1.02); }
 }
 .home-model-card strong { font-size: 1.3rem; }
 .home-model-card .plain { margin-top: .55rem; }
@@ -376,18 +401,34 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
 .install-steps li::marker{font-weight:750;color:#004e79}
 .home-safety{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem;align-items:center}
 .security-note{background:#e8eef2;padding:1.4rem}
-.home-faq{padding-top:0;max-width:900px}
+.home-faq{padding-top:0}
 .home-faq h2{margin-bottom:1rem}
-.home-faq summary{padding-block:.35rem}
-.home-faq details p{margin:.4rem 0}
+.home-faq details { max-width: 900px; padding: 0; }
+.home-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 48px;
+  padding-block: .55rem;
+  list-style: none;
+}
+.home-faq summary::-webkit-details-marker { display: none; }
+.faq-icon::before { content: "+"; color: var(--brand); font-size: 1.25rem; }
+.home-faq details[open] .faq-icon::before { content: "−"; }
+.home-faq details p { margin: 0 0 .85rem; }
 @container landing-page (max-width:760px){
-  .brand-hero{align-items:end;min-height:clamp(34rem,78svh,42rem)}
-  .brand-hero-image{inset:0}
-  .brand-hero-image img{object-position:center}
-  .brand-hero::before{
-    background:linear-gradient(to bottom,transparent 12%,rgba(17,21,27,.28) 30%,rgba(17,21,27,.82) 52%,#11151b 100%);
+  .brand-hero {
+    --mobile-photo-height: clamp(16rem, 76cqi, 25rem);
+    align-items: end;
+    min-height: auto;
   }
-  .brand-hero-content{padding-block:14rem 2rem}
+  .brand-hero-image, .brand-hero::before { inset: 0 0 auto; height: var(--mobile-photo-height); }
+  .brand-hero-image img { object-position: 54% 68%; }
+  .brand-hero::before {
+    background: linear-gradient(to bottom, transparent 53%, #161b225c 75%, #161b22);
+  }
+  .brand-hero-content { padding-block: clamp(12.5rem, 61cqi, 18rem) 1.65rem; }
   .brand-hero h1{font-size:clamp(2.15rem,8.5cqi,3.55rem)}
   .brand-hero p{font-size:1rem;margin:.9rem 0 1.25rem}
   .brand-hero .actions{align-items:flex-start;flex-direction:column;gap:.8rem}
@@ -402,7 +443,43 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   }
   .home-model-rail li { scroll-snap-align: start; }
   .home-model-card img { height: 12rem; }
+  .home-model-dots:not([hidden]) { display: flex; justify-content: center; }
   .home-facade-grid { grid-template-columns: 1fr; }
+  .facade-examples:has(.facade-colors:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .facade-examples:has(.facade-colors:not([hidden])) figure:not(.is-selected),
+  .facade-examples:has(.facade-colors:not([hidden])) figcaption { display: none; }
+  .facade-colors:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .facade-colors button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 48px;
+    padding: .4rem .3rem;
+    border: 2px solid #aeb8bf;
+    border-radius: .35rem;
+    background: #fff;
+    color: #172130;
+    font-size: .79rem;
+    cursor: pointer;
+  }
+  .facade-colors button[aria-pressed="true"] {
+    border-color: var(--brand);
+    background: #e8eef2;
+  }
+  .facade-color-chip {
+    width: .95rem;
+    height: .95rem;
+    flex: none;
+    border: 1px solid #64717c;
+    border-radius: 50%;
+    background: #f1f0eb;
+  }
+  .facade-colors button[aria-controls="facade-dark"] .facade-color-chip { background: #373f46; }
 }
 @media (max-width:760px){
   .install-steps,.home-safety{grid-template-columns:1fr}
