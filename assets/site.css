@@ -528,7 +528,7 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 .scene-options button { padding: .25rem; min-width: 0; cursor: pointer; }
 .scene-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
 .config .scene-options img { display: block; width: 100%; height: auto; margin-bottom: .3rem; border-radius: .2rem; }
-#door-color-picker {
+:is(#door-color-picker, #direction-picker) {
   width: min(28rem, calc(100% - 2rem));
   max-height: 80svh;
   border: 1px solid #8795a4;
@@ -537,8 +537,8 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   color: #172130;
   background: #f9fafb;
 }
-#door-color-picker::backdrop { background: #161b2280; }
-#door-color-picker h2 { font-size: 1.15rem; }
+:is(#door-color-picker, #direction-picker)::backdrop { background: #161b2280; }
+:is(#door-color-picker, #direction-picker) h2 { font-size: 1.15rem; }
 #door-color-options { margin: .85rem 0; }
 #door-color-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
 
@@ -599,3 +599,11 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   .config .step-actions :is(.view, .button) { padding-inline: .5rem; }
   .config .step-actions #step-label { font-size: .82rem; }
 }
+
+.direction-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .85rem 0; }
+.direction-options button { min-height: 44px; cursor: pointer; }
+.direction-options button:last-child { grid-column: 1 / -1; }
+.direction-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
+.hinge-diagram { display: block; position: relative; width: 1.55rem; height: 2.25rem; margin: .15rem auto .35rem; border: 2px solid currentColor; }
+.hinge-diagram::before { content: ""; position: absolute; inset: .35rem auto auto -4px; width: 5px; height: .3rem; background: currentColor; box-shadow: 0 .95rem currentColor; }
+[data-direction="DIN desno"] .hinge-diagram { transform: scaleX(-1); }

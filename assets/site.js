@@ -352,6 +352,23 @@ if (get('config-form')) {
     backgroundPicker.close();
   });
 
+  const direction = get('direction');
+  const directionButton = get('direction-pick');
+  const directionPicker = get('direction-picker');
+  directionButton.addEventListener('click', () => {
+    for (const option of directionPicker.querySelectorAll('[data-direction]')) {
+      option.setAttribute('aria-pressed', String(option.dataset.direction === direction.value));
+    }
+    directionPicker.showModal();
+  });
+  directionPicker.addEventListener('click', (event) => {
+    const option = event.target.closest('button[data-direction]');
+    if (!option) return;
+    direction.value = option.dataset.direction;
+    direction.dispatchEvent(new Event('input', {bubbles: true}));
+    directionPicker.close();
+  });
+
   const doorColorPicker = get('door-color-picker');
   get('door-color-pick').addEventListener('click', () => {
     const field = interiorView ? 'inside-finish' : 'finish';
@@ -521,6 +538,7 @@ if (get('config-form')) {
   }
 
   function update() {
+    directionButton.textContent = direction.selectedIndex ? direction.value : 'Smjer otvaranja';
     const label = model.selectedOptions[0].textContent;
     if (configuredModel !== model.value) {
       configuredModel = model.value;
