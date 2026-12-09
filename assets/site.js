@@ -50,40 +50,58 @@ if (homeScrollStages.length) {
   const home = document.querySelector('.home');
   const footer = home.nextElementSibling;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const stages = homeScrollStages.map(element => ({ element, gap: null, offset: 0 }));
+  let previousScroll = Math.max(0, window.scrollY);
+  let frame = 0;
 
   function updateHomeScrollStages() {
-    const viewportHeight = document.documentElement.clientHeight;
+    frame = 0;
+    const viewportHeight = window.innerHeight;
+    const scrollPosition = Math.max(0, window.scrollY);
+    const scrollingDown = scrollPosition > previousScroll;
     const mobile = home.clientWidth <= 760;
-    const footerBottom = footer.getBoundingClientRect().bottom;
-    const headerHeight = document.querySelector('.site-header').offsetHeight;
-    let removedGap = 0;
-    const layouts = homeScrollStages.map(stage => {
-      const panelHeight = stage.firstElementChild.offsetHeight;
-      const {top, bottom, height} = stage.getBoundingClientRect();
-      const nextSectionTop = top + window.scrollY + panelHeight - removedGap;
-      const enabled = mobile || (motion.matches && nextSectionTop >= viewportHeight);
-      if (!enabled) removedGap += height - panelHeight;
+    const maxGap = Math.round(Math.max(60, Math.min(96, viewportHeight * .11)));
+    const totalOffset = stages.at(-1).offset;
+    const documentBottom = footer.getBoundingClientRect().bottom - totalOffset;
+    const tops = stages.map(({element, offset}) => element.getBoundingClientRect().top - offset);
+    let offset = 0;
 
-      // Near the footer the gap must close within the remaining scroll distance.
-      const pinLine = Math.max(viewportHeight * .67, viewportHeight - (footerBottom - bottom), headerHeight);
-      return {enabled, pin: Math.round(pinLine - panelHeight)};
+    stages.forEach((stage, index) => {
+      const top = tops[index] + offset;
+      const remainingBelow = documentBottom - tops[index];
+      const closingLine = Math.max(viewportHeight * .68, viewportHeight - remainingBelow);
+      if (!motion.matches) {
+        stage.gap = 0;
+      } else if (stage.gap === null) {
+        stage.gap = mobile || top + scrollPosition >= viewportHeight
+          ? Math.max(0, Math.min(maxGap, Math.round(top - closingLine)))
+          : 0;
+      } else if (top >= viewportHeight) {
+        // Reset only while the whole incoming section is below the screen.
+        stage.gap = maxGap;
+      } else if (scrollingDown) {
+        stage.gap = Math.min(stage.gap, Math.max(0, Math.round(top - closingLine)));
+      }
+
+      offset += stage.gap;
+      if (stage.offset === offset) return;
+      stage.offset = offset;
+      if (offset) stage.element.style.setProperty('--home-section-position', `translateY(${offset}px)`);
+      else stage.element.style.removeProperty('--home-section-position');
     });
 
-    homeScrollStages.forEach((stage, index) => {
-      const {enabled, pin} = layouts[index];
-      stage.classList.toggle('has-scroll-gap', enabled);
-      stage.style.setProperty('--home-stage-pin', `${pin}px`);
-    });
+    home.style.setProperty('--home-total-gap', `${offset}px`);
+    previousScroll = scrollPosition;
   }
 
-  window.addEventListener('resize', updateHomeScrollStages);
-  window.addEventListener('pageshow', updateHomeScrollStages);
-  motion.addEventListener('change', updateHomeScrollStages);
-  if ('ResizeObserver' in window) {
-    const stageResize = new ResizeObserver(updateHomeScrollStages);
-    homeScrollStages.forEach(stage => stageResize.observe(stage.firstElementChild));
-    stageResize.observe(footer);
+  function scheduleHomeScrollStages() {
+    if (!frame) frame = requestAnimationFrame(updateHomeScrollStages);
   }
+
+  window.addEventListener('scroll', scheduleHomeScrollStages, {passive: true});
+  window.addEventListener('resize', scheduleHomeScrollStages);
+  window.addEventListener('pageshow', scheduleHomeScrollStages);
+  motion.addEventListener('change', scheduleHomeScrollStages);
   updateHomeScrollStages();
 }
 

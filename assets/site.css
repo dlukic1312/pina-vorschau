@@ -280,19 +280,16 @@ body.mobile-preview .project-band .wrap,body.mobile-preview .config-heading{alig
 body.mobile-preview.config-in-view footer{padding-bottom:5rem}
 
 /* Customer-facing home and mobile door preview */
-.home{container:landing-page / inline-size}
-.home-scroll-stage { display: flow-root; }
-.home-scroll-stage.has-scroll-gap::after {
-  content: "";
-  display: block;
-  height: clamp(3.75rem, 11svh, 6rem);
+.home {
+  container: landing-page / inline-size;
   background: #e6e1d7;
+  padding-bottom: var(--home-total-gap, 0px);
 }
-.home-scroll-stage.has-scroll-gap > section {
-  position: sticky;
-  top: var(--home-stage-pin);
+.home-scroll-stage {
+  display: flow-root;
+  background: #f7f6f2;
+  transform: var(--home-section-position, none);
 }
-.home-scroll-stage > :is(.home-safety, .home-faq) { background: #f7f6f2; }
 .brand-hero{position:relative;display:grid;align-items:center;min-height:clamp(34rem,45vw,45rem);isolation:isolate;background:#161b22;color:#f1f4f7}
 .brand-hero-image{position:absolute;inset:0 0 0 28%;z-index:-2}
 .brand-hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 56%}
@@ -435,6 +432,12 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
     align-items: end;
     min-height: auto;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .brand-hero {
+      --mobile-photo-height: max(clamp(16rem, 76cqi, 25rem), calc(100lvh - 17rem));
+      min-height: calc(100lvh - 63px);
+    }
+  }
   .brand-hero-image, .brand-hero::before { inset: 0 0 auto; height: var(--mobile-photo-height); }
   .brand-hero-image img { object-position: 54% 68%; }
   .brand-hero::before {
@@ -444,16 +447,6 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   .brand-hero h1{font-size:clamp(2.15rem,8.5cqi,3.55rem)}
   .brand-hero p{font-size:1rem;margin:.9rem 0 1.25rem}
   .brand-hero .actions{align-items:flex-start;flex-direction:column;gap:.8rem}
-  .brand-hero-stage::after {
-    content: "";
-    display: block;
-    height: clamp(3.75rem, 11svh, 6rem);
-    background: #e6e1d7;
-  }
-  .brand-hero-stage .brand-hero {
-    position: sticky;
-    top: 63px;
-  }
   .home-model-rail {
     grid-template-columns: none;
     grid-auto-flow: column;
