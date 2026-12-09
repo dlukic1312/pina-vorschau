@@ -467,19 +467,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   align-items: center;
 }
 .partners img { display: block; width: auto; max-width: 9rem; height: 2rem; object-fit: contain; }
-.handle-preview { margin: .85rem 0; }
-.handle-preview canvas, .handle-preview img {
-  display: block;
-  width: min(100%, 22rem);
-  height: auto;
-  aspect-ratio: 20 / 17;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 4px;
-}
-.handle-preview [hidden] { display: none; }
-.handle-preview figcaption { margin-top: .35rem; font-size: .88rem; }
-
 .door-stage { background: var(--preview-wall, var(--preview-wall-default, #e8eef2)); border-radius: .45rem; overflow: hidden; }
 [data-door-side="inside"] { --preview-wall-default: #faf4e9; }
 .preview-tools { margin: -.35rem 0 .45rem; text-align: center; }
@@ -553,3 +540,26 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 #door-color-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
 
 .door-stage > :is(img, canvas) { object-position: center bottom; }
+
+
+.config :is(#handle-samples, #inside-handle-samples):not([hidden]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.config :is(#handle-samples, #inside-handle-samples) img {
+  height: 6rem;
+}
+@media (max-width:760px) {
+  .config :is(#handle-samples, #inside-handle-samples):not([hidden]) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(41%, 10rem);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: .2rem .15rem .55rem;
+  }
+}
+@media (max-width:760px) and (min-height:640px) {
+  .config:has([data-go-step="2"][aria-current="step"]) .door-stage > :is(img, canvas) {
+    height: clamp(155px, 26svh, 240px);
+  }
+}

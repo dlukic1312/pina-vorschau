@@ -416,39 +416,6 @@ if (get('config-form')) {
     }
   }
 
-  let handlePreviewSide = 'outside';
-
-  function renderHandlePreview() {
-    const inside = handlePreviewSide === 'inside';
-    const selection = get(inside ? 'inside-handle' : 'handle').value;
-    const figure = get('handle-preview');
-    figure.hidden = selection === 'Prema modelu' || !selection;
-    if (figure.hidden) return;
-    const door = doorViews[handlePreviewSide];
-    const finish = get(inside ? 'inside-finish' : 'finish').value;
-    const exact = !inside && equipmentImage(model.value, false, finish)?.url === door.src;
-    const sample = handleSamples[selection];
-    const canvas = get('handle-detail');
-    const example = get('handle-example');
-    const showSample = !exact && Boolean(sample);
-    canvas.hidden = showSample;
-    example.hidden = !showSample;
-    if (showSample) {
-      example.src = new URL('marlex/opcije/' + sample + '.webp', assetDirectory).href;
-      example.alt = selection;
-    } else {
-      const context = canvas.getContext('2d');
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      if (door.complete && door.naturalWidth) {
-        context.drawImage(door, 159, 470, 791, 672, 0, 0, canvas.width, canvas.height);
-      }
-    }
-    const label = exact ? 'Detalj vrata · ' + selection
-      : showSample ? 'Uzorak · ' + selection : 'Detalj kataloške izvedbe vrata';
-    canvas.setAttribute('aria-label', label);
-    get('handle-description').textContent = label;
-  }
-
   function renderSampleOptions() {
     for (const [id, samples] of Object.entries(sampleGroups)) {
       const select = get(id);
@@ -629,7 +596,6 @@ if (get('config-form')) {
     }
     if (marlex) lines.push('Unutarnja kvaka: ' + get('inside-handle').value, 'Sustav zaključavanja: ' + get('lock-type').value, 'Panti: ' + get('hinges').value);
     if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
-    renderHandlePreview();
     get('summary').textContent = lines.join('\n');
     get('status').textContent = '';
   }
@@ -637,10 +603,8 @@ if (get('config-form')) {
   get('door-outside').addEventListener('click', () => { interiorView = false; update(); });
   get('door-inside').addEventListener('click', () => { interiorView = true; update(); });
   form.addEventListener('input', (event) => {
-    if (event.target.id === 'finish') interiorView = false;
-    if (event.target.id === 'inside-finish') interiorView = true;
-    if (event.target.id === 'handle') handlePreviewSide = 'outside';
-    if (event.target.id === 'inside-handle') handlePreviewSide = 'inside';
+    if (['finish', 'handle'].includes(event.target.id)) interiorView = false;
+    if (['inside-finish', 'inside-handle'].includes(event.target.id)) interiorView = true;
     if (event.target === line) selectLine();
     else update();
   });
@@ -790,7 +754,6 @@ if (get('config-form')) {
     photoRenderers[side] = render;
     doorImage.addEventListener('load', () => {
       renderAssembly(side, doorImage);
-      renderHandlePreview();
       render();
     });
     for (const slider of [xSlider, ySlider, sizeSlider]) {
