@@ -279,8 +279,9 @@ if (get('config-form')) {
     inside: get('inside-door'),
   };
 
-  function fillOptions(select, entries) {
+  function fillOptions(select, entries, preferred) {
     select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
+    if (entries.some(([value]) => value === preferred)) select.value = preferred;
   }
 
   let configuredModel;
@@ -288,10 +289,6 @@ if (get('config-form')) {
   const genericHandles = Array.from(get('handle').options, (option) => option.text);
   const genericGlazing = Array.from(get('glazing').options, (option) => option.text);
   const genericAccess = Array.from(get('access').options, (option) => option.text);
-
-  function chooseOptions(id, choices) {
-    fillOptions(get(id), choices.map((choice) => [choice, choice]));
-  }
 
   const completeExteriorPalettes = new Set(['ma01', 'ma02', 'ma03', 'ma04', 'ma05', 'ma06', 'ma07', 'ma08', 'ma09', 'ma10', 'ma11', 'ma12', 'ma13']);
   const renderedInteriorFinishes = {
@@ -680,35 +677,40 @@ if (get('config-form')) {
     }
   }
 
-  function setModelOptions() {
+  function setModelOptions(preserveChoices) {
+    const chooseOptions = (id, choices) => {
+      const select = get(id);
+      const preferred = preserveChoices && select.options.length > 1 ? select.value : undefined;
+      fillOptions(select, choices.map((choice) => [choice, choice]), preferred);
+    };
     const marlex = marlexModels[model.value];
     const isMarlex = Boolean(marlex);
     get('system-label').hidden = isMarlex;
     get('marlex-details').hidden = !isMarlex;
     get('inside-handle-label').hidden = !isMarlex;
     get('lock-type-label').hidden = !isMarlex;
-    chooseOptions('finish', ['Prema modelu', ...availableFinishes, 'Druga boja prema dogovoru']);
+    chooseOptions('finish', [...availableFinishes, 'Prema modelu', 'Druga boja prema dogovoru']);
     const insideFinish = get('inside-finish');
     if (insideFinish) {
       const available = renderedInteriorFinishes[model.value] || [];
-      chooseOptions('inside-finish', ['Prema modelu', ...available]);
+      chooseOptions('inside-finish', [...available, 'Prema modelu']);
     }
     const exterior = marlex?.number === 1
       ? ['9617', '9617 LUX', 'Okrugli rukohvat', 'Pravokutni rukohvat']
       : [4, 13].includes(marlex?.number)
         ? ['Kvaka 6022', 'Kvaka 6039', 'Kvaka 6055', 'Okrugli rukohvat', 'Pravokutni rukohvat']
         : ['Okrugli rukohvat', 'Pravokutni rukohvat', 'Okrugli rukohvat LUX', 'Pravokutni rukohvat LUX'];
-    chooseOptions('handle', isMarlex ? ['Prema modelu', ...exterior] : genericHandles);
-    const interiorHandles = ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022'];
+    chooseOptions('handle', isMarlex ? [...exterior, 'Prema modelu'] : genericHandles);
+    const interiorHandles = ['Kvaka 6039', 'Kvaka 6022'];
     if (marlex?.hasRectangularInteriorHandle) interiorHandles.push('Kvaka 6055');
-    chooseOptions('inside-handle', interiorHandles);
-    chooseOptions('hinges', ['Prema modelu', ...Object.keys(sampleGroups.hinges)]);
+    chooseOptions('inside-handle', [...interiorHandles, 'Prema modelu']);
+    chooseOptions('hinges', [...Object.keys(sampleGroups.hinges), 'Prema modelu']);
     const locks = ['Armo', 'Armo Max', 'Armo Comfort'];
     if ([2, 3, 4, 10].includes(marlex?.number)) locks.push('Armo Comfort Electro');
-    chooseOptions('lock-type', ['Prema modelu', ...locks]);
+    chooseOptions('lock-type', [...locks, 'Prema modelu']);
     chooseOptions('access', isMarlex ? ['Ključ', 'Čitač otiska prsta'] : genericAccess);
     chooseOptions('glazing', isMarlex
-      ? ['Prema modelu', ...(marlex.hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru', 'Satensko s motivom'] : [])]
+      ? [...(marlex.hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru', 'Satensko s motivom'] : []), 'Prema modelu']
       : genericGlazing);
     if (marlex) {
       const shownColors = marlex.insideColor === marlex.color
@@ -724,10 +726,9 @@ if (get('config-form')) {
     renderSampleOptions();
   }
 
-  function selectLine() {
+  function selectLine(preferredModel = model.value) {
     const available = modelsByLine[line.value];
-    fillOptions(model, available);
-    get('system').selectedIndex = 0;
+    fillOptions(model, available, preferredModel);
     get('models').replaceChildren(...available.map(([key, label]) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -752,8 +753,9 @@ if (get('config-form')) {
     directionButton.title = directionLabel;
     const label = model.selectedOptions[0].textContent;
     if (configuredModel !== model.value) {
+      const preserveChoices = configuredModel !== undefined;
       configuredModel = model.value;
-      setModelOptions();
+      setModelOptions(preserveChoices);
     }
     const marlex = marlexModels[model.value];
     for (const [side, image] of Object.entries(doorViews)) {
@@ -982,12 +984,8 @@ if (get('config-form')) {
   for (const [collection, models] of Object.entries(modelsByLine)) {
     if (models.some(([key]) => key === requestedModel)) line.value = collection;
   }
-  selectLine();
-  const hasRequestedModel = [...model.options].some((option) => option.value === requestedModel);
-  if (hasRequestedModel) {
-    model.value = requestedModel;
-    update();
-  }
+  selectLine(requestedModel);
+  const hasRequestedModel = model.value === requestedModel;
 
   if (location.hash === '#fasada') get('fasada').open = true;
   if (location.hash === '#interijer') {
@@ -1185,7 +1183,9 @@ if (get('config-form')) {
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0;
       const top = visibleFormTop();
-      const usableHeight = Math.max(0, stepBar.getBoundingClientRect().top - top);
+      const bar = stepBar.getBoundingClientRect();
+      const bottom = bar.height ? bar.top : window.innerHeight;
+      const usableHeight = Math.max(0, bottom - top);
       const marker = top + Math.min(96, usableHeight / 3);
       let index = 0;
       for (let position = 1; position < steps.length; position++) {
@@ -1248,12 +1248,17 @@ if (get('config-form')) {
   }
   trackStep();
 
-  const inquiryButton = get('attach-config');
-  inquiryButton.addEventListener('click', async () => {
-    if (inquiryButton.disabled) return;
-    if (!form.reportValidity()) return;
-    inquiryButton.disabled = true;
-    inquiryButton.textContent = 'Priprema upita…';
+  const inquiryButtons = [...form.querySelectorAll('.inquiry-button')];
+  function setInquiryBusy(busy) {
+    for (const button of inquiryButtons) {
+      button.disabled = busy;
+      button.textContent = busy ? 'Priprema upita…' : 'Pošaljite upit';
+    }
+  }
+
+  async function prepareInquiry(event) {
+    if (event.currentTarget.disabled || !form.reportValidity()) return;
+    setInquiryBusy(true);
     const status = get('status');
     status.textContent = 'Priprema konfiguracije i priloga…';
     try {
@@ -1281,10 +1286,11 @@ if (get('config-form')) {
     } catch {
       status.textContent = 'Upit s PDF-om nije pripremljen. Pokušajte ponovno.';
     } finally {
-      inquiryButton.disabled = false;
-      inquiryButton.textContent = 'Pošaljite upit';
+      setInquiryBusy(false);
     }
-  });
+  }
+
+  for (const button of inquiryButtons) button.addEventListener('click', prepareInquiry);
 }
 
 if (get('contact-form')) {

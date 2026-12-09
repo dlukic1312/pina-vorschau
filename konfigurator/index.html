@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-scroll-steps">
-<script src="../assets/site.js?v=pina-scroll-steps" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-remember-options">
+<script src="../assets/site.js?v=pina-remember-options" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -184,12 +184,15 @@
 <label hidden><input id="include-inside" type="checkbox"> Priloži fotografiju interijera</label>
 <p class="hint">Označene fotografije prikazuju se s vratima u PDF-u i prilažu se upitu za preuzimanje.</p>
 </fieldset>
-<button id="step-download" class="view" type="submit">Preuzmite PDF ↓</button><p id="status" role="status"></p></fieldset>
+<div class="summary-actions">
+<button id="attach-config-inline" class="button inquiry-button" type="button">Pošaljite upit</button>
+<button id="step-download" class="view" type="submit">Preuzmite PDF ↓</button>
+</div><p id="status" role="status"></p></fieldset>
 <div class="step-actions">
 <button id="step-back" class="view" type="button" hidden>← Natrag</button>
 <p id="step-label" class="step-counter" aria-live="polite">Korak 1 od 4</p>
 <button id="step-next" class="button" type="button">Dalje →</button>
-<button id="attach-config" class="button" type="button" hidden>Pošaljite upit</button>
+<button id="attach-config" class="button inquiry-button" type="button" hidden>Pošaljite upit</button>
 </div>
 <details id="marlex-details" hidden><summary>Tehnički podaci</summary><p id="marlex-specs"></p><p id="marlex-hardware-note"></p></details>
 <noscript><p>Za korištenje konfiguratora potreban je JavaScript.</p></noscript>
