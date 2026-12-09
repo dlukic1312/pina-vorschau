@@ -105,8 +105,14 @@ if (homeScrollStages.length) {
 
       if (stage.gap !== previousGap) {
         const previousBand = stages[index - 1]?.element ?? hero;
-        if (stage.gap) previousBand.style.setProperty('--home-band-tail-size', `${stage.gap}px`);
-        else previousBand.style.removeProperty('--home-band-tail-size');
+        if (stage.gap) {
+          const halfGap = `${stage.gap / 2}px`;
+          previousBand.style.setProperty('--home-band-outset', halfGap);
+          stage.element.style.setProperty('--home-band-inset', halfGap);
+        } else {
+          previousBand.style.removeProperty('--home-band-outset');
+          stage.element.style.removeProperty('--home-band-inset');
+        }
       }
       offset += stage.gap;
       if (stage.offset === offset) return;
