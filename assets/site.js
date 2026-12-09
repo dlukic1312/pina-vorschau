@@ -1007,13 +1007,6 @@ if (get('config-form')) {
   selectLine(requestedModel);
   const hasRequestedModel = model.value === requestedModel;
 
-  if (location.hash === '#fasada') get('fasada').open = true;
-  if (location.hash === '#interijer') {
-    interiorView = true;
-    update();
-    get('interijer').open = true;
-  }
-
   const selectedPhotoSources = {};
   const photoOptions = get('photo-attachment-options');
   function updatePhotoOptions() {
@@ -1198,6 +1191,25 @@ if (get('config-form')) {
     return headerBottom;
   }
 
+  const photoEditorToggles = [...preview.querySelectorAll('.photo-editor-toggle')];
+  function showPhotoEditor(activeToggle) {
+    for (const toggle of photoEditorToggles) {
+      const open = toggle === activeToggle;
+      toggle.setAttribute('aria-expanded', String(open));
+      get(toggle.getAttribute('aria-controls')).hidden = !open;
+    }
+    if (!activeToggle) return;
+    const editor = get(activeToggle.getAttribute('aria-controls'));
+    const top = editor.getBoundingClientRect().top - visibleFormTop() - 12;
+    if (top < 0 || top > 32) window.scrollBy({top, behavior: 'instant'});
+    editor.querySelector('button').focus({preventScroll: true});
+  }
+  for (const toggle of photoEditorToggles) {
+    toggle.addEventListener('click', () => {
+      showPhotoEditor(toggle.getAttribute('aria-expanded') === 'true' ? null : toggle);
+    });
+  }
+
   function trackStep() {
     if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(() => {
@@ -1260,8 +1272,13 @@ if (get('config-form')) {
   get('config-test-notice').hidden = !testSubmission;
   document.body.classList.add('config-in-view');
   showStep(0);
-  const opensPhotoPreview = ['#fasada', '#interijer'].includes(location.hash);
-  if (hasRequestedModel && !opensPhotoPreview) {
+  const linkedPhotoEditor = photoEditorToggles.find((toggle) =>
+    location.hash === '#' + toggle.getAttribute('aria-controls'));
+  if (linkedPhotoEditor) {
+    interiorView = location.hash === '#interijer';
+    update();
+    requestAnimationFrame(() => showPhotoEditor(linkedPhotoEditor));
+  } else if (hasRequestedModel) {
     requestAnimationFrame(() => {
       if (window.scrollY === 0) scrollToStep(1);
     });
