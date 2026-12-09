@@ -254,7 +254,10 @@ if (get('config-form')) {
     ma10: [265, 515],
     ma11: [265, 380],
   };
-  const luxHandleOffsets = {ma08: [211, 325], ma09: [252, 330], ma10: [255, 515], ma11: [255, 380]};
+  const luxHandleOffsets = {
+    ma05: [209, 510], ma06: [209, 327], ma07: [209, 327], ma08: [211, 325],
+    ma09: [252, 330], ma10: [255, 515], ma11: [255, 380],
+  };
   const handleComposites = new Map();
 
   function withHandleLayer(key, gripCode, glassCode, baseUrl, offset) {
@@ -286,7 +289,15 @@ if (get('config-form')) {
   }
 
   function equipmentImage(key, inside, finish) {
-    if (inside) return null;
+    if (inside) {
+      const code = handleSamples[get('inside-handle').value];
+      if (key !== 'ma07' || finish !== 'Prema modelu' || !['6022', '6039'].includes(code) ||
+          get('glazing').value !== 'Prozirno') return null;
+      return {
+        url: new URL('marlex/varijante/ma07-unutra-' + code + '.webp', assetDirectory).href,
+        description: 'odabrana unutarnja kvaka',
+      };
+    }
     const grip = get('handle').value;
     const gripCode = handleSamples[grip];
     const handleImage = exteriorHandleImages[key]?.[finish]?.[gripCode];
