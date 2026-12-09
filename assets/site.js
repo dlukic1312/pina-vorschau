@@ -5,6 +5,7 @@ const assetDirectory = new URL('.', document.currentScript.src);
 const siteRoot = new URL('../', assetDirectory);
 const attachmentKey = siteRoot.pathname + 'pina-door-configuration';
 const photoAttachmentKey = attachmentKey + '-photos';
+const inquiryDraftKey = attachmentKey + '-draft';
 const photoNames = {outside: 'pina-fasada.jpg', inside: 'pina-interijer.jpg'};
 const testSubmission = new URLSearchParams(location.search).get('test-upita') === '1';
 const forcedMobile = document.body.classList.contains('mobile-preview') ||
@@ -188,9 +189,22 @@ function base64Text(text) {
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
 }
 
-function jpegAttachment(data, filename) {
+function decodeAttachment(data, filename, type) {
   return new File([Uint8Array.from(atob(data), (character) => character.charCodeAt(0))],
-    filename, {type: 'image/jpeg'});
+    filename, {type});
+}
+
+function jpegAttachment(data, filename) {
+  return decodeAttachment(data, filename, 'image/jpeg');
+}
+
+function encodeAttachment(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => resolve(reader.result.split(',')[1]));
+    reader.addEventListener('error', () => reject(reader.error));
+    reader.readAsDataURL(file);
+  });
 }
 
 async function downloadEmail(subject, body, files) {
@@ -916,6 +930,13 @@ if (get('config-form')) {
     return {...snapshot, views};
   }
 
+  async function prepareConfigurationPdf() {
+    const {summary, modelKey, views} = await pdfViews();
+    const pdf = new File([configurationPdf(summary, views)], 'pina-' + modelKey + '.pdf',
+      {type: 'application/pdf'});
+    return {summary, pdf};
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (activeStep !== steps.length - 1) {
@@ -928,9 +949,8 @@ if (get('config-form')) {
     const status = get('status');
     status.textContent = 'Priprema PDF-a…';
     try {
-      const {summary, modelKey, views} = await pdfViews();
-      const pdf = configurationPdf(summary, views);
-      downloadFile(pdf, 'pina-' + modelKey + '.pdf', pdf.type);
+      const {pdf} = await prepareConfigurationPdf();
+      downloadFile(pdf, pdf.name, pdf.type);
       status.textContent = 'PDF s konfiguracijom je pripremljen.';
     } catch {
       status.textContent = 'PDF se ne može pripremiti. Pokušajte ponovno.';
@@ -1136,7 +1156,8 @@ if (get('config-form')) {
     }
     back.hidden = index === 0;
     next.hidden = index === steps.length - 1;
-    get('step-download').hidden = !next.hidden;
+    get('attach-config').hidden = !next.hidden;
+    get('step-label').hidden = next.hidden;
     get('step-label').textContent = 'Korak ' + (index + 1) + ' od ' + steps.length;
     furthestStep = Math.max(furthestStep, index);
     for (const [position, button] of stepButtons.entries()) {
@@ -1170,32 +1191,42 @@ if (get('config-form')) {
 
   get('config-test-notice').hidden = !testSubmission;
   document.body.classList.add('config-in-view');
-  get('attach-config').addEventListener('click', () => {
-    const target = new URL('kontakt/', siteRoot);
-    if (testSubmission) target.searchParams.set('test-upita', '1');
-    preserveMobile(target);
-    const summary = get('summary').textContent;
-    const hash = new URLSearchParams();
-    const included = Object.keys(selectedPhotoSources).filter((side) => get('include-' + side).checked);
-    if (included.length) {
+  const inquiryButton = get('attach-config');
+  inquiryButton.addEventListener('click', async () => {
+    if (inquiryButton.disabled) return;
+    if (!form.reportValidity()) return;
+    inquiryButton.disabled = true;
+    inquiryButton.textContent = 'Priprema upita…';
+    const status = get('status');
+    status.textContent = 'Priprema konfiguracije i priloga…';
+    try {
+      const included = Object.keys(selectedPhotoSources).filter((side) => get('include-' + side).checked);
+      const photos = Object.fromEntries(included.map((side) => [side, preparePhoto(selectedPhotoSources[side])]));
+      const {summary, pdf} = await prepareConfigurationPdf();
+      const token = crypto.randomUUID();
       try {
-        const token = crypto.randomUUID();
-        const photos = Object.fromEntries(included.map((side) => [side, preparePhoto(selectedPhotoSources[side])]));
-        sessionStorage.setItem(photoAttachmentKey, JSON.stringify({token, photos}));
-        hash.set('fotografije', token);
+        sessionStorage.setItem(inquiryDraftKey, JSON.stringify({
+          token, summary, photos, pdf: {name: pdf.name, data: await encodeAttachment(pdf)},
+        }));
       } catch {
-        get('photo-attachment-status').textContent =
-          'Fotografije nisu dodane. Dopustite pohranu u pregledniku ili nastavite bez fotografija.';
+        if (testSubmission) throw new Error('Draft storage unavailable');
+        const attachments = Object.entries(photos).map(([side, data]) => jpegAttachment(data, photoNames[side]));
+        await downloadEmail('PINA – upit za konfigurirana vrata', 'Konfiguracija:\n' + summary, [pdf, ...attachments]);
+        status.textContent = 'Preuzeta je e-pošta s PDF-om. Dodajte svoje podatke prije slanja.';
         return;
       }
-    }
-    try {
-      sessionStorage.setItem(attachmentKey, summary);
+
+      const target = new URL('kontakt/', siteRoot);
+      if (testSubmission) target.searchParams.set('test-upita', '1');
+      preserveMobile(target);
+      target.hash = new URLSearchParams({upit: token}).toString();
+      location.assign(target);
     } catch {
-      hash.set('konfiguracija', summary);
+      status.textContent = 'Upit s PDF-om nije pripremljen. Pokušajte ponovno.';
+    } finally {
+      inquiryButton.disabled = false;
+      inquiryButton.textContent = 'Pošaljite upit';
     }
-    if (hash.size) target.hash = hash.toString();
-    location.assign(target);
   });
 }
 
@@ -1265,21 +1296,47 @@ if (get('contact-form')) {
     testTitle.focus();
   }
   let photos = {};
+  let configurationPdfFile;
+  let savedConfig = fragment.get('konfiguracija');
+  const draftToken = fragment.get('upit');
   const photoToken = fragment.get('fotografije');
-  if (photoToken) {
-    try {
-      const draft = JSON.parse(sessionStorage.getItem(photoAttachmentKey));
-      if (draft?.token === photoToken) {
-        photos = Object.fromEntries(Object.keys(photoNames).flatMap((side) => {
-          const image = draft.photos?.[side];
-          return typeof image === 'string' && image.length <= 1_500_000 && /^[A-Za-z0-9+/=]+$/.test(image)
-            ? [[side, image]] : [];
-        }));
+  function readDraftPhotos(storedPhotos) {
+    return Object.fromEntries(Object.keys(photoNames).flatMap((side) => {
+      const image = storedPhotos?.[side];
+      return typeof image === 'string' && image.length <= 1_500_000 && /^[A-Za-z0-9+/=]+$/.test(image)
+        ? [[side, image]] : [];
+    }));
+  }
+  try {
+    if (draftToken) {
+      const draft = JSON.parse(sessionStorage.getItem(inquiryDraftKey));
+      if (draft?.token === draftToken) {
+        savedConfig = typeof draft.summary === 'string' ? draft.summary : '';
+        photos = readDraftPhotos(draft.photos);
+        const pdf = draft.pdf;
+        if (/^pina-ma\d{2}\.pdf$/.test(pdf?.name) &&
+            typeof pdf.data === 'string' && pdf.data.startsWith('JVBERi0')) {
+          configurationPdfFile = decodeAttachment(pdf.data, pdf.name, 'application/pdf');
+        }
       }
-    } catch {
-      // The email and text actions are still available.
+    } else {
+      savedConfig ||= sessionStorage.getItem(attachmentKey);
+      if (photoToken) {
+        const draft = JSON.parse(sessionStorage.getItem(photoAttachmentKey));
+        if (draft?.token === photoToken) photos = readDraftPhotos(draft.photos);
+      }
     }
-    if (!Object.keys(photos).length) contactStatus.textContent = 'Fotografije nisu dostupne u ovoj kartici.';
+  } catch {
+    // The form can still accept manually selected attachments.
+  }
+  if (draftToken && !configurationPdfFile) {
+    contactStatus.textContent = 'PDF konfiguracije nije dostupan. Možete ga dodati ručno.';
+  } else if (photoToken && !Object.keys(photos).length) {
+    contactStatus.textContent = 'Fotografije nisu dostupne u ovoj kartici.';
+  }
+
+  function selectedContactPdfs() {
+    return [...(configurationPdfFile ? [configurationPdfFile] : []), ...pdfInput.files];
   }
 
   function chosenPhotos() {
@@ -1294,7 +1351,7 @@ if (get('contact-form')) {
       get('email-file-hint').hidden = true;
       return;
     }
-    const hasFiles = Boolean(Object.keys(chosenPhotos()).length || pdfInput.files.length);
+    const hasFiles = Boolean(Object.keys(chosenPhotos()).length || selectedContactPdfs().length);
     submitButton.textContent = direct ? 'Pošalji upit'
       : hasFiles ? 'Preuzmi e-poštu s prilozima ↓' : 'Otvori e-poštu ↗';
     downloadButton.hidden = direct || hasFiles;
@@ -1315,22 +1372,21 @@ if (get('contact-form')) {
     });
   }
   photoReview.hidden = !Object.keys(photos).length;
-  updateContactActions();
 
-  let savedConfig = new URLSearchParams(location.hash.slice(1)).get('konfiguracija');
-  try {
-    savedConfig ||= sessionStorage.getItem(attachmentKey);
-  } catch {
-    // The fragment can still carry the configuration when browser storage is disabled.
-  }
   if (savedConfig && savedConfig.length <= 2000) {
     contactConfig.textContent = savedConfig;
     attachment.hidden = false;
+    if (draftToken && !get('contact-message').value) {
+      get('contact-message').value = 'Poštovani, molim ponudu za konfigurirana vrata.';
+    }
   }
 
   get('remove-config').addEventListener('click', () => {
     try {
       if (photoToken) sessionStorage.removeItem(photoAttachmentKey);
+      if (draftToken && JSON.parse(sessionStorage.getItem(inquiryDraftKey))?.token === draftToken) {
+        sessionStorage.removeItem(inquiryDraftKey);
+      }
       sessionStorage.removeItem(attachmentKey);
     } catch {
       // The configuration remains removable from the current page.
@@ -1340,19 +1396,21 @@ if (get('contact-form')) {
     attachment.hidden = true;
     contactConfig.textContent = '';
     photos = {};
+    configurationPdfFile = undefined;
     if (testSubmission) clearTestReceipt();
     photoReview.hidden = true;
-    updateContactActions();
+    updatePdfSelection();
     get('contact-message').focus();
   });
   function updatePdfSelection() {
-    const filenames = Array.from(pdfInput.files, (file) => file.name);
+    const filenames = selectedContactPdfs().map((file) => file.name);
     get('pdf-selection').textContent = filenames.length
       ? filenames.join(', ')
       : 'Nije odabrana nijedna datoteka.';
     updateContactActions();
   }
 
+  updatePdfSelection();
   get('pdf-pick').addEventListener('click', () => pdfInput.click());
   pdfInput.addEventListener('change', updatePdfSelection);
   contactForm.addEventListener('input', () => {
@@ -1375,7 +1433,7 @@ if (get('contact-form')) {
     if (configuration) lines.push('', 'Konfiguracija:', configuration);
     const body = lines.join('\n');
     const attachments = chosenPhotos();
-    const pdfFiles = Array.from(pdfInput.files);
+    const pdfFiles = selectedContactPdfs();
     const maxFileBytes = 2 * 1024 * 1024;
     if (pdfFiles.length > 3 || pdfFiles.some((file) => !file.size || file.size > maxFileBytes)) {
       contactStatus.textContent = 'Odaberite do tri PDF-a, do 2 MB po datoteci.';

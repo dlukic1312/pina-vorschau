@@ -246,7 +246,6 @@ body.mobile-preview footer{padding-bottom:0}
 .step-list button[aria-current=step]{background:#0d5079;border-color:#83c8f6}
 .step-list button:disabled{background:transparent;color:#acb8c5;cursor:default}
 .config #attach-config{background:#0872b1;color:white}
-.step-actions #step-download{margin-inline-start:auto}
 @media (max-width:760px){
   .pina-hero .hero-grid{grid-template-columns:1fr;gap:1.35rem}
   .pina-hero h1{font-size:clamp(2.6rem,10vw,4rem)}
@@ -632,7 +631,25 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 }
 .step-actions #step-back { grid-column: 1; grid-row: 1; justify-self: start; }
 .step-actions #step-label { grid-column: 2; grid-row: 1; margin: 0; white-space: nowrap; text-align: center; }
-.step-actions :is(#step-next, #step-download) { grid-column: 3; grid-row: 1; justify-self: end; }
+.step-actions #step-next { grid-column: 3; grid-row: 1; justify-self: end; }
+.step-actions #attach-config { grid-column: 2 / 4; grid-row: 1; justify-self: end; }
+.step-actions #attach-config:disabled { opacity: .7; cursor: wait; }
+.config #step-download { cursor: pointer; }
+@media (min-width: 761px) {
+  body:not(.mobile-preview).config-in-view .step-actions {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    width: min(48rem, 100%);
+    margin-inline: auto;
+    padding: .6rem 1rem;
+    background: #161b22;
+    border: 1px solid #536170;
+    border-bottom: 0;
+    border-radius: .45rem .45rem 0 0;
+  }
+  body:not(.mobile-preview).config-in-view .config { padding-bottom: 7rem; }
+}
 #config-form > #marlex-details { margin-top: .75rem; }
 .door-stage { position: relative; isolation: isolate; }
 .door-stage > :is(img, canvas) { position: relative; z-index: 1; }
