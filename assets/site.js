@@ -243,7 +243,7 @@ if (get('config-form')) {
     ma04: {'Prema modelu': {okrugli: 'okrugli', pravokutni: 'pravokutni'}},
   };
 
-  const standardGlazingImages = new Set(['ma05', 'ma06', 'ma07']);
+  const standardGlazingImages = new Set(['ma05', 'ma06', 'ma07', 'ma08', 'ma09', 'ma10', 'ma11']);
 
   function equipmentImage(key, inside, finish) {
     if (inside) return null;
