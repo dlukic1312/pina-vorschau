@@ -454,31 +454,43 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
     gap: .5rem;
   }
   .facade-colors button {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 1rem;
     align-items: center;
-    justify-content: center;
     gap: .4rem;
     min-height: 48px;
-    padding: .4rem .3rem;
+    padding: .4rem .55rem;
     border: 2px solid #aeb8bf;
-    border-radius: .35rem;
+    border-radius: .75rem;
     background: #fff;
     color: #172130;
     font-size: .79rem;
+    line-height: 1.15;
+    text-align: left;
     cursor: pointer;
   }
-  .facade-colors button[aria-pressed="true"] {
-    border-color: var(--brand);
-    background: #e8eef2;
-  }
+  .facade-colors button[aria-pressed="true"] { border-color: var(--brand); }
   .facade-color-chip {
-    width: .95rem;
-    height: .95rem;
-    flex: none;
+    width: 1rem;
+    height: 1rem;
     border: 1px solid #64717c;
-    border-radius: 50%;
+    border-radius: .2rem;
     background: #f1f0eb;
   }
+  .facade-color-label small {
+    display: block;
+    margin-top: .15rem;
+    color: #536575;
+    font-size: .88em;
+  }
+  .facade-color-check {
+    color: var(--brand);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    visibility: hidden;
+  }
+  .facade-colors button[aria-pressed="true"] .facade-color-check { visibility: visible; }
   .facade-colors button[aria-controls="facade-dark"] .facade-color-chip { background: #373f46; }
 }
 @media (max-width:760px){
