@@ -742,6 +742,18 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 }
 
 @media (min-width: 761px) {
+  body:not(.mobile-preview) [data-door-side="outside"] {
+    --scene-photo: url("scenes/modern-outside-desktop.webp");
+  }
+  body:not(.mobile-preview) [data-door-side="inside"] {
+    --scene-photo: url("scenes/modern-inside-desktop.webp");
+  }
+  body:not(.mobile-preview) [data-scene="classic"] [data-door-side="outside"] {
+    --scene-photo: url("scenes/classic-outside-desktop.webp");
+  }
+  body:not(.mobile-preview) [data-scene="classic"] [data-door-side="inside"] {
+    --scene-photo: url("scenes/classic-inside-desktop.webp");
+  }
   body:not(.mobile-preview) .config > .wrap { width: min(1760px, calc(100% - 48px)); }
   body:not(.mobile-preview) .config-grid { grid-template-columns: minmax(0, 2.2fr) minmax(19rem, 1fr); }
   body:not(.mobile-preview) .door-panel { container-type: inline-size; }

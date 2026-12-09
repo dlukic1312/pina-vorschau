@@ -6,6 +6,7 @@ const siteRoot = new URL('../', assetDirectory);
 const attachmentKey = siteRoot.pathname + 'pina-door-configuration';
 const photoAttachmentKey = attachmentKey + '-photos';
 const inquiryDraftKey = attachmentKey + '-draft';
+const contactEmail = 'info@alupina.com';
 const photoNames = {outside: 'pina-fasada.jpg', inside: 'pina-interijer.jpg'};
 const testSubmission = new URLSearchParams(location.search).get('test-upita') === '1';
 const forcedMobile = document.body.classList.contains('mobile-preview') ||
@@ -57,7 +58,7 @@ function downloadText(content, filename) {
   downloadFile(content, filename, 'text/plain;charset=utf-8');
 }
 
-function configurationPdf(summary, views) {
+function configurationPdf(summary, views, logo) {
   function page(title, subtitle, number) {
     const canvas = document.createElement('canvas');
     canvas.width = 1240;
@@ -65,23 +66,36 @@ function configurationPdf(summary, views) {
     const context = canvas.getContext('2d');
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
+    if (logo) {
+      fit(context, logo, 72, 43, 178, 74);
+    } else {
+      context.fillStyle = '#004d80';
+      context.font = 'bold 25px sans-serif';
+      context.fillText('PINA ALUPLAN VRATA', 72, 96);
+    }
     context.fillStyle = '#004d80';
-    context.font = 'bold 25px sans-serif';
-    context.fillText('PINA ALUPLAN VRATA', 72, 96);
+    context.fillRect(72, 131, 1096, 3);
     context.fillStyle = '#172130';
     context.font = 'bold 54px sans-serif';
-    context.fillText(title, 72, 172);
+    context.fillText(title, 72, 196);
     context.font = '29px sans-serif';
-    context.fillText(subtitle, 72, 222);
+    context.fillText(subtitle, 72, 242);
     context.fillStyle = '#d7e1e8';
     context.fillRect(72, 1621, 1096, 2);
+    context.fillStyle = '#004d80';
+    context.font = 'bold 24px sans-serif';
+    const contact = 'PINA  ·  ' + contactEmail;
+    context.fillText(contact, 72, 1660);
+    const contactRight = 72 + context.measureText(contact).width;
     context.fillStyle = '#425563';
-    context.font = '24px sans-serif';
-    context.fillText('Dostupnost i izvedba podliježu potvrdi.', 72, 1667);
+    context.font = '22px sans-serif';
+    context.fillText('Dostupnost i izvedba podliježu potvrdi.', 72, 1699);
     context.textAlign = 'right';
-    context.fillText(number + ' / 2', 1168, 1667);
+    context.fillText(number + ' / 2', 1168, 1660);
     context.textAlign = 'left';
-    return {canvas, context};
+    const contactRect = [72 * 595 / canvas.width, 842 - 1667 * 842 / canvas.height,
+      contactRight * 595 / canvas.width, 842 - 1637 * 842 / canvas.height];
+    return {canvas, context, contactRect};
   }
 
   function fit(context, image, x, y, width, height) {
@@ -165,18 +179,23 @@ function configurationPdf(summary, views) {
     length += header.length + parts.reduce((sum, part) => sum + part.length, 0) + '\nendobj\n'.length;
   }
   object('<< /Type /Catalog /Pages 2 0 R >>');
-  const pages = [overview.canvas, details.canvas];
+  const pages = [overview, details];
   object('<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>');
-  for (const [index, canvas] of pages.entries()) {
+  for (const [index, {canvas}] of pages.entries()) {
     const imageId = 4 + index * 3;
     const jpeg = Uint8Array.from(atob(canvas.toDataURL('image/jpeg', 0.94).split(',')[1]),
       (character) => character.charCodeAt(0));
     object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /PinaPage ' +
-      imageId + ' 0 R >> >> /Contents ' + (imageId + 1) + ' 0 R >>');
+      imageId + ' 0 R >> >> /Contents ' + (imageId + 1) + ' 0 R /Annots [' + (9 + index) + ' 0 R] >>');
     object('<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height +
       ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length +
       ' >>\nstream\n', jpeg, '\nendstream');
     object('<< /Length ' + drawing.length + ' >>\nstream\n' + drawing + 'endstream');
+  }
+  for (const {contactRect} of pages) {
+    const rect = contactRect.map((coordinate) => coordinate.toFixed(2)).join(' ');
+    object('<< /Type /Annot /Subtype /Link /Rect [' + rect + '] /Border [0 0 0]' +
+      ' /A << /S /URI /URI (mailto:' + contactEmail + ') >> >>');
   }
   chunks.push('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n',
     ...offsets.slice(1).map((offset) => String(offset).padStart(10, '0') + ' 00000 n \n'),
@@ -210,7 +229,7 @@ function encodeAttachment(file) {
 async function downloadEmail(subject, body, files) {
   const boundary = 'pina-' + crypto.randomUUID();
   const lines = [
-    'To: info@alupina.com',
+    'To: ' + contactEmail,
     'Subject: =?UTF-8?B?' + base64Text(subject) + '?=',
     'X-Unsent: 1',
     'MIME-Version: 1.0',
@@ -933,8 +952,13 @@ if (get('config-form')) {
   }
 
   async function prepareConfigurationPdf() {
-    const {summary, modelKey, views} = await pdfViews();
-    const pdf = new File([configurationPdf(summary, views)], 'pina-' + modelKey + '.pdf',
+    const logo = new Image();
+    logo.src = new URL('logo.svg', assetDirectory).href;
+    const [{summary, modelKey, views}, printableLogo] = await Promise.all([
+      pdfViews(),
+      logo.decode().then(() => logo, () => null),
+    ]);
+    const pdf = new File([configurationPdf(summary, views, printableLogo)], 'pina-' + modelKey + '.pdf',
       {type: 'application/pdf'});
     return {summary, pdf};
   }
@@ -1576,7 +1600,7 @@ if (get('contact-form')) {
         contactStatus.textContent = 'Datoteka s prilozima je pripremljena. Otvorite je u programu za e-poštu i pošaljite upit.';
         return;
       }
-      const emailDraft = 'mailto:info@alupina.com?subject=' + encodeURIComponent(subject) +
+      const emailDraft = 'mailto:' + contactEmail + '?subject=' + encodeURIComponent(subject) +
         '&body=' + encodeURIComponent(body);
       if (emailDraft.length > 7000) {
         contactStatus.textContent = 'Poruka je duga. Preuzmite upit i priložite ga e-pošti.';
