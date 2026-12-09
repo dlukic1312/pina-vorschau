@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-grip-cards">
-<script src="../assets/site.js?v=pina-grip-cards" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-compact-scene">
+<script src="../assets/site.js?v=pina-compact-scene" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -21,12 +21,12 @@
 <main id="sadrzaj"><section class="config section" id="konfigurator"><div class="wrap"><div class="config-heading"><h1>Konfigurator ulaznih vrata</h1><a href="../kolekcije/">← Sve kolekcije</a></div>
 <p id="config-test-notice" class="test-notice" hidden>Probni način rada. Upotrijebite ogledne podatke i fotografije.</p>
 <div class="config-grid"><div class="preview">
-<p class="door-model-name" id="caption">MA01</p>
 <div class="door-comparison" id="door-comparison" data-active-side="outside">
+<div class="preview-heading"><p class="door-model-name" id="caption">MA01</p>
 <div id="door-views" class="door-views" role="group" aria-label="Prikaz vrata">
 <button type="button" id="door-outside" aria-pressed="true" aria-controls="outside-panel"><span class="view-symbol outside-symbol" aria-hidden="true"></span> Izvana</button>
 <button type="button" id="door-inside" aria-pressed="false" aria-controls="inside-panel"><span class="view-symbol inside-symbol" aria-hidden="true"></span> Iznutra</button>
-</div>
+</div></div>
 <div class="preview-tools"><button type="button" class="view" id="door-color-pick" aria-haspopup="dialog">Boja vrata</button><button type="button" class="view" id="background-pick" aria-haspopup="dialog">Boja pozadine</button></div>
 <dialog id="door-color-picker" aria-labelledby="door-color-title">
 <form method="dialog">
@@ -95,11 +95,9 @@
 </details>
 </section>
 </div></div>
-<details id="marlex-details" hidden><summary>Tehnički podaci</summary><p id="marlex-specs"></p><p id="marlex-hardware-note"></p></details>
 
 </div>
 <form id="config-form">
-<p id="step-label" class="step-counter" aria-live="polite">Korak 1 od 4</p>
 <ol class="step-list" aria-label="Koraci konfiguratora">
 <li><button type="button" data-go-step="0" aria-current="step"><span aria-hidden="true">1</span> Model</button></li>
 <li><button type="button" data-go-step="1" disabled><span aria-hidden="true">2</span> Mjere i izgled</button></li>
@@ -171,9 +169,11 @@
 <button class="button" type="button" id="attach-config">Pripremite upit <span aria-hidden="true">↗</span></button><p id="status" role="status"></p></fieldset>
 <div class="step-actions">
 <button id="step-back" class="view" type="button" hidden>← Natrag</button>
+<p id="step-label" class="step-counter" aria-live="polite">Korak 1 od 4</p>
 <button id="step-next" class="button" type="button">Dalje →</button>
 <button id="step-download" class="view" type="submit" hidden>Preuzmite PDF ↓</button>
 </div>
+<details id="marlex-details" hidden><summary>Tehnički podaci</summary><p id="marlex-specs"></p><p id="marlex-hardware-note"></p></details>
 <noscript><p>Za korištenje konfiguratora potreban je JavaScript.</p></noscript>
 </form>
 </div></div></section>

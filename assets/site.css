@@ -563,3 +563,73 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
     height: clamp(155px, 26svh, 240px);
   }
 }
+
+.step-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.step-actions #step-back { grid-column: 1; grid-row: 1; justify-self: start; }
+.step-actions #step-label { grid-column: 2; grid-row: 1; margin: 0; white-space: nowrap; text-align: center; }
+.step-actions :is(#step-next, #step-download) { grid-column: 3; grid-row: 1; justify-self: end; }
+#config-form > #marlex-details { margin-top: .75rem; }
+.door-stage { position: relative; isolation: isolate; }
+.door-stage > :is(img, canvas) { position: relative; z-index: 1; }
+.door-stage::before, .door-stage::after { position: absolute; content: ""; pointer-events: none; }
+[data-door-side="outside"] .door-stage::before {
+  top: 21%;
+  left: 9%;
+  width: 15%;
+  height: 40%;
+  border: clamp(2px, .7vw, 5px) solid #495961;
+  box-shadow: 0 2px 3px #29353b40, inset 0 0 0 1px #eff7f8;
+  background:
+    linear-gradient(90deg, transparent 47%, #697d85 47% 53%, transparent 53%),
+    linear-gradient(#d5e8ed, #a4bcc3 56%, #c7d9de);
+}
+[data-door-side="outside"] .door-stage::after {
+  right: 12%;
+  top: 32%;
+  width: 4%;
+  height: 13%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #485256 30%, #e8dfc7 31% 68%, #485256 69%);
+  box-shadow: 0 1px 5px #36465030;
+}
+[data-door-side="inside"] .door-stage::before {
+  top: 19%;
+  left: 12%;
+  width: 11%;
+  height: 34%;
+  border: 3px solid #947b68;
+  background: linear-gradient(145deg, #f8f2e7 36%, #d2c8a9 37% 56%, #a9afb3 57%);
+  box-shadow: 0 2px 4px #57473930;
+}
+[data-door-side="inside"] .door-stage::after {
+  right: 9%;
+  bottom: 1.15rem;
+  width: 17%;
+  height: 16%;
+  border-top: 5px solid #997a60;
+  background: linear-gradient(90deg, #775e4e 0 9%, transparent 9% 91%, #775e4e 91%);
+}
+.door-stage.is-wide::before, .door-stage.is-wide::after { display: none; }
+
+@media (max-width:760px) {
+  .config.section { padding-top: .65rem; }
+  .config .config-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
+  .config .config-heading h1 { margin: 0; font-size: clamp(.95rem, 3.9vw, 1.25rem); }
+  .config .config-heading a { font-size: .79rem; }
+  .config .config-grid { margin-top: .6rem; gap: .75rem; }
+  .config .preview-heading { display: flex; gap: .55rem; align-items: center; margin-bottom: .28rem; }
+  .config .preview-heading .door-model-name { margin: 0; font-size: .9rem; }
+  .config .preview-heading .door-views { margin: 0; flex: 1; width: auto; }
+  .config .door-views button { min-height: 36px; padding: .2rem .32rem; font-size: .82rem; }
+  .config .preview-tools { margin: 0 0 .25rem; gap: .3rem; }
+  .config .preview-tools .view { min-height: 32px; padding: .25rem .55rem; font-size: .76rem; }
+  .config .facade summary { font-size: .78rem; }
+  .config .step-list { display: none; }
+  .config .step-actions { gap: .4rem; }
+  .config .step-actions :is(.view, .button) { padding-inline: .5rem; }
+  .config .step-actions #step-label { font-size: .82rem; }
+}

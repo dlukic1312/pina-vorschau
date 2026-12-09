@@ -393,6 +393,7 @@ if (get('config-form')) {
     const x = left ? sideWidth : 0;
     canvas.width = doorWidth + sideCount * sideWidth;
     canvas.height = doorHeight + topHeight;
+    canvas.parentElement.classList.toggle('is-wide', sideCount > 0 || canvas.width / canvas.height > .7);
     canvas.setAttribute('aria-label', image.alt + (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
 
     const context = canvas.getContext('2d');
