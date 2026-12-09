@@ -249,8 +249,6 @@ if (get('config-form')) {
     'Kvaka 6039': '6039', 'Kvaka 6022': '6022', 'Kvaka 6055': '6055',
   };
   const sampleGroups = {
-    finish: finishSamples,
-    'inside-finish': finishSamples,
     glazing: {Prozirno: 'prozirno', Satensko: 'satensko', 'Pjeskareno prema dogovoru': 'pjeskareno', 'Satensko s motivom': 'motiv'},
     handle: handleSamples,
     'inside-handle': handleSamples,
@@ -472,26 +470,41 @@ if (get('config-form')) {
   });
 
   const doorColorPicker = get('door-color-picker');
-  get('door-color-pick').addEventListener('click', () => {
-    const field = interiorView ? 'inside-finish' : 'finish';
-    const select = get(field);
-    const samples = get(field + '-samples');
-    get('door-color-title').textContent = interiorView ? 'Boja vrata · Iznutra' : 'Boja vrata · Izvana';
-    get('door-color-options').replaceChildren(...Array.from(select.options, (option) => {
-      const sample = Array.from(samples.children).find((button) => button.value === option.value);
-      const button = sample ? sample.cloneNode(true) : document.createElement('button');
+  const colorOptions = get('door-color-options');
+  const colorSides = [...doorColorPicker.querySelectorAll('[data-color-side]')];
+  function showDoorColorOptions() {
+    const select = get(interiorView ? 'inside-finish' : 'finish');
+    for (const side of colorSides) {
+      side.setAttribute('aria-pressed', String((side.dataset.colorSide === 'inside') === interiorView));
+    }
+    colorOptions.replaceChildren(...Array.from(select.options, (option) => {
+      const button = document.createElement('button');
       button.type = 'button';
-      if (!sample) button.textContent = option.text;
-      const image = button.querySelector('img');
-      if (image) image.loading = 'eager';
+      button.value = option.value;
+      const sample = finishSamples[option.value];
+      if (sample) button.append(sampleImage(sample, 'eager'));
+      else button.className = 'color-text-option';
+      button.append(option.text);
       button.setAttribute('aria-pressed', String(select.value === option.value));
       button.addEventListener('click', () => {
         select.value = option.value;
         select.dispatchEvent(new Event('input', {bubbles: true}));
-        doorColorPicker.close();
+        for (const card of colorOptions.children) {
+          card.setAttribute('aria-pressed', String(card.value === select.value));
+        }
       });
       return button;
     }));
+  }
+  for (const side of colorSides) {
+    side.addEventListener('click', () => {
+      interiorView = side.dataset.colorSide === 'inside';
+      update();
+      showDoorColorOptions();
+    });
+  }
+  get('door-color-pick').addEventListener('click', () => {
+    showDoorColorOptions();
     doorColorPicker.showModal();
   });
 
@@ -556,6 +569,15 @@ if (get('config-form')) {
     return {x, y: topHeight, width: doorWidth, height: doorHeight};
   }
 
+  function sampleImage(sample, loading = 'lazy') {
+    const image = new Image();
+    image.src = new URL('marlex/opcije/' + sample + '.webp', assetDirectory).href;
+    image.alt = '';
+    image.loading = loading;
+    image.decoding = 'async';
+    return image;
+  }
+
   function renderSampleOptions() {
     for (const [id, samples] of Object.entries(sampleGroups)) {
       const select = get(id);
@@ -568,12 +590,7 @@ if (get('config-form')) {
         const button = document.createElement('button');
         button.type = 'button';
         button.value = option.value;
-        const image = new Image();
-        image.src = new URL('marlex/opcije/' + sample + '.webp', assetDirectory).href;
-        image.alt = '';
-        image.loading = 'lazy';
-        image.decoding = 'async';
-        button.append(image, option.text);
+        button.append(sampleImage(sample), option.text);
         button.addEventListener('click', () => {
           select.value = option.value;
           select.dispatchEvent(new Event('input', {bubbles: true}));
@@ -596,7 +613,6 @@ if (get('config-form')) {
     const insideFinish = get('inside-finish');
     if (insideFinish) {
       const available = renderedInteriorFinishes[model.value] || [];
-      get('inside-finish-input').hidden = !available.length;
       chooseOptions('inside-finish', ['Prema modelu', ...available]);
     }
     const exterior = marlex?.number === 1

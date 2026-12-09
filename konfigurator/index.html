@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-swing-palette">
-<script src="../assets/site.js?v=pina-visual-pdf-2" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-compact-colors">
+<script src="../assets/site.js?v=pina-compact-colors" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -43,7 +43,11 @@
 <dialog id="door-color-picker" aria-labelledby="door-color-title">
 <form method="dialog">
 <h2 id="door-color-title">Boja vrata</h2>
-<div id="door-color-options" class="option-samples finish-samples"></div>
+<div class="door-color-sides" role="group" aria-label="Strana vrata">
+<button type="button" class="view" data-color-side="outside" aria-pressed="true">Izvana</button>
+<button type="button" class="view" data-color-side="inside" aria-pressed="false">Iznutra</button>
+</div>
+<div id="door-color-options" role="group" aria-label="Uzorci boja"></div>
 <button class="view dialog-close" type="submit" aria-label="Zatvori" title="Zatvori">×</button>
 </form>
 </dialog>
@@ -131,11 +135,9 @@
 <label id="system-label">Sustav<select id="system"><option>Prema preporuci</option><option>PR 65</option><option>S 86</option><option>S 95</option></select></label>
 <label>Smjer otvaranja<select id="direction"><option>Prema dogovoru</option><option>DIN lijevo</option><option>DIN desno</option></select></label>
 </div>
+<select id="finish" hidden></select>
+<select id="inside-finish" hidden></select>
 <div class="visual-options look-options">
-<section class="sample-section"><h2 class="sample-title">Vanjska boja krila</h2>
-<div id="finish-samples" class="option-samples finish-samples" role="group" aria-label="Uzorci boja" hidden></div></section>
-<section class="sample-section"><h2 class="sample-title">Unutarnja boja krila</h2>
-<div id="inside-finish-samples" class="option-samples finish-samples" role="group" aria-label="Uzorci unutarnjih boja" hidden></div></section>
 <section class="sample-section"><h2 class="sample-title">Staklo</h2>
 <div id="glazing-samples" class="option-samples" role="group" aria-label="Uzorci stakla" hidden></div></section>
 <p class="hint">Boje i stakla prikazani su kao uzorci iz kataloga. Nijanse se na zaslonu mogu razlikovati.</p>
@@ -147,8 +149,6 @@
 <details>
 <summary>Promijenite odabir</summary>
 <div class="fields">
-<label>Vanjska boja krila<select id="finish"></select></label>
-<label id="inside-finish-input" hidden>Unutarnja boja krila<select id="inside-finish"></select></label>
 <label>Staklo<select id="glazing"><option>Prema modelu</option><option>Prozirno</option><option>Matirano</option></select></label>
 <label>Bočni dio<select id="side"><option>Bez bočnog dijela</option><option>Lijevo</option><option>Desno</option><option>Obostrano</option></select></label>
 <label>Nadsvjetlo<select id="top"><option>Bez nadsvjetla</option><option>S nadsvjetlom</option></select></label>
