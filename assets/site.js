@@ -145,7 +145,12 @@ if (get('config-form')) {
   const marlexColors = ["80077","80077","FS 7016","Noir 2100 Sablé","Noir 2100 Sablé","FS 8019","FS 9005","FS 1015","FS 3004","FS 7016","90147","FS 9016","FS 9016"];
   const marlexModels = Object.fromEntries(marlexColors.map((color, index) => {
     const number = index + 1;
-    return ['ma' + String(number).padStart(2, '0'), {number, color}];
+    return ['ma' + String(number).padStart(2, '0'), {
+      number,
+      color,
+      hasPanelGlass: [5, 6, 7, 8, 9, 10, 11, 13].includes(number),
+      hasRectangularInteriorHandle: ![2, 4].includes(number),
+    }];
   }));
   const marlexEntries = Object.keys(marlexModels).map((id) => [id, id.toUpperCase()]);
   const modelsByLine = {
@@ -290,10 +295,11 @@ if (get('config-form')) {
 
   function equipmentImage(key, inside, finish) {
     if (inside) {
+      const marlex = marlexModels[key];
       const code = handleSamples[get('inside-handle').value];
-      const renderedHandles = key === 'ma07' ? ['6022', '6039'] : ['6022', '6039', '6055'];
-      if (!['ma07', 'ma08', 'ma09', 'ma10', 'ma11'].includes(key) || finish !== 'Prema modelu' ||
-          !renderedHandles.includes(code) || get('glazing').value !== 'Prozirno') return null;
+      if (!marlex || finish !== 'Prema modelu' || !['6022', '6039', '6055'].includes(code) ||
+          (code === '6055' && !marlex.hasRectangularInteriorHandle) ||
+          (marlex.hasPanelGlass && get('glazing').value !== 'Prozirno')) return null;
       return {
         url: new URL('marlex/varijante/' + key + '-unutra-' + code + '.webp', assetDirectory).href,
         description: 'odabrana unutarnja kvaka',
@@ -511,16 +517,15 @@ if (get('config-form')) {
         : ['Okrugli rukohvat', 'Pravokutni rukohvat', 'Okrugli rukohvat LUX', 'Pravokutni rukohvat LUX'];
     chooseOptions('handle', isMarlex ? ['Prema modelu', ...exterior] : genericHandles);
     const interiorHandles = ['Prema modelu', 'Kvaka 6039', 'Kvaka 6022'];
-    if (isMarlex && ![2, 4].includes(marlex.number)) interiorHandles.push('Kvaka 6055');
+    if (marlex?.hasRectangularInteriorHandle) interiorHandles.push('Kvaka 6055');
     chooseOptions('inside-handle', interiorHandles);
     chooseOptions('hinges', ['Prema modelu', ...Object.keys(sampleGroups.hinges)]);
     const locks = ['Armo', 'Armo Max', 'Armo Comfort'];
     if ([2, 3, 4, 10].includes(marlex?.number)) locks.push('Armo Comfort Electro');
     chooseOptions('lock-type', ['Prema modelu', ...locks]);
     chooseOptions('access', isMarlex ? ['Ključ', 'Čitač otiska prsta'] : genericAccess);
-    const hasPanelGlass = [5, 6, 7, 8, 9, 10, 11, 13].includes(marlex?.number);
     chooseOptions('glazing', isMarlex
-      ? ['Prema modelu', ...(hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru', 'Satensko s motivom'] : [])]
+      ? ['Prema modelu', ...(marlex.hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru', 'Satensko s motivom'] : [])]
       : genericGlazing);
     if (marlex) {
       const shownColors = marlex.number === 6 ? marlex.color + ' / FS 9016 (krilo iznutra)' : marlex.color;
