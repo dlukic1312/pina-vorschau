@@ -228,6 +228,7 @@ if (get('config-form')) {
     return ['ma' + String(number).padStart(2, '0'), {
       number,
       color,
+      insideColor: number === 6 ? 'FS 9016' : color,
       hasPanelGlass: [5, 6, 7, 8, 9, 10, 11, 13].includes(number),
       hasRectangularInteriorHandle: ![2, 4].includes(number),
     }];
@@ -652,7 +653,9 @@ if (get('config-form')) {
       ? ['Prema modelu', ...(marlex.hasPanelGlass ? ['Prozirno', 'Satensko', 'Pjeskareno prema dogovoru', 'Satensko s motivom'] : [])]
       : genericGlazing);
     if (marlex) {
-      const shownColors = marlex.number === 6 ? marlex.color + ' / FS 9016 (krilo iznutra)' : marlex.color;
+      const shownColors = marlex.insideColor === marlex.color
+        ? marlex.color
+        : marlex.color + ' / ' + marlex.insideColor + ' (krilo iznutra)';
       get('marlex-specs').textContent =
         'Profil: CarbonCore LEVEL. Referentne vanjske mjere: 1100 × 2200 mm. ' +
         'Krilo: 962 × 2131 mm. Otvaranje prema unutra (DIN lijevo ili desno). ' +
@@ -759,12 +762,14 @@ if (get('config-form')) {
         term.textContent = name;
         const selected = get(id).value;
         if (id === 'finish' || id === 'inside-finish') {
+          const defaultColor = id === 'finish' ? marlex?.color : marlex?.insideColor;
+          const displayedColor = selected === modelFinish ? defaultColor || 'Nije odabrano' : selected;
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'look-color-link';
           button.setAttribute('aria-haspopup', 'dialog');
-          button.setAttribute('aria-label', name + ': ' + selected);
-          button.textContent = selected;
+          button.setAttribute('aria-label', name + ': ' + displayedColor);
+          button.textContent = displayedColor;
           button.addEventListener('click', () => {
             showColorSide(id === 'inside-finish');
             get('door-comparison').closest('.preview').scrollIntoView({block: 'start', behavior: 'instant'});
@@ -772,6 +777,8 @@ if (get('config-form')) {
             doorColorPicker.showModal();
           });
           value.append(button);
+        } else if (id === 'glazing' && selected === 'Prema modelu') {
+          value.textContent = marlex?.hasPanelGlass === false ? 'Bez stakla' : 'Nije odabrano';
         } else {
           value.textContent = selected;
         }
