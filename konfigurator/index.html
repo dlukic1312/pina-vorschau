@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-compact-scene">
-<script src="../assets/site.js?v=pina-compact-scene" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-house-scenes">
+<script src="../assets/site.js?v=pina-house-scenes" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -21,13 +21,13 @@
 <main id="sadrzaj"><section class="config section" id="konfigurator"><div class="wrap"><div class="config-heading"><h1>Konfigurator ulaznih vrata</h1><a href="../kolekcije/">← Sve kolekcije</a></div>
 <p id="config-test-notice" class="test-notice" hidden>Probni način rada. Upotrijebite ogledne podatke i fotografije.</p>
 <div class="config-grid"><div class="preview">
-<div class="door-comparison" id="door-comparison" data-active-side="outside">
+<div class="door-comparison" id="door-comparison" data-active-side="outside" data-scene="modern">
 <div class="preview-heading"><p class="door-model-name" id="caption">MA01</p>
 <div id="door-views" class="door-views" role="group" aria-label="Prikaz vrata">
 <button type="button" id="door-outside" aria-pressed="true" aria-controls="outside-panel"><span class="view-symbol outside-symbol" aria-hidden="true"></span> Izvana</button>
 <button type="button" id="door-inside" aria-pressed="false" aria-controls="inside-panel"><span class="view-symbol inside-symbol" aria-hidden="true"></span> Iznutra</button>
 </div></div>
-<div class="preview-tools"><button type="button" class="view" id="door-color-pick" aria-haspopup="dialog">Boja vrata</button><button type="button" class="view" id="background-pick" aria-haspopup="dialog">Boja pozadine</button></div>
+<div class="preview-tools"><button type="button" class="view" id="door-color-pick" aria-haspopup="dialog">Boja vrata</button><button type="button" class="view" id="background-pick" aria-haspopup="dialog">Ambijent</button></div>
 <dialog id="door-color-picker" aria-labelledby="door-color-title">
 <form method="dialog">
 <h2 id="door-color-title">Boja vrata</h2>
@@ -37,7 +37,12 @@
 </dialog>
 <dialog id="background-picker" aria-labelledby="background-title">
 <form method="dialog">
-<h2 id="background-title">Boja pozadine</h2>
+<h2 id="background-title">Ambijent</h2>
+<div class="scene-options" role="group" aria-label="Stil kuće">
+<button type="button" class="view" data-scene-choice="modern" aria-pressed="true"><img src="../assets/scenes/modern-outside.webp" alt="" loading="lazy">Moderna kuća</button>
+<button type="button" class="view" data-scene-choice="classic" aria-pressed="false"><img src="../assets/scenes/classic-outside.webp" alt="" loading="lazy">Topli klasik</button>
+</div>
+<p class="sample-title">Ton zida · aktivni pogled</p>
 <div class="background-swatches" role="group" aria-label="Boje pozadine">
 <button type="button" data-background="" aria-label="Zadana"></button>
 <button type="button" data-background="white" aria-label="Bijela"></button>

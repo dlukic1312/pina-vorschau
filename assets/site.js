@@ -256,14 +256,14 @@ if (get('config-form')) {
   };
   const handleComposites = new Map();
 
-  function withRectangularHandle(key, glassCode, baseUrl) {
-    const cacheKey = key + '-' + glassCode;
+  function withHandleLayer(key, gripCode, glassCode, baseUrl, offset) {
+    const cacheKey = key + '-' + gripCode + '-' + glassCode;
     if (!handleComposites.has(cacheKey)) {
       handleComposites.set(cacheKey, null);
       const base = new Image();
       const handle = new Image();
       base.src = baseUrl;
-      handle.src = new URL('marlex/varijante/' + key + '-pravokutni-detalj.webp', assetDirectory).href;
+      handle.src = new URL('marlex/varijante/' + key + '-' + gripCode + '-detalj.webp', assetDirectory).href;
       Promise.all([base.decode(), handle.decode()]).then(() => {
         const canvas = document.createElement('canvas');
         canvas.width = base.naturalWidth;
@@ -271,7 +271,7 @@ if (get('config-form')) {
         const context = canvas.getContext('2d');
         context.drawImage(base, 0, 0);
         // Pixel offset in the normalized EasySell exterior render.
-        context.drawImage(handle, ...rectangularHandleOffsets[key]);
+        context.drawImage(handle, ...offset);
         canvas.toBlob((blob) => {
           if (!blob) return;
           handleComposites.set(cacheKey, URL.createObjectURL(blob));
@@ -297,10 +297,12 @@ if (get('config-form')) {
     }
     const glazing = get('glazing').value;
     const selectedGlassCode = sampleGroups.glazing[glazing];
+    const luxOffset = key === 'ma08' && ['okrugli-lux', 'pravokutni-lux'].includes(gripCode) ? [211, 325] : null;
+    const handleOffset = gripCode === 'pravokutni' ? rectangularHandleOffsets[key] : luxOffset;
     if (rectangularHandleOffsets[key] && finish === 'Prema modelu' && selectedGlassCode &&
-        ['okrugli', 'pravokutni'].includes(gripCode)) {
+        (gripCode === 'okrugli' || handleOffset)) {
       const baseUrl = new URL('marlex/varijante/' + key + '-izvana-' + selectedGlassCode + '.webp', assetDirectory).href;
-      const url = gripCode === 'pravokutni' ? withRectangularHandle(key, selectedGlassCode, baseUrl) : baseUrl;
+      const url = handleOffset ? withHandleLayer(key, gripCode, selectedGlassCode, baseUrl, handleOffset) : baseUrl;
       if (url) return {url, description: 'odabrano staklo i vanjska ručka'};
     }
     if (standardGlazingImages.has(key) && finish === 'Prema modelu' && grip === 'Prema modelu' && selectedGlassCode) {
@@ -331,6 +333,15 @@ if (get('config-form')) {
     backgroundPicker.showModal();
   });
   backgroundPicker.addEventListener('click', (event) => {
+    const scene = event.target.closest('button[data-scene-choice]');
+    if (scene) {
+      get('door-comparison').dataset.scene = scene.dataset.sceneChoice;
+      for (const button of backgroundPicker.querySelectorAll('[data-scene-choice]')) {
+        button.setAttribute('aria-pressed', String(button === scene));
+      }
+      backgroundPicker.close();
+      return;
+    }
     const swatch = event.target.closest('button[data-background]');
     if (!swatch) return;
     const side = interiorView ? 'inside' : 'outside';
@@ -393,7 +404,6 @@ if (get('config-form')) {
     const x = left ? sideWidth : 0;
     canvas.width = doorWidth + sideCount * sideWidth;
     canvas.height = doorHeight + topHeight;
-    canvas.parentElement.classList.toggle('is-wide', sideCount > 0 || canvas.width / canvas.height > .7);
     canvas.setAttribute('aria-label', image.alt + (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
 
     const context = canvas.getContext('2d');

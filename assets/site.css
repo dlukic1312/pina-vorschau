@@ -504,7 +504,7 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   }
   .config .preview .door-model-name { margin-bottom: .3rem; }
   .config .door-views { margin-bottom: .45rem; }
-  .config .door-panel .door-stage > :is(img, canvas) { height: clamp(110px, 22svh, 205px); }
+  .config .door-panel .door-stage { --stage-door-height: clamp(110px, 22svh, 205px); }
   .config .preview details { padding-block: .28rem; }
   .config .preview .hint { margin-block: .35rem; font-size: .75rem; }
   .config #config-form :is(legend, input, button, select) { scroll-margin-top: min(60svh, 32rem); }
@@ -513,18 +513,21 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 .preview-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
 .door-stage {
   display: grid;
-  padding: .6rem .65rem 1.15rem;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 42px, #625c5126 42px 43px) bottom / 100% 1.15rem no-repeat,
-    linear-gradient(to top, #b9b3a5 0 1.15rem, transparent 1.15rem),
-    var(--preview-wall, #e1e9ee);
+  padding: .6rem 13% calc(var(--stage-door-height, clamp(185px, 30svh, 275px)) * .115);
+  background: var(--scene-photo) center bottom / 100% 100% no-repeat, #ede9e2;
 }
-[data-door-side="inside"] .door-stage {
-  background:
-    repeating-linear-gradient(113deg, transparent 0 23px, #5f402832 23px 24px) bottom / 100% 1.15rem no-repeat,
-    linear-gradient(to top, #b79874 0 1.15rem, transparent 1.15rem),
-    var(--preview-wall, #f8efe2);
+[data-door-side="outside"] { --scene-photo: url("scenes/modern-outside.webp"); }
+[data-door-side="inside"] { --scene-photo: url("scenes/modern-inside.webp"); }
+[data-scene="classic"] [data-door-side="outside"] { --scene-photo: url("scenes/classic-outside.webp"); }
+[data-scene="classic"] [data-door-side="inside"] { --scene-photo: url("scenes/classic-inside.webp"); }
+[data-preview-background]:not([data-preview-background=""]) .door-stage {
+  background-image: linear-gradient(to bottom, var(--preview-wall) 0 91%, transparent 91%), var(--scene-photo);
+  background-blend-mode: soft-light, normal;
 }
+.scene-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: .75rem 0 1rem; }
+.scene-options button { padding: .25rem; min-width: 0; cursor: pointer; }
+.scene-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
+.config .scene-options img { display: block; width: 100%; height: auto; margin-bottom: .3rem; border-radius: .2rem; }
 #door-color-picker {
   width: min(28rem, calc(100% - 2rem));
   max-height: 80svh;
@@ -539,7 +542,10 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 #door-color-options { margin: .85rem 0; }
 #door-color-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
 
-.door-stage > :is(img, canvas) { object-position: center bottom; }
+.config .door-panel .door-stage > :is(img, canvas) {
+  height: var(--stage-door-height, clamp(185px, 30svh, 275px));
+  object-position: center bottom;
+}
 
 
 .config :is(#handle-samples, #inside-handle-samples):not([hidden]) {
@@ -559,8 +565,8 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   }
 }
 @media (max-width:760px) and (min-height:640px) {
-  .config:has([data-go-step="2"][aria-current="step"]) .door-stage > :is(img, canvas) {
-    height: clamp(155px, 26svh, 240px);
+  .config:has([data-go-step="2"][aria-current="step"]) .door-stage {
+    --stage-door-height: clamp(155px, 26svh, 240px);
   }
 }
 
@@ -575,46 +581,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 #config-form > #marlex-details { margin-top: .75rem; }
 .door-stage { position: relative; isolation: isolate; }
 .door-stage > :is(img, canvas) { position: relative; z-index: 1; }
-.door-stage::before, .door-stage::after { position: absolute; content: ""; pointer-events: none; }
-[data-door-side="outside"] .door-stage::before {
-  top: 21%;
-  left: 9%;
-  width: 15%;
-  height: 40%;
-  border: clamp(2px, .7vw, 5px) solid #495961;
-  box-shadow: 0 2px 3px #29353b40, inset 0 0 0 1px #eff7f8;
-  background:
-    linear-gradient(90deg, transparent 47%, #697d85 47% 53%, transparent 53%),
-    linear-gradient(#d5e8ed, #a4bcc3 56%, #c7d9de);
-}
-[data-door-side="outside"] .door-stage::after {
-  right: 12%;
-  top: 32%;
-  width: 4%;
-  height: 13%;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #485256 30%, #e8dfc7 31% 68%, #485256 69%);
-  box-shadow: 0 1px 5px #36465030;
-}
-[data-door-side="inside"] .door-stage::before {
-  top: 19%;
-  left: 12%;
-  width: 11%;
-  height: 34%;
-  border: 3px solid #947b68;
-  background: linear-gradient(145deg, #f8f2e7 36%, #d2c8a9 37% 56%, #a9afb3 57%);
-  box-shadow: 0 2px 4px #57473930;
-}
-[data-door-side="inside"] .door-stage::after {
-  right: 9%;
-  bottom: 1.15rem;
-  width: 17%;
-  height: 16%;
-  border-top: 5px solid #997a60;
-  background: linear-gradient(90deg, #775e4e 0 9%, transparent 9% 91%, #775e4e 91%);
-}
-.door-stage.is-wide::before, .door-stage.is-wide::after { display: none; }
-
 @media (max-width:760px) {
   .config.section { padding-top: .65rem; }
   .config .config-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
