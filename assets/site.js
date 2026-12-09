@@ -254,6 +254,7 @@ if (get('config-form')) {
     ma10: [265, 515],
     ma11: [265, 380],
   };
+  const luxHandleOffsets = {ma08: [211, 325], ma09: [252, 330]};
   const handleComposites = new Map();
 
   function withHandleLayer(key, gripCode, glassCode, baseUrl, offset) {
@@ -297,7 +298,7 @@ if (get('config-form')) {
     }
     const glazing = get('glazing').value;
     const selectedGlassCode = sampleGroups.glazing[glazing];
-    const luxOffset = key === 'ma08' && ['okrugli-lux', 'pravokutni-lux'].includes(gripCode) ? [211, 325] : null;
+    const luxOffset = ['okrugli-lux', 'pravokutni-lux'].includes(gripCode) ? luxHandleOffsets[key] : null;
     const handleOffset = gripCode === 'pravokutni' ? rectangularHandleOffsets[key] : luxOffset;
     if (rectangularHandleOffsets[key] && finish === 'Prema modelu' && selectedGlassCode &&
         (gripCode === 'okrugli' || handleOffset)) {
