@@ -512,16 +512,25 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 
 .preview-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
 .door-stage {
+  --stage-door-height: clamp(185px, 30svh, 275px);
+  --scene-top-space: .6rem;
+  --scene-floor-height: calc((var(--stage-door-height) + var(--scene-top-space)) * var(--scene-floor-depth, .099));
   display: grid;
-  padding: .6rem 13% calc(var(--stage-door-height, clamp(185px, 30svh, 275px)) * .115);
-  background: var(--scene-photo) center bottom / 100% 100% no-repeat, #ede9e2;
+  padding: var(--scene-top-space) 19% var(--scene-floor-height);
+  background: #ede9e2 var(--scene-photo) center bottom / 100% 100% no-repeat;
 }
-[data-door-side="outside"] { --scene-photo: url("scenes/modern-outside.webp"); }
-[data-door-side="inside"] { --scene-photo: url("scenes/modern-inside.webp"); }
-[data-scene="classic"] [data-door-side="outside"] { --scene-photo: url("scenes/classic-outside.webp"); }
-[data-scene="classic"] [data-door-side="inside"] { --scene-photo: url("scenes/classic-inside.webp"); }
+[data-door-side="outside"] { --scene-photo: url("scenes/modern-outside.webp?v=entry-scenes"); }
+[data-door-side="inside"] { --scene-photo: url("scenes/modern-inside.webp?v=entry-scenes"); }
+[data-scene="classic"] [data-door-side="outside"] {
+  --scene-photo: url("scenes/classic-outside.webp?v=entry-scenes");
+  --scene-floor-depth: .106;
+}
+[data-scene="classic"] [data-door-side="inside"] {
+  --scene-photo: url("scenes/classic-inside.webp?v=entry-scenes");
+  --scene-floor-depth: .1236;
+}
 [data-preview-background]:not([data-preview-background=""]) .door-stage {
-  background-image: linear-gradient(to bottom, var(--preview-wall) 0 91%, transparent 91%), var(--scene-photo);
+  background-image: linear-gradient(to top, transparent var(--scene-floor-height), var(--preview-wall) var(--scene-floor-height)), var(--scene-photo);
   background-blend-mode: soft-light, normal;
 }
 .scene-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: .75rem 0 1rem; }
@@ -543,7 +552,7 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 #door-color-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
 
 .config .door-panel .door-stage > :is(img, canvas) {
-  height: var(--stage-door-height, clamp(185px, 30svh, 275px));
+  height: var(--stage-door-height);
   object-position: center bottom;
 }
 
