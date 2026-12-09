@@ -522,3 +522,34 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   .config .preview .hint { margin-block: .35rem; font-size: .75rem; }
   .config #config-form :is(legend, input, button, select) { scroll-margin-top: min(60svh, 32rem); }
 }
+
+.preview-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
+.door-stage {
+  display: grid;
+  padding: .6rem .65rem 1.15rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 42px, #625c5126 42px 43px) bottom / 100% 1.15rem no-repeat,
+    linear-gradient(to top, #b9b3a5 0 1.15rem, transparent 1.15rem),
+    var(--preview-wall, #e1e9ee);
+}
+[data-door-side="inside"] .door-stage {
+  background:
+    repeating-linear-gradient(113deg, transparent 0 23px, #5f402832 23px 24px) bottom / 100% 1.15rem no-repeat,
+    linear-gradient(to top, #b79874 0 1.15rem, transparent 1.15rem),
+    var(--preview-wall, #f8efe2);
+}
+#door-color-picker {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: 80svh;
+  border: 1px solid #8795a4;
+  border-radius: .75rem;
+  padding: 1.25rem;
+  color: #172130;
+  background: #f9fafb;
+}
+#door-color-picker::backdrop { background: #161b2280; }
+#door-color-picker h2 { font-size: 1.15rem; }
+#door-color-options { margin: .85rem 0; }
+#door-color-options button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
+
+.door-stage > :is(img, canvas) { object-position: center bottom; }

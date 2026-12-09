@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-mobile-stage">
-<script src="../assets/site.js?v=pina-mobile-stage" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-scenes">
+<script src="../assets/site.js?v=pina-scenes" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -27,7 +27,14 @@
 <button type="button" id="door-outside" aria-pressed="true" aria-controls="outside-panel"><span class="view-symbol outside-symbol" aria-hidden="true"></span> Izvana</button>
 <button type="button" id="door-inside" aria-pressed="false" aria-controls="inside-panel"><span class="view-symbol inside-symbol" aria-hidden="true"></span> Iznutra</button>
 </div>
-<div class="preview-tools"><button type="button" class="view" id="background-pick" aria-haspopup="dialog">Boja pozadine</button></div>
+<div class="preview-tools"><button type="button" class="view" id="door-color-pick" aria-haspopup="dialog">Boja vrata</button><button type="button" class="view" id="background-pick" aria-haspopup="dialog">Boja pozadine</button></div>
+<dialog id="door-color-picker" aria-labelledby="door-color-title">
+<form method="dialog">
+<h2 id="door-color-title">Boja vrata</h2>
+<div id="door-color-options" class="option-samples finish-samples"></div>
+<button class="view" type="submit">Zatvori</button>
+</form>
+</dialog>
 <dialog id="background-picker" aria-labelledby="background-title">
 <form method="dialog">
 <h2 id="background-title">Boja pozadine</h2>
@@ -104,8 +111,8 @@
 <label>Model<select id="model"></select></label>
 </div><div class="models" id="models" role="group" aria-label="Kataloške fotografije modela"></div></fieldset>
 <fieldset data-step><legend tabindex="-1">Mjere i izgled</legend><div class="fields">
-<label>Širina (mm)<input type="number" id="width" min="1" step="1" inputmode="numeric" placeholder="npr. 1050"></label>
-<label>Visina (mm)<input type="number" id="height" min="1" step="1" inputmode="numeric" placeholder="npr. 2100"></label>
+<label>Ukupna širina (mm)<input type="number" id="width" min="1" step="1" inputmode="numeric" placeholder="npr. 1050"></label>
+<label>Ukupna visina (mm)<input type="number" id="height" min="1" step="1" inputmode="numeric" placeholder="npr. 2100"></label>
 <label id="system-label">Sustav<select id="system"><option>Prema preporuci</option><option>PR 65</option><option>S 86</option><option>S 95</option></select></label>
 <label>Smjer otvaranja<select id="direction"><option>Prema dogovoru</option><option>DIN lijevo</option><option>DIN desno</option></select></label>
 </div>

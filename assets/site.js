@@ -340,23 +340,58 @@ if (get('config-form')) {
     backgroundPicker.close();
   });
 
+  const doorColorPicker = get('door-color-picker');
+  get('door-color-pick').addEventListener('click', () => {
+    const field = interiorView ? 'inside-finish' : 'finish';
+    const select = get(field);
+    const samples = get(field + '-samples');
+    get('door-color-title').textContent = interiorView ? 'Boja vrata · Iznutra' : 'Boja vrata · Izvana';
+    get('door-color-options').replaceChildren(...Array.from(select.options, (option) => {
+      const sample = Array.from(samples.children).find((button) => button.value === option.value);
+      const button = sample ? sample.cloneNode(true) : document.createElement('button');
+      button.type = 'button';
+      if (!sample) button.textContent = option.text;
+      const image = button.querySelector('img');
+      if (image) image.loading = 'eager';
+      button.setAttribute('aria-pressed', String(select.value === option.value));
+      button.addEventListener('click', () => {
+        select.value = option.value;
+        select.dispatchEvent(new Event('input', {bubbles: true}));
+        doorColorPicker.close();
+      });
+      return button;
+    }));
+    doorColorPicker.showModal();
+  });
+
   function renderAssembly(side, image) {
     const canvas = get(side + '-assembly');
     const sidePosition = get('side').selectedIndex;
     const hasTop = get('top').selectedIndex === 1;
     const hasLayout = Boolean(sidePosition || hasTop);
-    const useCanvas = hasLayout || Boolean(previewBackgrounds[side]);
-    canvas.hidden = !useCanvas;
-    image.hidden = useCanvas;
-    if (!useCanvas) return;
+    const ready = image.complete && image.naturalWidth > 0;
+    canvas.hidden = !ready;
+    image.hidden = ready;
+    if (!ready) return;
 
-    const [, , doorWidth, doorHeight] = doorSource;
-    const sideWidth = 280;
-    const topHeight = hasTop ? 245 : 0;
+    const [, , sourceWidth, sourceHeight] = doorSource;
     const left = sidePosition === 3 || sidePosition === (side === 'outside' ? 1 : 2);
     const right = sidePosition === 3 || sidePosition === (side === 'outside' ? 2 : 1);
+    const sideCount = Number(left) + Number(right);
+    const nominalWidth = sourceWidth + sideCount * 280;
+    const nominalHeight = sourceHeight + (hasTop ? 245 : 0);
+    const previewScale = (id, nominal, millimetersPerPixel) => {
+      const input = Number(get(id).value);
+      return input > 0 ? Math.max(.45, Math.min(2.5, input / (nominal * millimetersPerPixel))) : 1;
+    };
+    const widthScale = previewScale('width', nominalWidth, 1100 / sourceWidth);
+    const heightScale = previewScale('height', nominalHeight, 2200 / sourceHeight);
+    const doorWidth = Math.round(sourceWidth * widthScale);
+    const doorHeight = Math.round(sourceHeight * heightScale);
+    const sideWidth = Math.round(280 * widthScale);
+    const topHeight = hasTop ? Math.round(245 * heightScale) : 0;
     const x = left ? sideWidth : 0;
-    canvas.width = doorWidth + (Number(left) + Number(right)) * sideWidth;
+    canvas.width = doorWidth + sideCount * sideWidth;
     canvas.height = doorHeight + topHeight;
     canvas.setAttribute('aria-label', image.alt + (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
 
@@ -528,6 +563,9 @@ if (get('config-form')) {
       const hasGrip = get(inside ? 'inside-handle' : 'handle').value !== 'Prema modelu';
       if (equipment) notes.push('Na vratima: ' + equipment.description + '.');
       else if (hasGlazing || hasGrip) notes.push('Odabrano staklo ili kvaka prikazani su kao zasebni uzorci.');
+      if (get('width').value || get('height').value) {
+        notes.push('Proporcije prema ukupnim mjerama prikazane su informativno.');
+      }
       if (get('side').selectedIndex || get('top').selectedIndex) {
         notes.push('Bočni dijelovi i nadsvjetlo prikazani su shematski.');
       }
