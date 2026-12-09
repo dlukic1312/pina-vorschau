@@ -344,7 +344,10 @@ if (get('config-form')) {
   }
 
   const doorSource = [159, 78, 791, 1571];
+  const sidePanelWidth = 280;
+  const transomHeight = 245;
   const photoRenderers = {};
+  const variantNotes = {};
 
   const ma02HandleImages = {
     okrugli: 'okrugli-80077',
@@ -606,29 +609,24 @@ if (get('config-form')) {
     const left = sidePosition === 3 || sidePosition === (side === 'outside' ? 1 : 2);
     const right = sidePosition === 3 || sidePosition === (side === 'outside' ? 2 : 1);
     const sideCount = Number(left) + Number(right);
-    const nominalWidth = sourceWidth + sideCount * 280;
-    const nominalHeight = sourceHeight + (hasTop ? 245 : 0);
-    const previewScale = (id, nominal, millimetersPerPixel) => {
+    const previewScale = (id, referenceMillimeters) => {
       const input = Number(get(id).value);
-      return input > 0 ? Math.max(.45, Math.min(2.5, input / (nominal * millimetersPerPixel))) : 1;
+      return input > 0 ? Math.max(.45, Math.min(2.5, input / referenceMillimeters)) : 1;
     };
-    const widthScale = previewScale('width', nominalWidth, 1100 / sourceWidth);
-    const heightScale = previewScale('height', nominalHeight, 2200 / sourceHeight);
+    const widthScale = previewScale('width', 1100);
+    const heightScale = previewScale('height', 2200);
     const doorWidth = Math.round(sourceWidth * widthScale);
     const doorHeight = Math.round(sourceHeight * heightScale);
-    const sideWidth = Math.round(280 * widthScale);
-    const topHeight = hasTop ? Math.round(245 * heightScale) : 0;
+    const sideWidth = Math.round(sidePanelWidth * widthScale);
+    const topHeight = hasTop ? Math.round(transomHeight * heightScale) : 0;
     const x = left ? sideWidth : 0;
     canvas.width = doorWidth + sideCount * sideWidth;
     canvas.height = doorHeight + topHeight;
     if (canvas.id) {
-      // Size the visible leaf independently of the accessory layout.
-      const leafWidth = sourceWidth * previewScale('width', sourceWidth, 1100 / sourceWidth);
-      const leafHeight = sourceHeight * previewScale('height', sourceHeight, 2200 / sourceHeight);
-      const aspect = leafWidth / leafHeight;
+      const aspect = doorWidth / doorHeight;
       const stage = canvas.parentElement;
       stage.style.setProperty('--leaf-aspect', aspect);
-      stage.style.setProperty('--widest-assembly-aspect', aspect * (1 + 560 / sourceWidth));
+      stage.style.setProperty('--widest-assembly-aspect', (doorWidth + 2 * sideWidth) / doorHeight);
       canvas.style.setProperty('--assembly-width-ratio', canvas.width / doorWidth);
       canvas.style.setProperty('--assembly-height-ratio', canvas.height / doorHeight);
       canvas.style.setProperty('--assembly-offset-ratio', (canvas.width / 2 - x - doorWidth / 2) / doorWidth);
@@ -782,7 +780,6 @@ if (get('config-form')) {
       const finish = get(inside ? 'inside-finish' : 'finish')?.value || 'Prema modelu';
       const rendered = hasFinishImage(model.value, inside, finish);
       const equipment = equipmentImage(model.value, inside, finish);
-      const note = get(side + '-variant-note');
       const notes = [];
       if (finish !== 'Prema modelu') {
         notes.push(rendered ? 'Prikazana boja krila: ' + finish + '.'
@@ -798,8 +795,7 @@ if (get('config-form')) {
       if (get('side').selectedIndex || get('top').selectedIndex) {
         notes.push('Bočni dijelovi i nadsvjetlo prikazani su shematski.');
       }
-      note.textContent = notes.join(' ');
-      note.hidden = !notes.length;
+      variantNotes[side] = notes.join(' ');
 
       const url = equipment?.url || imageFor(model.value, inside, finish);
       image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label +
@@ -911,7 +907,7 @@ if (get('config-form')) {
       const bounds = renderAssembly(side, image, assembly);
       if (!bounds) throw new Error('Door image unavailable');
       const door = capture(assembly, bounds.x, bounds.y, bounds.width, bounds.height);
-      const note = get(side + '-variant-note').textContent;
+      const note = variantNotes[side];
       const label = side === 'inside' ? 'Iznutra' : 'Izvana';
       if (selectedPhotoSources[side] && get('include-' + side).checked) {
         photoRenderers[side]();
@@ -919,7 +915,6 @@ if (get('config-form')) {
         return {label, note, door, caption: 'Vaša fotografija', scene: capture(photo, 0, 0, photo.width, photo.height)};
       }
 
-      const full = capture(assembly, 0, 0, assembly.width, assembly.height);
       const styles = getComputedStyle(get(side + '-panel').querySelector('.door-stage'));
       const floorDepth = Number(styles.getPropertyValue('--scene-floor-depth')) || .099;
       const wallColor = styles.getPropertyValue('--preview-wall').trim();
@@ -942,10 +937,11 @@ if (get('config-form')) {
         context.fillRect(0, 0, scene.width, floor);
         context.restore();
       }
-      const scale = Math.min(scene.width * .62 / full.width, (floor - 23) / full.height);
-      const width = full.width * scale;
-      const height = full.height * scale;
-      context.drawImage(full, (scene.width - width) / 2, floor - height, width, height);
+      const maxWidth = bounds.width + 2 * Math.round(sidePanelWidth * bounds.width / doorSource[2]);
+      const maxHeight = bounds.height + Math.round(transomHeight * bounds.height / doorSource[3]);
+      const scale = Math.min(scene.width * .62 / maxWidth, (floor - 23) / maxHeight);
+      context.drawImage(assembly, scene.width / 2 - (bounds.x + bounds.width / 2) * scale,
+        floor - assembly.height * scale, assembly.width * scale, assembly.height * scale);
       return {label, note, door, caption: sceneName, scene};
     }));
     return {...snapshot, views};

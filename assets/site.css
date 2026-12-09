@@ -385,7 +385,7 @@ body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 }
 .config .door-views button:focus-visible { outline: 2px solid #004d80; outline-offset: 3px; }
 .door-panels { display: grid; align-items: start; gap: .85rem; }
-.door-panel { min-width: 0; }
+.door-panel { min-width: 0; container-type: inline-size; }
 .door-panel h2 { display: none; margin: 0 0 .3rem; font-size: .9rem; }
 .config .door-panel img,
 .config .door-panel .door-assembly {
@@ -514,7 +514,7 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   }
   .config .preview .door-model-name { margin-bottom: .3rem; }
   .config .door-views { margin-bottom: .45rem; }
-  .config .door-panel .door-stage { --stage-door-height: clamp(110px, 22svh, 205px); }
+  .config .door-panel .door-stage { --stage-height-limit: clamp(110px, 22svh, 205px); }
   .config .preview details { padding-block: .28rem; }
   .config .preview .hint { margin-block: .35rem; font-size: .75rem; }
   .config #config-form :is(legend, input, button, select) { scroll-margin-top: min(60svh, 32rem); }
@@ -522,11 +522,18 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 
 .preview-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
 .door-stage {
-  --stage-door-height: clamp(185px, 30svh, 275px);
+  --stage-height-limit: clamp(185px, 30svh, 275px);
+  --max-assembly-height-ratio: 1.157;
+  --leaf-height: min(calc(var(--stage-height-limit) / var(--max-assembly-height-ratio)),
+    calc(62cqw / var(--widest-assembly-aspect, .86)));
+  --leaf-width: calc(var(--leaf-height) * var(--leaf-aspect, .5035));
+  --stage-door-height: calc(var(--leaf-height) * var(--max-assembly-height-ratio));
   --scene-top-space: .6rem;
   --scene-floor-height: calc((var(--stage-door-height) + var(--scene-top-space)) * var(--scene-floor-depth, .099));
   display: grid;
-  padding: var(--scene-top-space) 19% var(--scene-floor-height);
+  grid-template: var(--stage-door-height) / minmax(0, 1fr);
+  place-items: end center;
+  padding: var(--scene-top-space) 0 var(--scene-floor-height);
   background: #ede9e2 var(--scene-photo) center bottom / 100% 100% no-repeat;
 }
 [data-door-side="outside"] { --scene-photo: url("scenes/modern-outside.webp?v=entry-scenes"); }
@@ -595,9 +602,15 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   cursor: pointer;
 }
 
-.config .door-panel .door-stage > :is(img, canvas) {
-  height: var(--stage-door-height);
+.config .door-panel .door-stage > img {
+  height: var(--leaf-height);
   object-position: center bottom;
+}
+.config .door-panel .door-stage > .door-assembly {
+  width: calc(var(--leaf-width) * var(--assembly-width-ratio, 1));
+  height: calc(var(--leaf-height) * var(--assembly-height-ratio, 1));
+  translate: calc(var(--leaf-width) * var(--assembly-offset-ratio, 0)) 0;
+  object-fit: fill;
 }
 
 
@@ -756,20 +769,8 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   }
   body:not(.mobile-preview) .config > .wrap { width: min(1760px, calc(100% - 48px)); }
   body:not(.mobile-preview) .config-grid { grid-template-columns: minmax(0, 2.2fr) minmax(19rem, 1fr); }
-  body:not(.mobile-preview) .door-panel { container-type: inline-size; }
   body:not(.mobile-preview) .config .door-stage {
     --leaf-height: min(52svh, 520px, calc(68cqw / var(--widest-assembly-aspect, .86)));
-    --leaf-width: calc(var(--leaf-height) * var(--leaf-aspect, .5035));
-    --stage-door-height: calc(var(--leaf-height) * 1.157);
-    grid-template: var(--stage-door-height) / minmax(0, 1fr);
-    place-items: end center;
-    padding-inline: 0;
-  }
-  body:not(.mobile-preview) .config .door-stage > .door-assembly {
-    width: calc(var(--leaf-width) * var(--assembly-width-ratio, 1));
-    height: calc(var(--leaf-height) * var(--assembly-height-ratio, 1));
-    translate: calc(var(--leaf-width) * var(--assembly-offset-ratio, 0)) 0;
-    object-fit: fill;
   }
 }
 
