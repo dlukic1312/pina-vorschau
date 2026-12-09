@@ -479,3 +479,46 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 }
 .handle-preview [hidden] { display: none; }
 .handle-preview figcaption { margin-top: .35rem; font-size: .88rem; }
+
+.door-stage { background: var(--preview-wall, var(--preview-wall-default, #e8eef2)); border-radius: .45rem; overflow: hidden; }
+[data-door-side="inside"] { --preview-wall-default: #faf4e9; }
+.preview-tools { margin: -.35rem 0 .45rem; text-align: center; }
+.preview-tools .view { min-height: 36px; cursor: pointer; }
+.view-symbol {
+  display: inline-block;
+  vertical-align: middle;
+  width: .68rem;
+  height: .85rem;
+  margin-right: .25rem;
+  border: 1px solid currentColor;
+  border-bottom-width: 3px;
+  border-radius: 2px 2px 0 0;
+}
+.inside-symbol { border-bottom-width: 1px; border-left-width: 3px; }
+[data-preview-background="white"], [data-background="white"] { --preview-wall: #f9f9f5; }
+[data-preview-background="sand"], [data-background="sand"] { --preview-wall: #d7c1a8; }
+[data-preview-background="sage"], [data-background="sage"] { --preview-wall: #b7c8b7; }
+[data-preview-background="blue"], [data-background="blue"] { --preview-wall: #9eb4c2; }
+[data-preview-background="charcoal"], [data-background="charcoal"] { --preview-wall: #575e66; }
+#background-picker { width: min(22rem, calc(100% - 2rem)); border: 1px solid #8795a4; border-radius: .75rem; padding: 1.25rem; color: #172130; background: #f9fafb; }
+#background-picker::backdrop { background: #161b2280; }
+#background-picker h2 { font-size: 1.15rem; }
+.background-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 1rem 0; }
+.background-swatches button { min-height: 48px; border: 1px solid #8795a4; border-radius: .4rem; background: var(--preview-wall, #e8eef2); cursor: pointer; }
+.background-swatches button[aria-pressed="true"] { outline: 2px solid #004d80; outline-offset: 2px; }
+
+@media (max-width:760px) and (min-height:520px) {
+  .config .preview:not(:has(details[open])) {
+    position: sticky;
+    top: 62px;
+    z-index: 2;
+    padding: .5rem .75rem;
+    box-shadow: 0 4px 10px #161b222b;
+  }
+  .config .preview .door-model-name { margin-bottom: .3rem; }
+  .config .door-views { margin-bottom: .45rem; }
+  .config .door-panel .door-stage > :is(img, canvas) { height: clamp(110px, 22svh, 205px); }
+  .config .preview details { padding-block: .28rem; }
+  .config .preview .hint { margin-block: .35rem; font-size: .75rem; }
+  .config #config-form :is(legend, input, button, select) { scroll-margin-top: min(60svh, 32rem); }
+}

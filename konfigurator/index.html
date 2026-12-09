@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-details">
-<script src="../assets/site.js?v=pina-handle-layers-3" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-mobile-stage">
+<script src="../assets/site.js?v=pina-mobile-stage" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -24,14 +24,29 @@
 <p class="door-model-name" id="caption">MA01</p>
 <div class="door-comparison" id="door-comparison" data-active-side="outside">
 <div id="door-views" class="door-views" role="group" aria-label="Prikaz vrata">
-<button type="button" id="door-outside" aria-pressed="true" aria-controls="outside-panel">Izvana</button>
-<button type="button" id="door-inside" aria-pressed="false" aria-controls="inside-panel">Iznutra</button>
+<button type="button" id="door-outside" aria-pressed="true" aria-controls="outside-panel"><span class="view-symbol outside-symbol" aria-hidden="true"></span> Izvana</button>
+<button type="button" id="door-inside" aria-pressed="false" aria-controls="inside-panel"><span class="view-symbol inside-symbol" aria-hidden="true"></span> Iznutra</button>
 </div>
+<div class="preview-tools"><button type="button" class="view" id="background-pick" aria-haspopup="dialog">Boja pozadine</button></div>
+<dialog id="background-picker" aria-labelledby="background-title">
+<form method="dialog">
+<h2 id="background-title">Boja pozadine</h2>
+<div class="background-swatches" role="group" aria-label="Boje pozadine">
+<button type="button" data-background="" aria-label="Zadana"></button>
+<button type="button" data-background="white" aria-label="Bijela"></button>
+<button type="button" data-background="sand" aria-label="Pješčana"></button>
+<button type="button" data-background="sage" aria-label="Zelena"></button>
+<button type="button" data-background="blue" aria-label="Plavosiva"></button>
+<button type="button" data-background="charcoal" aria-label="Antracit"></button>
+</div>
+<button class="view" type="submit">Zatvori</button>
+</form>
+</dialog>
 <div class="door-panels">
 <section class="door-panel" id="outside-panel" data-door-side="outside" aria-label="Izvana">
 <h2>Izvana</h2>
-<img id="outside-door" src="../assets/marlex/ma01-izvana.webp" alt="Izvana · MA01" width="1100" height="1754">
-<canvas class="door-assembly" id="outside-assembly" role="img" hidden></canvas>
+<div class="door-stage"><img id="outside-door" src="../assets/marlex/ma01-izvana.webp" alt="Izvana · MA01" width="1100" height="1754">
+<canvas class="door-assembly" id="outside-assembly" role="img" hidden></canvas></div>
 <p class="hint" id="outside-variant-note" hidden></p>
 <details class="facade" id="fasada">
 <summary>Pogledajte na svojoj fasadi</summary>
@@ -52,8 +67,8 @@
 </section>
 <section class="door-panel" id="inside-panel" data-door-side="inside" aria-label="Iznutra">
 <h2>Iznutra</h2>
-<img id="inside-door" src="../assets/marlex/ma01-unutra.webp" alt="Iznutra · MA01" width="1100" height="1754">
-<canvas class="door-assembly" id="inside-assembly" role="img" hidden></canvas>
+<div class="door-stage"><img id="inside-door" src="../assets/marlex/ma01-unutra.webp" alt="Iznutra · MA01" width="1100" height="1754">
+<canvas class="door-assembly" id="inside-assembly" role="img" hidden></canvas></div>
 <p class="hint" id="inside-variant-note" hidden></p>
 <details class="facade" id="interijer">
 <summary>Pogledajte u svom prostoru</summary>
@@ -74,7 +89,7 @@
 </section>
 </div></div>
 <details id="marlex-details" hidden><summary>Tehnički podaci</summary><p id="marlex-specs"></p><p id="marlex-hardware-note"></p></details>
-<p>Prikaz vrata je informativan. Uzorci stakla i opreme prikazuju se zasebno.</p>
+
 </div>
 <form id="config-form">
 <p id="step-label" class="step-counter" aria-live="polite">Korak 1 od 4</p>

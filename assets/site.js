@@ -321,14 +321,34 @@ if (get('config-form')) {
     };
   }
 
+  const previewBackgrounds = {outside: '', inside: ''};
+  const backgroundPicker = get('background-picker');
+  get('background-pick').addEventListener('click', () => {
+    const side = interiorView ? 'inside' : 'outside';
+    for (const swatch of backgroundPicker.querySelectorAll('[data-background]')) {
+      swatch.setAttribute('aria-pressed', String(swatch.dataset.background === previewBackgrounds[side]));
+    }
+    backgroundPicker.showModal();
+  });
+  backgroundPicker.addEventListener('click', (event) => {
+    const swatch = event.target.closest('button[data-background]');
+    if (!swatch) return;
+    const side = interiorView ? 'inside' : 'outside';
+    previewBackgrounds[side] = swatch.dataset.background;
+    get(side + '-panel').dataset.previewBackground = swatch.dataset.background;
+    renderAssembly(side, doorViews[side]);
+    backgroundPicker.close();
+  });
+
   function renderAssembly(side, image) {
     const canvas = get(side + '-assembly');
     const sidePosition = get('side').selectedIndex;
     const hasTop = get('top').selectedIndex === 1;
     const hasLayout = Boolean(sidePosition || hasTop);
-    canvas.hidden = !hasLayout;
-    image.hidden = hasLayout;
-    if (!hasLayout) return;
+    const useCanvas = hasLayout || Boolean(previewBackgrounds[side]);
+    canvas.hidden = !useCanvas;
+    image.hidden = useCanvas;
+    if (!useCanvas) return;
 
     const [, , doorWidth, doorHeight] = doorSource;
     const sideWidth = 280;
@@ -338,7 +358,7 @@ if (get('config-form')) {
     const x = left ? sideWidth : 0;
     canvas.width = doorWidth + (Number(left) + Number(right)) * sideWidth;
     canvas.height = doorHeight + topHeight;
-    canvas.setAttribute('aria-label', image.alt + ' · Shematski prikaz bočnih dijelova i nadsvjetla');
+    canvas.setAttribute('aria-label', image.alt + (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
 
     const context = canvas.getContext('2d');
     const frame = 28;
@@ -579,6 +599,8 @@ if (get('config-form')) {
   get('door-outside').addEventListener('click', () => { interiorView = false; update(); });
   get('door-inside').addEventListener('click', () => { interiorView = true; update(); });
   form.addEventListener('input', (event) => {
+    if (event.target.id === 'finish') interiorView = false;
+    if (event.target.id === 'inside-finish') interiorView = true;
     if (event.target.id === 'handle') handlePreviewSide = 'outside';
     if (event.target.id === 'inside-handle') handlePreviewSide = 'inside';
     if (event.target === line) selectLine();
