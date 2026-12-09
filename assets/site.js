@@ -291,10 +291,10 @@ if (get('config-form')) {
   function equipmentImage(key, inside, finish) {
     if (inside) {
       const code = handleSamples[get('inside-handle').value];
-      if (key !== 'ma07' || finish !== 'Prema modelu' || !['6022', '6039'].includes(code) ||
+      if (!['ma07', 'ma08', 'ma09'].includes(key) || finish !== 'Prema modelu' || !['6022', '6039'].includes(code) ||
           get('glazing').value !== 'Prozirno') return null;
       return {
-        url: new URL('marlex/varijante/ma07-unutra-' + code + '.webp', assetDirectory).href,
+        url: new URL('marlex/varijante/' + key + '-unutra-' + code + '.webp', assetDirectory).href,
         description: 'odabrana unutarnja kvaka',
       };
     }
