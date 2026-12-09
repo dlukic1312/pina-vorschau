@@ -282,13 +282,25 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
 /* Customer-facing home and mobile door preview */
 .home {
   container: landing-page / inline-size;
-  background: #e6e1d7;
+  background: #f7f6f2;
   padding-bottom: var(--home-total-gap, 0px);
 }
 .home-scroll-stage {
   display: flow-root;
-  background: #f7f6f2;
+  position: relative;
+  background: var(--home-band-color, #f7f6f2);
   transform: var(--home-section-position, none);
+}
+.home-scroll-stage:has(> .home-facade) { --home-band-color: #ebe4d9; }
+.home-scroll-stage:has(> :is(.install-band, .project-band)) { --home-band-color: #e8eef2; }
+.brand-hero { --home-band-color: #161b22; }
+.home :is(.brand-hero, .home-scroll-stage)::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--home-band-tail-size, 0px);
+  background: var(--home-band-tail-color, var(--home-band-color, #f7f6f2));
+  pointer-events: none;
 }
 .brand-hero{position:relative;display:grid;align-items:center;min-height:clamp(34rem,45vw,45rem);isolation:isolate;background:#161b22;color:#f1f4f7}
 .brand-hero-image{position:absolute;inset:0 0 0 28%;z-index:-2}
@@ -432,12 +444,18 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
     align-items: end;
     min-height: auto;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .brand-hero {
-      --mobile-photo-height: max(clamp(16rem, 76cqi, 25rem), calc(100lvh - 17rem));
-      min-height: calc(100lvh - 63px);
-    }
+  .brand-hero {
+    --mobile-photo-height: max(clamp(16rem, 76cqi, 25rem), calc(100lvh - 17rem));
+    min-height: calc(100lvh - 63px);
   }
+  .home-scroll-stage:has(> .home-safety) { --home-band-tail-color: #e8eef2; }
+  .home-scroll-stage > .home-safety {
+    width: 100%;
+    padding-bottom: 0;
+  }
+  .home-safety > :first-child { padding-inline: 1rem; }
+  .home-safety > .security-note { padding-inline: 1rem; }
+  .home-scroll-stage > .home-faq { padding-top: 2rem; }
   .brand-hero-image, .brand-hero::before { inset: 0 0 auto; height: var(--mobile-photo-height); }
   .brand-hero-image img { object-position: 54% 68%; }
   .brand-hero::before {

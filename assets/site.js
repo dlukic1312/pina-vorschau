@@ -49,6 +49,7 @@ const homeScrollStages = [...document.querySelectorAll('.home-scroll-stage')];
 if (homeScrollStages.length) {
   const home = document.querySelector('.home');
   const footer = home.nextElementSibling;
+  const hero = home.querySelector('.brand-hero');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const stages = homeScrollStages.map(element => ({ element, gap: null, offset: 0 }));
   let previousScroll = Math.max(0, window.scrollY);
@@ -69,20 +70,28 @@ if (homeScrollStages.length) {
     stages.forEach((stage, index) => {
       const top = tops[index] + offset;
       const remainingBelow = documentBottom - tops[index];
-      const closingLine = Math.max(viewportHeight * .68, viewportHeight - remainingBelow);
-      if (!motion.matches) {
+      const closingLine = Math.max(viewportHeight * .52, viewportHeight - remainingBelow);
+      const closingDistance = Math.max(maxGap, viewportHeight * .26);
+      const gapAtTop = Math.max(0, Math.min(maxGap, Math.round(maxGap * (top - closingLine) / closingDistance)));
+      const previousGap = stage.gap;
+      if (!mobile && !motion.matches) {
         stage.gap = 0;
       } else if (stage.gap === null) {
         stage.gap = mobile || top + scrollPosition >= viewportHeight
-          ? Math.max(0, Math.min(maxGap, Math.round(top - closingLine)))
+          ? gapAtTop
           : 0;
       } else if (top >= viewportHeight) {
         // Reset only while the whole incoming section is below the screen.
         stage.gap = maxGap;
       } else if (scrollingDown) {
-        stage.gap = Math.min(stage.gap, Math.max(0, Math.round(top - closingLine)));
+        stage.gap = Math.min(stage.gap, gapAtTop);
       }
 
+      if (stage.gap !== previousGap) {
+        const previousBand = stages[index - 1]?.element ?? hero;
+        if (stage.gap) previousBand.style.setProperty('--home-band-tail-size', `${stage.gap}px`);
+        else previousBand.style.removeProperty('--home-band-tail-size');
+      }
       offset += stage.gap;
       if (stage.offset === offset) return;
       stage.offset = offset;
