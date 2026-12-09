@@ -471,13 +471,31 @@ if (get('config-form')) {
 
   const doorColorPicker = get('door-color-picker');
   const colorOptions = get('door-color-options');
+  const colorReset = get('door-color-reset');
   const colorSides = [...doorColorPicker.querySelectorAll('[data-color-side]')];
+  const modelFinish = 'Prema modelu';
+  const activeColorSelect = () => get(interiorView ? 'inside-finish' : 'finish');
+
+  function updateColorSelection(select) {
+    for (const card of colorOptions.children) {
+      card.setAttribute('aria-pressed', String(card.value === select.value));
+    }
+    colorReset.hidden = select.value === modelFinish;
+  }
+
+  function setDoorColor(select, value) {
+    select.value = value;
+    select.dispatchEvent(new Event('input', {bubbles: true}));
+    updateColorSelection(select);
+  }
+
   function showDoorColorOptions() {
-    const select = get(interiorView ? 'inside-finish' : 'finish');
+    const select = activeColorSelect();
     for (const side of colorSides) {
       side.setAttribute('aria-pressed', String((side.dataset.colorSide === 'inside') === interiorView));
     }
-    colorOptions.replaceChildren(...Array.from(select.options, (option) => {
+    const options = [...select.options].filter((option) => option.value !== modelFinish);
+    colorOptions.replaceChildren(...options.map((option) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.value = option.value;
@@ -485,17 +503,15 @@ if (get('config-form')) {
       if (sample) button.append(sampleImage(sample, 'eager'));
       else button.className = 'color-text-option';
       button.append(option.text);
-      button.setAttribute('aria-pressed', String(select.value === option.value));
-      button.addEventListener('click', () => {
-        select.value = option.value;
-        select.dispatchEvent(new Event('input', {bubbles: true}));
-        for (const card of colorOptions.children) {
-          card.setAttribute('aria-pressed', String(card.value === select.value));
-        }
-      });
+      button.addEventListener('click', () => setDoorColor(select, option.value));
       return button;
     }));
+    updateColorSelection(select);
   }
+  colorReset.addEventListener('click', () => {
+    setDoorColor(activeColorSelect(), modelFinish);
+    colorSides.find((side) => side.getAttribute('aria-pressed') === 'true')?.focus();
+  });
   for (const side of colorSides) {
     side.addEventListener('click', () => {
       interiorView = side.dataset.colorSide === 'inside';
