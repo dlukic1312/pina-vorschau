@@ -290,11 +290,87 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
 .brand-hero h1{font-size:clamp(2.7rem,5vw,4.7rem);font-weight:550;letter-spacing:-.043em;line-height:1.04;text-wrap:balance}
 .brand-hero p{max-width:34ch;color:#e2e8ef;font-size:1.08rem;margin:1.15rem 0 1.65rem}
 .brand-hero .actions>a:not(.button){color:inherit;font-weight:650}
-.home-benefits h2,.install-band h2,.home-safety h2,.home-faq h2{font-size:clamp(1.9rem,3.8vw,3rem)}
-.benefit-grid,.install-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.4rem);margin-top:1.8rem}
-.benefit-grid article{border-top:2px solid #4985a9;padding-top:1rem}
-.benefit-grid h3,.security-note h3{font-size:1.3rem}
-.benefit-grid p,.install-steps p,.security-note p{margin:.65rem 0 1rem}
+.home-models h2,.home-facade h2,.install-band h2,.home-safety h2,.home-faq h2 {
+  font-size: clamp(1.9rem, 3.8vw, 3rem);
+  text-wrap: balance;
+}
+.home-models { background: #f7f6f2; }
+.home-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+}
+.home-model-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: .3rem;
+  margin: 1.25rem -.3rem 0;
+  list-style: none;
+}
+.home-model-rail li { display: grid; min-width: 0; }
+.home-model-card {
+  display: grid;
+  gap: .25rem;
+  padding: 1rem;
+  border: 1px solid #d5d9de;
+  border-radius: .5rem;
+  background: #fff;
+  text-decoration: none;
+}
+.home-model-card:hover, .home-model-card:focus-visible { border-color: var(--brand); }
+.home-model-card img {
+  display: block;
+  width: 100%;
+  height: clamp(12rem, 22vw, 17rem);
+  object-fit: contain;
+  margin-bottom: .4rem;
+  transition: transform 180ms ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-model-card:hover img { transform: translateY(-4px); }
+}
+.home-model-card strong { font-size: 1.3rem; }
+.home-model-card .plain { margin-top: .55rem; }
+.home-facade { background: #ebe4d9; }
+.home-facade-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3rem);
+}
+.facade-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.facade-examples figure { margin: 0; }
+.facade-examples figcaption { margin-top: .35rem; font-size: .82rem; }
+.facade-example-image { position: relative; overflow: hidden; border-radius: .4rem; }
+.facade-example-image > img { display: block; width: 100%; height: auto; }
+.facade-example-door {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  height: 74%;
+  aspect-ratio: 791 / 1571;
+  translate: -50% 0;
+  overflow: hidden;
+}
+/* Match the catalogue crop used by the configurator. */
+.facade-example-door img {
+  position: absolute;
+  width: 139.065%;
+  height: auto;
+  max-width: none;
+  top: -4.965%;
+  left: -20.101%;
+}
+.install-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2.4rem);margin-top:1.8rem}
+.security-note h3{font-size:1.3rem}
+.install-steps p,.security-note p{margin:.65rem 0 1rem}
 .install-band{background:#e8eef2}
 .install-steps{padding-inline-start:1.4rem;margin-bottom:0}
 .install-steps li::marker{font-weight:750;color:#004e79}
@@ -315,12 +391,24 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   .brand-hero h1{font-size:clamp(2.15rem,8.5cqi,3.55rem)}
   .brand-hero p{font-size:1rem;margin:.9rem 0 1.25rem}
   .brand-hero .actions{align-items:flex-start;flex-direction:column;gap:.8rem}
+  .home-model-rail {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(81%, 19rem);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: .3rem;
+  }
+  .home-model-rail li { scroll-snap-align: start; }
+  .home-model-card img { height: 12rem; }
+  .home-facade-grid { grid-template-columns: 1fr; }
 }
 @media (max-width:760px){
-  .benefit-grid,.install-steps,.home-safety{grid-template-columns:1fr}
+  .install-steps,.home-safety{grid-template-columns:1fr}
   .config :is(legend,input,select){scroll-margin-top:12rem}
 }
-body.mobile-preview :is(.benefit-grid,.install-steps,.home-safety){grid-template-columns:1fr}
+body.mobile-preview :is(.install-steps,.home-safety){grid-template-columns:1fr}
 body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
 
 #marlex-details summary { cursor: pointer; }
