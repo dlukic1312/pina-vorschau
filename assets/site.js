@@ -245,7 +245,15 @@ if (get('config-form')) {
 
   const standardGlazingImages = new Set(['ma05', 'ma06', 'ma07', 'ma08', 'ma09', 'ma10', 'ma11']);
 
-  const rectangularHandleOffsets = {ma08: [265, 325], ma09: [260, 320], ma10: [265, 515], ma11: [265, 380]};
+  const rectangularHandleOffsets = {
+    ma05: [266, 515],
+    ma06: [266, 330],
+    ma07: [266, 330],
+    ma08: [265, 325],
+    ma09: [260, 320],
+    ma10: [265, 515],
+    ma11: [265, 380],
+  };
   const handleComposites = new Map();
 
   function withRectangularHandle(key, glassCode, baseUrl) {
