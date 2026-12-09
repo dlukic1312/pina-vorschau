@@ -328,6 +328,7 @@ if (get('config-form')) {
   const backgroundPicker = get('background-picker');
   get('background-pick').addEventListener('click', () => {
     const side = interiorView ? 'inside' : 'outside';
+    get('wall-color-title').textContent = 'Ton zida · ' + (interiorView ? 'Iznutra' : 'Izvana');
     for (const swatch of backgroundPicker.querySelectorAll('[data-background]')) {
       swatch.setAttribute('aria-pressed', String(swatch.dataset.background === previewBackgrounds[side]));
     }
@@ -538,7 +539,10 @@ if (get('config-form')) {
   }
 
   function update() {
-    directionButton.textContent = direction.selectedIndex ? direction.value : 'Smjer otvaranja';
+    directionButton.dataset.direction = direction.value;
+    const directionLabel = direction.selectedIndex ? 'Smjer otvaranja · ' + direction.value : 'Smjer otvaranja';
+    directionButton.setAttribute('aria-label', directionLabel);
+    directionButton.title = directionLabel;
     const label = model.selectedOptions[0].textContent;
     if (configuredModel !== model.value) {
       configuredModel = model.value;

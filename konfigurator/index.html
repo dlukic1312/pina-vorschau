@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-din">
-<script src="../assets/site.js?v=pina-din" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-icons">
+<script src="../assets/site.js?v=pina-icons" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -27,7 +27,7 @@
 <button type="button" id="door-outside" aria-pressed="true" aria-controls="outside-panel"><span class="view-symbol outside-symbol" aria-hidden="true"></span> Izvana</button>
 <button type="button" id="door-inside" aria-pressed="false" aria-controls="inside-panel"><span class="view-symbol inside-symbol" aria-hidden="true"></span> Iznutra</button>
 </div></div>
-<div class="preview-tools"><button type="button" class="view" id="door-color-pick" aria-haspopup="dialog">Boja vrata</button><button type="button" class="view" id="background-pick" aria-haspopup="dialog">Ambijent</button><button type="button" class="view" id="direction-pick" aria-haspopup="dialog">Smjer otvaranja</button></div>
+<div class="preview-tools"><button type="button" class="view" id="door-color-pick" aria-haspopup="dialog" aria-label="Boja vrata" title="Boja vrata"><span class="tool-symbol palette-symbol" aria-hidden="true"></span></button><button type="button" class="view" id="background-pick" aria-haspopup="dialog" aria-label="Ambijent i boja zida" title="Ambijent i boja zida"><span class="tool-symbol scene-symbol" aria-hidden="true"></span></button><button type="button" class="view" id="direction-pick" aria-haspopup="dialog" aria-label="Smjer otvaranja" title="Smjer otvaranja"><span class="hinge-diagram" aria-hidden="true"></span></button></div>
 <dialog id="direction-picker" aria-labelledby="direction-title">
 <form method="dialog">
 <h2 id="direction-title">Smjer otvaranja</h2>
@@ -37,14 +37,14 @@
 <button type="button" class="view" data-direction="DIN desno" aria-pressed="false"><span class="hinge-diagram" aria-hidden="true"></span>DIN desno</button>
 <button type="button" class="view" data-direction="Prema dogovoru" aria-pressed="true">Prema dogovoru</button>
 </div>
-<button class="view" type="submit">Zatvori</button>
+<button class="view dialog-close" type="submit" aria-label="Zatvori" title="Zatvori">×</button>
 </form>
 </dialog>
 <dialog id="door-color-picker" aria-labelledby="door-color-title">
 <form method="dialog">
 <h2 id="door-color-title">Boja vrata</h2>
 <div id="door-color-options" class="option-samples finish-samples"></div>
-<button class="view" type="submit">Zatvori</button>
+<button class="view dialog-close" type="submit" aria-label="Zatvori" title="Zatvori">×</button>
 </form>
 </dialog>
 <dialog id="background-picker" aria-labelledby="background-title">
@@ -54,16 +54,16 @@
 <button type="button" class="view" data-scene-choice="modern" aria-pressed="true"><img src="../assets/scenes/modern-outside.webp" alt="" loading="lazy">Moderna kuća</button>
 <button type="button" class="view" data-scene-choice="classic" aria-pressed="false"><img src="../assets/scenes/classic-outside.webp" alt="" loading="lazy">Topli klasik</button>
 </div>
-<p class="sample-title">Ton zida · aktivni pogled</p>
+<p class="sample-title" id="wall-color-title">Ton zida</p>
 <div class="background-swatches" role="group" aria-label="Boje pozadine">
-<button type="button" data-background="" aria-label="Zadana"></button>
-<button type="button" data-background="white" aria-label="Bijela"></button>
-<button type="button" data-background="sand" aria-label="Pješčana"></button>
-<button type="button" data-background="sage" aria-label="Zelena"></button>
-<button type="button" data-background="blue" aria-label="Plavosiva"></button>
-<button type="button" data-background="charcoal" aria-label="Antracit"></button>
+<button type="button" data-background="" aria-label="Zadana" title="Zadana"><span aria-hidden="true">↺</span></button>
+<button type="button" data-background="white" aria-label="Bijela" title="Bijela"></button>
+<button type="button" data-background="sand" aria-label="Pješčana" title="Pješčana"></button>
+<button type="button" data-background="sage" aria-label="Zelena" title="Zelena"></button>
+<button type="button" data-background="blue" aria-label="Plavosiva" title="Plavosiva"></button>
+<button type="button" data-background="charcoal" aria-label="Antracit" title="Antracit"></button>
 </div>
-<button class="view" type="submit">Zatvori</button>
+<button class="view dialog-close" type="submit" aria-label="Zatvori" title="Zatvori">×</button>
 </form>
 </dialog>
 <div class="door-panels">

@@ -607,3 +607,44 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 .hinge-diagram { display: block; position: relative; width: 1.55rem; height: 2.25rem; margin: .15rem auto .35rem; border: 2px solid currentColor; }
 .hinge-diagram::before { content: ""; position: absolute; inset: .35rem auto auto -4px; width: 5px; height: .3rem; background: currentColor; box-shadow: 0 .95rem currentColor; }
 [data-direction="DIN desno"] .hinge-diagram { transform: scaleX(-1); }
+
+
+.config .preview-tools > .view {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .3rem;
+}
+.tool-symbol { display: block; position: relative; width: 1.15rem; height: 1.15rem; box-sizing: border-box; }
+.palette-symbol::before {
+  content: "";
+  position: absolute;
+  inset: .15rem auto auto .15rem;
+  width: .32rem;
+  height: .32rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: .48rem 0 currentColor, 0 .48rem currentColor, .48rem .48rem currentColor;
+}
+.scene-symbol { border: 1.5px solid currentColor; border-radius: 3px; overflow: hidden; }
+.scene-symbol::before { content: ""; position: absolute; width: .24rem; height: .24rem; border-radius: 50%; background: currentColor; inset: .15rem auto auto .15rem; }
+.scene-symbol::after { content: ""; position: absolute; inset: 42% 0 0; background: currentColor; clip-path: polygon(0 95%, 34% 20%, 55% 60%, 77% 0, 100% 80%, 100% 100%, 0 100%); }
+.preview-tools .hinge-diagram { width: .85rem; height: 1.15rem; margin: 0; }
+.preview-tools .hinge-diagram::before { inset: .13rem auto auto -4px; height: .2rem; box-shadow: 0 .45rem currentColor; }
+.preview-tools [data-direction="Prema dogovoru"] .hinge-diagram::before { display: none; }
+:is(#background-picker, #direction-picker, #door-color-picker) { position: fixed; }
+.config .dialog-close { position: absolute; top: .45rem; right: .45rem; min-width: 44px; min-height: 44px; padding: 0; font-size: 1.35rem; cursor: pointer; }
+:is(#background-picker, #direction-picker, #door-color-picker) h2 { padding-inline-end: 2rem; }
+.background-swatches button[aria-pressed="true"]::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-inline: .2rem;
+  color: #172130;
+  background: white;
+  border-radius: 50%;
+  font-size: .85rem;
+}
