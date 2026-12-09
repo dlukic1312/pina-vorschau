@@ -131,16 +131,28 @@ body.mobile-preview .mobile-nav{width:min(430px,100%);margin-inline:auto}
 .swatch.black{--sample:#171819}
 .swatch.iron{--sample:#575c5a}
 .swatch.carbon{--sample:#323438}
-.door-diagram{display:block;position:relative;width:38px;height:36px;margin:6px auto .4rem}
-.door-diagram i{display:block;width:18px;height:34px;margin:auto;border:1px solid #a7cef0;background:#415768}
-.layouts button:is([data-side="1"],[data-side="3"]) .door-diagram::before,
-.layouts button:is([data-side="2"],[data-side="3"]) .door-diagram::after{content:"";position:absolute;top:0;width:8px;height:32px;border:1px solid #a7cef0;background:#253549}
-.layouts button .door-diagram::before{left:0}
-.layouts button .door-diagram::after{right:0}
-.layouts button[data-top="1"] .door-diagram{border-top:5px solid #a7cef0;padding-top:1px}
-.layouts button[data-top="1"] .door-diagram i{height:28px}
-.layouts button[data-top="1"] .door-diagram::before,
-.layouts button[data-top="1"] .door-diagram::after{top:1px;height:26px}
+.door-diagram {
+  display: flex;
+  width: max-content;
+  height: 36px;
+  margin: 6px auto .4rem;
+}
+.door-diagram i {
+  width: 18px;
+  border: 1px solid #a7cef0;
+  background: #415768;
+}
+.layouts button:is([data-side="1"], [data-side="3"]) .door-diagram::before,
+.layouts button:is([data-side="2"], [data-side="3"]) .door-diagram::after {
+  content: "";
+  width: 9px;
+  border: 1px solid #a7cef0;
+  background: #253549;
+}
+.layouts button[data-top="1"] .door-diagram {
+  border-top: 5px solid #a7cef0;
+  padding-top: 1px;
+}
 .config .photo-editor-toggle {
   display: block;
   padding: .35rem 0;
