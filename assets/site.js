@@ -1145,40 +1145,82 @@ if (get('config-form')) {
   const steps = [...form.querySelectorAll('[data-step]')];
   const back = get('step-back');
   const next = get('step-next');
+  const stepLabel = get('step-label');
+  const stepBar = next.parentElement;
   const stepButtons = [...form.querySelectorAll('[data-go-step]')];
-  let activeStep = 0;
-  let furthestStep = 0;
+  const preview = get('door-comparison').closest('.preview');
+  const header = document.querySelector('.site-header');
+  let activeStep = -1;
+  let scrollFrame = 0;
 
-  function showStep(index, focus = false) {
+  function showStep(index) {
+    if (activeStep === index) return;
     activeStep = index;
-    for (const [position, step] of steps.entries()) {
-      step.hidden = position !== index;
-    }
+    const finalStep = index === steps.length - 1;
     back.hidden = index === 0;
-    next.hidden = index === steps.length - 1;
-    get('attach-config').hidden = !next.hidden;
-    get('step-label').hidden = next.hidden;
-    get('step-label').textContent = 'Korak ' + (index + 1) + ' od ' + steps.length;
-    furthestStep = Math.max(furthestStep, index);
+    next.hidden = finalStep;
+    get('attach-config').hidden = !finalStep;
+    stepLabel.hidden = finalStep;
+    stepLabel.textContent = 'Korak ' + (index + 1) + ' od ' + steps.length;
     for (const [position, button] of stepButtons.entries()) {
-      button.disabled = position > furthestStep;
       if (position === index) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     }
-    if (focus) steps[index].querySelector('legend').focus();
+  }
+
+  function visibleFormTop() {
+    const headerBottom = Math.max(0, header.getBoundingClientRect().bottom);
+    const previewBox = preview.getBoundingClientRect();
+    const formBox = form.getBoundingClientRect();
+    const previewStyle = getComputedStyle(preview);
+    if (previewStyle.position === 'sticky' &&
+        previewBox.left < formBox.right && previewBox.right > formBox.left) {
+      return Math.max(headerBottom, Number.parseFloat(previewStyle.top) + previewBox.height);
+    }
+    return headerBottom;
+  }
+
+  function trackStep() {
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      const top = visibleFormTop();
+      const usableHeight = Math.max(0, stepBar.getBoundingClientRect().top - top);
+      const marker = top + Math.min(96, usableHeight / 3);
+      let index = 0;
+      for (let position = 1; position < steps.length; position++) {
+        if (steps[position].getBoundingClientRect().top > marker) break;
+        index = position;
+      }
+      showStep(index);
+    });
+  }
+
+  function scrollToStep(index) {
+    const step = steps[index];
+    const distance = step.getBoundingClientRect().top - visibleFormTop() - 12;
+    window.scrollBy({top: distance, behavior: 'instant'});
+    step.querySelector('legend').focus({preventScroll: true});
+    showStep(index);
+    trackStep();
   }
 
   function goToStep(target) {
     if (target < 0 || target >= steps.length) return;
-    for (let index = activeStep; index < target; index++) {
+    for (let index = 0; index < target; index++) {
       const invalid = steps[index].querySelector(':invalid');
       if (invalid) {
-        showStep(index);
+        scrollToStep(index);
         invalid.reportValidity();
         return;
       }
     }
-    showStep(target, true);
+    scrollToStep(target);
+  }
+
+  function activateSelectedStep(event) {
+    const index = steps.indexOf(event.target.closest('[data-step]'));
+    if (index >= 0) showStep(index);
   }
 
   back.addEventListener('click', () => goToStep(activeStep - 1));
@@ -1186,11 +1228,26 @@ if (get('config-form')) {
   for (const [index, button] of stepButtons.entries()) {
     button.addEventListener('click', () => goToStep(index));
   }
-  const opensPhotoPreview = ['#fasada', '#interijer'].includes(location.hash);
-  showStep(hasRequestedModel && !opensPhotoPreview ? 1 : 0);
+  form.addEventListener('focusin', activateSelectedStep);
+  form.addEventListener('click', activateSelectedStep, true);
+  window.addEventListener('scroll', trackStep, {passive: true});
+  window.addEventListener('resize', trackStep);
+  window.addEventListener('pageshow', trackStep);
+  const stepObserver = new ResizeObserver(trackStep);
+  stepObserver.observe(form);
+  stepObserver.observe(preview);
 
   get('config-test-notice').hidden = !testSubmission;
   document.body.classList.add('config-in-view');
+  showStep(0);
+  const opensPhotoPreview = ['#fasada', '#interijer'].includes(location.hash);
+  if (hasRequestedModel && !opensPhotoPreview) {
+    requestAnimationFrame(() => {
+      if (window.scrollY === 0) scrollToStep(1);
+    });
+  }
+  trackStep();
+
   const inquiryButton = get('attach-config');
   inquiryButton.addEventListener('click', async () => {
     if (inquiryButton.disabled) return;

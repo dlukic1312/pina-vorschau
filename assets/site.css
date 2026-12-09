@@ -244,7 +244,6 @@ body.mobile-preview footer{padding-bottom:0}
 .step-list button{display:grid;justify-items:center;align-content:center;gap:.22rem;width:100%;min-height:60px;height:100%;padding:.28rem .12rem;background:#222a34;border:1px solid #536170;color:#eef6ff;font:inherit;font-size:.75rem;line-height:1.15;cursor:pointer}
 .step-list button span{font-weight:750}
 .step-list button[aria-current=step]{background:#0d5079;border-color:#83c8f6}
-.step-list button:disabled{background:transparent;color:#acb8c5;cursor:default}
 .config #attach-config{background:#0872b1;color:white}
 @media (max-width:760px){
   .pina-hero .hero-grid{grid-template-columns:1fr;gap:1.35rem}
@@ -618,12 +617,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
     padding: .2rem .15rem .55rem;
   }
 }
-@media (max-width:760px) and (min-height:640px) {
-  .config:has([data-go-step="2"][aria-current="step"]) .door-stage {
-    --stage-door-height: clamp(155px, 26svh, 240px);
-  }
-}
-
 .step-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
