@@ -452,6 +452,19 @@ body.mobile-preview .config .preview { position: static; }
 }
 .look-overview dt, .look-overview dd { margin: 0; overflow-wrap: anywhere; }
 .look-overview dt { color: #bfcad5; }
+.look-color-link {
+  min-height: 32px;
+  margin: -.25rem 0;
+  padding: .25rem 0;
+  background: none;
+  border: 0;
+  color: #b7dffa;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  cursor: pointer;
+}
+.look-color-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .look-overview details summary { cursor: pointer; }
 .look-overview details .fields { margin-top: .7rem; }
 @media (max-width: 500px) { .look-overview details .fields { grid-template-columns: 1fr; } }

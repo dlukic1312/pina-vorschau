@@ -470,6 +470,7 @@ if (get('config-form')) {
   });
 
   const doorColorPicker = get('door-color-picker');
+  const doorColorTrigger = get('door-color-pick');
   const colorOptions = get('door-color-options');
   const colorReset = get('door-color-reset');
   const colorSides = [...doorColorPicker.querySelectorAll('[data-color-side]')];
@@ -512,14 +513,16 @@ if (get('config-form')) {
     setDoorColor(activeColorSelect(), modelFinish);
     colorSides.find((side) => side.getAttribute('aria-pressed') === 'true')?.focus();
   });
-  for (const side of colorSides) {
-    side.addEventListener('click', () => {
-      interiorView = side.dataset.colorSide === 'inside';
-      update();
-      showDoorColorOptions();
-    });
+  function showColorSide(inside) {
+    interiorView = inside;
+    update();
+    showDoorColorOptions();
   }
-  get('door-color-pick').addEventListener('click', () => {
+
+  for (const side of colorSides) {
+    side.addEventListener('click', () => showColorSide(side.dataset.colorSide === 'inside'));
+  }
+  doorColorTrigger.addEventListener('click', () => {
     showDoorColorOptions();
     doorColorPicker.showModal();
   });
@@ -754,7 +757,24 @@ if (get('config-form')) {
         const term = document.createElement('dt');
         const value = document.createElement('dd');
         term.textContent = name;
-        value.textContent = get(id).value;
+        const selected = get(id).value;
+        if (id === 'finish' || id === 'inside-finish') {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'look-color-link';
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.setAttribute('aria-label', name + ': ' + selected);
+          button.textContent = selected;
+          button.addEventListener('click', () => {
+            showColorSide(id === 'inside-finish');
+            get('door-comparison').closest('.preview').scrollIntoView({block: 'start', behavior: 'instant'});
+            doorColorTrigger.focus({preventScroll: true});
+            doorColorPicker.showModal();
+          });
+          value.append(button);
+        } else {
+          value.textContent = selected;
+        }
         return [term, value];
       }));
     }
