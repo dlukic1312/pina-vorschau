@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=marlex-assembly-1">
-<script src="../assets/site.js?v=marlex-assembly-6" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-details">
+<script src="../assets/site.js?v=pina-details" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -128,6 +128,11 @@
 </div><div class="visual-options">
 <div class="sample-section"><p class="sample-title">Vanjski rukohvati i kvake</p><div id="handle-samples" class="option-samples" role="group" aria-label="Vanjski rukohvati i kvake" hidden></div></div>
 <div class="sample-section"><p class="sample-title">Unutarnje kvake</p><div id="inside-handle-samples" class="option-samples" role="group" aria-label="Unutarnje kvake" hidden></div></div>
+<figure id="handle-preview" class="handle-preview" hidden>
+<canvas id="handle-detail" width="600" height="510" role="img"></canvas>
+<img id="handle-example" width="600" height="510" alt="" hidden>
+<figcaption id="handle-description" aria-live="polite"></figcaption>
+</figure>
 <div class="sample-section"><p class="sample-title">Načini otključavanja</p><div id="access-samples" class="option-samples" role="group" aria-label="Načini otključavanja" hidden></div></div>
 <div class="sample-section"><p class="sample-title">Sustavi zaključavanja</p><div id="lock-type-samples" class="option-samples" role="group" aria-label="Sustavi zaključavanja" hidden></div></div>
 <div class="sample-section"><p class="sample-title">Panti</p><div id="hinges-samples" class="option-samples" role="group" aria-label="Panti" hidden></div></div>
@@ -150,7 +155,7 @@
 <div class="step-actions">
 <button id="step-back" class="view" type="button" hidden>← Natrag</button>
 <button id="step-next" class="button" type="button">Dalje →</button>
-<button id="step-download" class="view" type="submit" hidden>Preuzmite konfiguraciju ↓</button>
+<button id="step-download" class="view" type="submit" hidden>Preuzmite PDF ↓</button>
 </div>
 <noscript><p>Za korištenje konfiguratora potreban je JavaScript.</p></noscript>
 </form>

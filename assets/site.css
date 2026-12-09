@@ -457,3 +457,25 @@ body.mobile-preview .config .preview { position: static; }
 .look-overview details .fields { margin-top: .7rem; }
 @media (max-width: 500px) { .look-overview details .fields { grid-template-columns: 1fr; } }
 body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr; }
+
+.partners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.75rem;
+  padding: 0;
+  list-style: none;
+  align-items: center;
+}
+.partners img { display: block; width: auto; max-width: 9rem; height: 2rem; object-fit: contain; }
+.handle-preview { margin: .85rem 0; }
+.handle-preview canvas, .handle-preview img {
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+  aspect-ratio: 20 / 17;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 4px;
+}
+.handle-preview [hidden] { display: none; }
+.handle-preview figcaption { margin-top: .35rem; font-size: .88rem; }

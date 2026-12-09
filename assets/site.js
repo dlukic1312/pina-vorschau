@@ -56,6 +56,53 @@ function downloadText(content, filename) {
   downloadFile(content, filename, 'text/plain;charset=utf-8');
 }
 
+function configurationPdf(summary) {
+  const page = document.createElement('canvas');
+  page.width = 1240;
+  page.height = 1754;
+  const context = page.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, page.width, page.height);
+  context.fillStyle = '#173b50';
+  context.font = 'bold 52px sans-serif';
+  context.fillText('PINA Aluplan Vrata', 105, 145);
+  context.font = '32px sans-serif';
+  context.fillText('Željena konfiguracija za ponudu', 105, 205);
+  context.fillStyle = '#202830';
+  context.font = '28px sans-serif';
+  let y = 310;
+  for (const line of summary.split('\n')) {
+    context.fillText(line, 105, y, 1030);
+    y += 52;
+  }
+  context.fillStyle = '#425563';
+  context.fillText('Dostupnost i izvedba podliježu potvrdi.', 105, y + 32, 1030);
+
+  const jpeg = Uint8Array.from(atob(page.toDataURL('image/jpeg', 0.94).split(',')[1]),
+    (character) => character.charCodeAt(0));
+  const drawing = 'q\n595 0 0 842 0 0 cm\n/PinaPage Do\nQ\n';
+  const chunks = ['%PDF-1.4\n'];
+  const offsets = [0];
+  let length = chunks[0].length;
+  function object(...parts) {
+    const header = offsets.length + ' 0 obj\n';
+    offsets.push(length);
+    chunks.push(header, ...parts, '\nendobj\n');
+    length += header.length + parts.reduce((sum, part) => sum + part.length, 0) + '\nendobj\n'.length;
+  }
+  object('<< /Type /Catalog /Pages 2 0 R >>');
+  object('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /PinaPage 4 0 R >> >> /Contents 5 0 R >>');
+  object('<< /Type /XObject /Subtype /Image /Width ' + page.width + ' /Height ' + page.height +
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length +
+    ' >>\nstream\n', jpeg, '\nendstream');
+  object('<< /Length ' + drawing.length + ' >>\nstream\n' + drawing + 'endstream');
+  chunks.push('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n',
+    ...offsets.slice(1).map((offset) => String(offset).padStart(10, '0') + ' 00000 n \n'),
+    'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + length + '\n%%EOF\n');
+  return new Blob(chunks, {type: 'application/pdf'});
+}
+
 function base64Text(text) {
   const bytes = new TextEncoder().encode(text);
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
@@ -269,6 +316,39 @@ if (get('config-form')) {
     }
   }
 
+  let handlePreviewSide = 'outside';
+
+  function renderHandlePreview() {
+    const inside = handlePreviewSide === 'inside';
+    const selection = get(inside ? 'inside-handle' : 'handle').value;
+    const figure = get('handle-preview');
+    figure.hidden = selection === 'Prema modelu' || !selection;
+    if (figure.hidden) return;
+    const door = doorViews[handlePreviewSide];
+    const finish = get(inside ? 'inside-finish' : 'finish').value;
+    const exact = !inside && equipmentImage(model.value, false, finish)?.url === door.src;
+    const sample = handleSamples[selection];
+    const canvas = get('handle-detail');
+    const example = get('handle-example');
+    const showSample = !exact && Boolean(sample);
+    canvas.hidden = showSample;
+    example.hidden = !showSample;
+    if (showSample) {
+      example.src = new URL('marlex/opcije/' + sample + '.webp', assetDirectory).href;
+      example.alt = selection;
+    } else {
+      const context = canvas.getContext('2d');
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (door.complete && door.naturalWidth) {
+        context.drawImage(door, 159, 470, 791, 672, 0, 0, canvas.width, canvas.height);
+      }
+    }
+    const label = exact ? 'Detalj vrata · ' + selection
+      : showSample ? 'Uzorak · ' + selection : 'Detalj kataloške izvedbe vrata';
+    canvas.setAttribute('aria-label', label);
+    get('handle-description').textContent = label;
+  }
+
   function renderSampleOptions() {
     for (const [id, samples] of Object.entries(sampleGroups)) {
       const select = get(id);
@@ -289,7 +369,7 @@ if (get('config-form')) {
         button.append(image, option.text);
         button.addEventListener('click', () => {
           select.value = option.value;
-          update();
+          select.dispatchEvent(new Event('input', {bubbles: true}));
         });
         cards.push(button);
       }
@@ -446,6 +526,7 @@ if (get('config-form')) {
     }
     if (marlex) lines.push('Unutarnja kvaka: ' + get('inside-handle').value, 'Sustav zaključavanja: ' + get('lock-type').value, 'Panti: ' + get('hinges').value);
     if (get('rc2').checked) lines.push('RC2: provjeriti za kompletnu izvedbu');
+    renderHandlePreview();
     get('summary').textContent = lines.join('\n');
     get('status').textContent = '';
   }
@@ -453,6 +534,8 @@ if (get('config-form')) {
   get('door-outside').addEventListener('click', () => { interiorView = false; update(); });
   get('door-inside').addEventListener('click', () => { interiorView = true; update(); });
   form.addEventListener('input', (event) => {
+    if (event.target.id === 'handle') handlePreviewSide = 'outside';
+    if (event.target.id === 'inside-handle') handlePreviewSide = 'inside';
     if (event.target === line) selectLine();
     else update();
   });
@@ -462,10 +545,9 @@ if (get('config-form')) {
       goToStep(activeStep + 1);
       return;
     }
-    const content = 'PINA Aluplan Vrata\nŽeljena konfiguracija za ponudu\n\n' +
-      get('summary').textContent + '\n\nDostupnost i izvedba podliježu potvrdi.\n';
-    downloadText(content, 'pina-' + model.value + '.txt');
-    get('status').textContent = 'Datoteka s konfiguracijom je pripremljena.';
+    const pdf = configurationPdf(get('summary').textContent);
+    downloadFile(pdf, 'pina-' + model.value + '.pdf', pdf.type);
+    get('status').textContent = 'PDF s konfiguracijom je pripremljen.';
   });
   const sideOptions = ['Bez bočnog dijela', 'Lijevo', 'Desno', 'Obostrano'];
   for (const top of [0, 1]) {
@@ -603,6 +685,7 @@ if (get('config-form')) {
     photoRenderers[side] = render;
     doorImage.addEventListener('load', () => {
       renderAssembly(side, doorImage);
+      renderHandlePreview();
       render();
     });
     for (const slider of [xSlider, ySlider, sizeSlider]) {
