@@ -52,7 +52,13 @@ if (homeScrollStages.length) {
   const hero = home.querySelector('.brand-hero');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const stages = homeScrollStages.map(element => ({
-    element, gap: null, offset: 0, opacity: 1, readyToReset: false, closing: null,
+    element,
+    heading: element.querySelector('h2'),
+    gap: null,
+    offset: 0,
+    opacity: 1,
+    readyToReset: false,
+    closing: null,
   }));
   let previousScroll = Math.max(0, window.scrollY);
   let frame = 0;
@@ -67,13 +73,22 @@ if (homeScrollStages.length) {
       viewportHeight: window.innerHeight,
       mobile: home.clientWidth <= 760,
       documentBottom: footer.getBoundingClientRect().bottom + scrollPosition - reservedOffset,
-      tops: stages.map(({element, offset}) => element.getBoundingClientRect().top + scrollPosition - offset),
+      headerHeight: home.getBoundingClientRect().top + scrollPosition,
+      bounds: stages.map(({element, heading, offset}) => {
+        const top = element.getBoundingClientRect().top;
+        const title = heading.getBoundingClientRect();
+        return {
+          top: top + scrollPosition - offset,
+          headingInset: title.top - top,
+          headingHeight: title.height,
+        };
+      }),
     };
   }
 
   function updateHomeScrollStages(now) {
     frame = 0;
-    const {viewportHeight, mobile, documentBottom, tops} = geometry;
+    const {viewportHeight, mobile, documentBottom, headerHeight, bounds} = geometry;
     const scrollPosition = Math.max(0, window.scrollY);
     const scrollingDown = scrollPosition > previousScroll;
     const scrollingUp = scrollPosition < previousScroll;
@@ -83,7 +98,8 @@ if (homeScrollStages.length) {
     let animating = false;
 
     stages.forEach((stage, index) => {
-      const top = tops[index] - scrollPosition + offset;
+      const {top: documentTop, headingInset, headingHeight} = bounds[index];
+      const top = documentTop - scrollPosition + offset;
       const previousGap = stage.gap;
       const previousOpacity = stage.opacity;
       if (!enabled) {
@@ -102,11 +118,14 @@ if (homeScrollStages.length) {
           stage.opacity = initialOpacity;
           stage.readyToReset = false;
         }
-        const remainingBelow = documentBottom - tops[index];
-        const trigger = Math.max(viewportHeight * .84, viewportHeight - remainingBelow);
         if (!stage.closing && stage.gap > 0) {
-          if (top + stage.gap <= 0) stage.gap = 0;
-          else if (top + stage.gap <= trigger) {
+          const headingTop = top + stage.gap + headingInset;
+          const remainingBelowHeading = documentBottom - documentTop - headingInset;
+          const trigger = Math.min(viewportHeight - 28,
+            Math.max(viewportHeight * .85, viewportHeight - remainingBelowHeading));
+          if (headingTop + headingHeight <= headerHeight) {
+            stage.gap = 0;
+          } else if (headingTop <= trigger) {
             stage.closing = { start: now, gap: stage.gap, opacity: stage.opacity };
           }
         }
