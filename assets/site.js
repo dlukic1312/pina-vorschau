@@ -52,56 +52,65 @@ if (homeScrollStages.length) {
   const hero = home.querySelector('.brand-hero');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const stages = homeScrollStages.map(element => ({
-    element, gap: null, offset: 0, readyToReset: false,
+    element, gap: null, offset: 0, readyToReset: false, closing: null,
   }));
   let previousScroll = Math.max(0, window.scrollY);
   let frame = 0;
   let geometry;
+  let reservedOffset = 0;
+  const closeDuration = 520;
 
   function measureHomeScrollStages() {
     const scrollPosition = window.scrollY;
     geometry = {
       viewportHeight: window.innerHeight,
       mobile: home.clientWidth <= 760,
-      documentBottom: footer.getBoundingClientRect().bottom + scrollPosition - stages.at(-1).offset,
+      documentBottom: footer.getBoundingClientRect().bottom + scrollPosition - reservedOffset,
       tops: stages.map(({element, offset}) => element.getBoundingClientRect().top + scrollPosition - offset),
     };
   }
 
-  function updateHomeScrollStages() {
+  function updateHomeScrollStages(now) {
     frame = 0;
     const {viewportHeight, mobile, documentBottom, tops} = geometry;
     const scrollPosition = Math.max(0, window.scrollY);
     const scrollingDown = scrollPosition > previousScroll;
+    const scrollingUp = scrollPosition < previousScroll;
     const enabled = mobile || motion.matches;
     const maxGap = Math.round(Math.max(60, Math.min(96, viewportHeight * .11)));
-    const closingDistance = Math.max(maxGap, viewportHeight * .26);
-    const totalOffset = stages.at(-1).offset;
     let offset = 0;
+    let animating = false;
 
     stages.forEach((stage, index) => {
       const top = tops[index] - scrollPosition + offset;
-      if (enabled && stage.gap !== null && !scrollingDown) {
-        // Keep the layout fixed while scrolling up. Apply the reset on the next downward pass.
-        if (top >= viewportHeight) stage.readyToReset = true;
-        offset += stage.gap;
-        return;
-      }
-
-      const remainingBelow = documentBottom - tops[index];
-      const closingLine = Math.max(viewportHeight * .52, viewportHeight - remainingBelow);
-      const gapAtTop = Math.max(0, Math.min(maxGap, Math.round(maxGap * (top - closingLine) / closingDistance)));
       const previousGap = stage.gap;
       if (!enabled) {
         stage.gap = 0;
+        stage.closing = null;
       } else if (stage.gap === null) {
-        stage.gap = mobile || top + scrollPosition >= viewportHeight ? gapAtTop : 0;
-      } else if (stage.readyToReset || top >= viewportHeight) {
-        stage.gap = gapAtTop;
-      } else {
-        stage.gap = Math.min(stage.gap, gapAtTop);
+        stage.gap = mobile || top + scrollPosition >= viewportHeight ? maxGap : 0;
+      } else if (scrollingUp) {
+        // Preserve the current layout until the next downward scroll.
+        stage.closing = null;
+        if (top >= viewportHeight) stage.readyToReset = true;
+      } else if (scrollingDown || stage.closing) {
+        if (stage.readyToReset) {
+          stage.gap = maxGap;
+          stage.readyToReset = false;
+        }
+        const remainingBelow = documentBottom - tops[index];
+        const trigger = Math.max(viewportHeight * .84, viewportHeight - remainingBelow);
+        if (!stage.closing && stage.gap > 0) {
+          if (top + stage.gap <= 0) stage.gap = 0;
+          else if (top + stage.gap <= trigger) stage.closing = { start: now, gap: stage.gap };
+        }
+        if (stage.closing) {
+          const progress = Math.min(1, (now - stage.closing.start) / closeDuration);
+          stage.gap = stage.closing.gap * (1 - progress) ** 3;
+          if (progress === 1) stage.closing = null;
+          else animating = true;
+        }
       }
-      stage.readyToReset = false;
 
       if (stage.gap !== previousGap) {
         const previousBand = stages[index - 1]?.element ?? hero;
@@ -121,8 +130,13 @@ if (homeScrollStages.length) {
       else stage.element.style.removeProperty('--home-section-position');
     });
 
-    if (offset !== totalOffset) home.style.setProperty('--home-total-gap', `${offset}px`);
+    // Reserve room while sections move, then settle the document height once.
+    if (!scrollingUp && (offset > reservedOffset || (!animating && offset !== reservedOffset))) {
+      reservedOffset = offset;
+      home.style.setProperty('--home-total-gap', `${offset}px`);
+    }
     previousScroll = scrollPosition;
+    if (animating) scheduleHomeScrollStages();
   }
 
   function scheduleHomeScrollStages() {
@@ -143,7 +157,7 @@ if (homeScrollStages.length) {
     [hero, ...homeScrollStages, footer].forEach(element => stageResize.observe(element));
   }
   measureHomeScrollStages();
-  updateHomeScrollStages();
+  updateHomeScrollStages(performance.now());
 }
 
 const modelRail = get('home-model-rail');
