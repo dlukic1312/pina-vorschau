@@ -292,6 +292,13 @@ body.mobile-preview.config-in-view footer{padding-bottom:5rem}
   background: var(--home-band-color, #f7f6f2);
   transform: var(--home-section-position, none);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .home-scroll-stage:not(:focus-within) > section > .wrap,
+  .home-scroll-stage:not(:focus-within) > section.wrap > :not(.security-note),
+  .home-scroll-stage:not(:focus-within) .security-note > * {
+    opacity: var(--home-content-opacity, 1);
+  }
+}
 .home-scroll-stage:has(> .home-facade) { --home-band-color: #ebe4d9; }
 .home-scroll-stage:has(> :is(.install-band, .project-band)) { --home-band-color: #e8eef2; }
 .brand-hero { --home-band-color: #161b22; }

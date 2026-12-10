@@ -52,13 +52,14 @@ if (homeScrollStages.length) {
   const hero = home.querySelector('.brand-hero');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const stages = homeScrollStages.map(element => ({
-    element, gap: null, offset: 0, readyToReset: false, closing: null,
+    element, gap: null, offset: 0, opacity: 1, readyToReset: false, closing: null,
   }));
   let previousScroll = Math.max(0, window.scrollY);
   let frame = 0;
   let geometry;
   let reservedOffset = 0;
   const closeDuration = 520;
+  const initialOpacity = .65;
 
   function measureHomeScrollStages() {
     const scrollPosition = window.scrollY;
@@ -84,11 +85,13 @@ if (homeScrollStages.length) {
     stages.forEach((stage, index) => {
       const top = tops[index] - scrollPosition + offset;
       const previousGap = stage.gap;
+      const previousOpacity = stage.opacity;
       if (!enabled) {
         stage.gap = 0;
         stage.closing = null;
       } else if (stage.gap === null) {
         stage.gap = mobile || top + scrollPosition >= viewportHeight ? maxGap : 0;
+        if (stage.gap > 0) stage.opacity = initialOpacity;
       } else if (scrollingUp) {
         // Preserve the current layout until the next downward scroll.
         stage.closing = null;
@@ -96,20 +99,30 @@ if (homeScrollStages.length) {
       } else if (scrollingDown || stage.closing) {
         if (stage.readyToReset) {
           stage.gap = maxGap;
+          stage.opacity = initialOpacity;
           stage.readyToReset = false;
         }
         const remainingBelow = documentBottom - tops[index];
         const trigger = Math.max(viewportHeight * .84, viewportHeight - remainingBelow);
         if (!stage.closing && stage.gap > 0) {
           if (top + stage.gap <= 0) stage.gap = 0;
-          else if (top + stage.gap <= trigger) stage.closing = { start: now, gap: stage.gap };
+          else if (top + stage.gap <= trigger) {
+            stage.closing = { start: now, gap: stage.gap, opacity: stage.opacity };
+          }
         }
         if (stage.closing) {
           const progress = Math.min(1, (now - stage.closing.start) / closeDuration);
           stage.gap = stage.closing.gap * (1 - progress) ** 3;
+          stage.opacity = stage.closing.opacity + (1 - stage.closing.opacity) * progress;
           if (progress === 1) stage.closing = null;
           else animating = true;
         }
+      }
+
+      if (stage.gap === 0) stage.opacity = 1;
+      if (stage.opacity !== previousOpacity) {
+        if (stage.opacity === 1) stage.element.style.removeProperty('--home-content-opacity');
+        else stage.element.style.setProperty('--home-content-opacity', stage.opacity.toFixed(3));
       }
 
       if (stage.gap !== previousGap) {
