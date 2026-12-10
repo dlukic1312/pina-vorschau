@@ -65,7 +65,7 @@ if (homeScrollStages.length) {
   let geometry;
   let reservedOffset = 0;
   const closeDuration = 520;
-  const initialOpacity = .65;
+  const initialOpacity = 0;
 
   function measureHomeScrollStages() {
     const scrollPosition = window.scrollY;
@@ -93,6 +93,8 @@ if (homeScrollStages.length) {
     const scrollingDown = scrollPosition > previousScroll;
     const scrollingUp = scrollPosition < previousScroll;
     const enabled = mobile || motion.matches;
+    const viewportBottom = scrollPosition + viewportHeight;
+    const atBottom = viewportBottom >= documentBottom + reservedOffset - 2;
     const maxGap = Math.round(Math.max(60, Math.min(96, viewportHeight * .11)));
     let offset = 0;
     let animating = false;
@@ -106,7 +108,8 @@ if (homeScrollStages.length) {
         stage.gap = 0;
         stage.closing = null;
       } else if (stage.gap === null) {
-        stage.gap = mobile || top + scrollPosition >= viewportHeight ? maxGap : 0;
+        const startsBelowViewport = top >= viewportHeight || (mobile && scrollPosition === 0);
+        stage.gap = startsBelowViewport ? maxGap : 0;
         if (stage.gap > 0) stage.opacity = initialOpacity;
       } else if (scrollingUp) {
         // Preserve the current layout until the next downward scroll.
@@ -122,8 +125,8 @@ if (homeScrollStages.length) {
           const headingTop = top + stage.gap + headingInset;
           const remainingBelowHeading = documentBottom - documentTop - headingInset;
           const trigger = Math.min(viewportHeight - 28,
-            Math.max(viewportHeight * .85, viewportHeight - remainingBelowHeading));
-          if (headingTop + headingHeight <= headerHeight) {
+            Math.max(viewportHeight * .85, viewportHeight - remainingBelowHeading + maxGap));
+          if (atBottom || headingTop + headingHeight <= headerHeight) {
             stage.gap = 0;
           } else if (headingTop <= trigger) {
             stage.closing = { start: now, gap: stage.gap, opacity: stage.opacity };
@@ -162,8 +165,10 @@ if (homeScrollStages.length) {
       else stage.element.style.removeProperty('--home-section-position');
     });
 
-    // Reserve room while sections move, then settle the document height once.
-    if (!scrollingUp && (offset > reservedOffset || (!animating && offset !== reservedOffset))) {
+    // Shrinking near the footer forces the browser to pull the viewport upward.
+    const canShrink = !animating && offset < reservedOffset &&
+      documentBottom + offset >= viewportBottom + 48;
+    if (!scrollingUp && (offset > reservedOffset || canShrink)) {
       reservedOffset = offset;
       home.style.setProperty('--home-total-gap', `${offset}px`);
     }
