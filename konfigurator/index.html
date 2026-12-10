@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
 <link rel="stylesheet" href="../assets/site.css?v=pina-equipment-info">
-<script src="../assets/site.js?v=pina-equipment-info" defer></script>
+<script src="../assets/site.js?v=pina-hardware-preview" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -160,14 +160,14 @@
 </section>
 </div></fieldset>
 <fieldset data-step><legend tabindex="-1">Oprema</legend><div class="fields">
-<label>Rukohvat<select id="handle"><option>Prema modelu</option><option>Okrugli</option><option>Crni</option></select></label>
-<label id="inside-handle-label" hidden>Unutarnja kvaka<select id="inside-handle"></select></label>
+<label>Rukohvat<select id="handle" aria-describedby="handle-preview-status"><option>Prema modelu</option><option>Okrugli</option><option>Crni</option></select></label>
+<label id="inside-handle-label" hidden>Unutarnja kvaka<select id="inside-handle" aria-describedby="inside-handle-preview-status"></select></label>
 <label id="lock-type-label" hidden>Sustav zaključavanja<select id="lock-type"></select></label>
 <label>Panti<select id="hinges"></select></label>
 <label>Otključavanje<select id="access"><option>Ključ</option><option>Čitač otiska prsta</option><option>Motorička brava</option></select></label>
 </div><div class="visual-options">
-<div class="sample-section"><p class="sample-title">Vanjski rukohvati i kvake</p><div id="handle-samples" class="option-samples" role="group" aria-label="Vanjski rukohvati i kvake" hidden></div></div>
-<div class="sample-section"><p class="sample-title">Unutarnje kvake</p><div id="inside-handle-samples" class="option-samples" role="group" aria-label="Unutarnje kvake" hidden></div></div>
+<div class="sample-section"><p class="sample-title">Vanjski rukohvati i kvake</p><p class="hint" id="handle-preview-status" role="status"></p><div id="handle-samples" class="option-samples" role="group" aria-label="Vanjski rukohvati i kvake" hidden></div></div>
+<div class="sample-section"><p class="sample-title">Unutarnje kvake</p><p class="hint" id="inside-handle-preview-status" role="status"></p><div id="inside-handle-samples" class="option-samples" role="group" aria-label="Unutarnje kvake" hidden></div></div>
 <div class="sample-section"><p class="sample-title">Načini otključavanja</p><div id="access-samples" class="option-samples" role="group" aria-label="Načini otključavanja" hidden></div>
 <details class="equipment-info" id="access-info" hidden><summary>Kako radi čitač otiska prsta?</summary>
 <dl>

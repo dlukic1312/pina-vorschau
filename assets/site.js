@@ -607,6 +607,7 @@ if (get('config-form')) {
       return {
         url: new URL('marlex/varijante/' + key + '-unutra-' + code + '.webp', assetDirectory).href,
         description: 'odabrana unutarnja kvaka',
+        showsHandle: true,
       };
     }
     const grip = get('handle').value;
@@ -616,6 +617,7 @@ if (get('config-form')) {
       return {
         url: new URL('marlex/varijante/' + key + '-izvana-' + handleImage + '.webp', assetDirectory).href,
         description: 'odabrana vanjska ručka',
+        showsHandle: true,
       };
     }
     const glazing = get('glazing').value;
@@ -626,7 +628,7 @@ if (get('config-form')) {
         (gripCode === 'okrugli' || handleOffset)) {
       const baseUrl = new URL('marlex/varijante/' + key + '-izvana-' + selectedGlassCode + '.webp', assetDirectory).href;
       const url = handleOffset ? withHandleLayer(key, gripCode, selectedGlassCode, baseUrl, handleOffset) : baseUrl;
-      if (url) return {url, description: 'odabrano staklo i vanjska ručka'};
+      if (url) return {url, description: 'odabrano staklo i vanjska ručka', showsHandle: true};
     }
     if (standardGlazingImages.has(key) && finish === 'Prema modelu' && grip === 'Prema modelu' && selectedGlassCode) {
       return {
@@ -646,6 +648,7 @@ if (get('config-form')) {
     return {
       url: new URL('marlex/varijante/' + filename, assetDirectory).href,
       description: 'staklo i vanjska kvaka',
+      showsHandle: true,
     };
   }
 
@@ -986,7 +989,15 @@ if (get('config-form')) {
           : 'Za odabranu boju prikazana je kataloška izvedba vrata.');
       }
       const hasGlazing = get('glazing').value !== 'Prema modelu';
-      const hasGrip = get(inside ? 'inside-handle' : 'handle').value !== 'Prema modelu';
+      const gripField = inside ? 'inside-handle' : 'handle';
+      const grip = get(gripField).value;
+      const hasGrip = Boolean(grip && grip !== 'Prema modelu');
+      const status = get(gripField + '-preview-status');
+      const message = !hasGrip ? '' : grip + ' · ' + (equipment?.showsHandle
+        ? 'Prikaz na vratima.'
+        : handleSamples[grip] ? 'Prikaz u zasebnom uzorku. Na slici vrata je kataloška ručka.'
+          : 'Za ovu ručku prikazana je kataloška izvedba vrata.');
+      if (status && status.textContent !== message) status.textContent = message;
       if (equipment) notes.push('Na vratima: ' + equipment.description + '.');
       else if (hasGlazing || hasGrip) notes.push('Odabrano staklo ili kvaka prikazani su kao zasebni uzorci.');
       if (get('width').value || get('height').value) {
