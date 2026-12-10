@@ -56,6 +56,7 @@ if (homeScrollStages.length) {
     heading: element.querySelector('h2'),
     gap: null,
     offset: 0,
+    bandGap: 0,
     opacity: 1,
     readyToReset: false,
     closing: null,
@@ -64,14 +65,12 @@ if (homeScrollStages.length) {
   let frame = 0;
   let geometry;
   let reservedOffset = 0;
-  const closeDuration = 520;
   const initialOpacity = 0;
 
   function measureHomeScrollStages() {
     const scrollPosition = window.scrollY;
     geometry = {
       viewportHeight: window.innerHeight,
-      mobile: home.clientWidth <= 760,
       documentBottom: footer.getBoundingClientRect().bottom + scrollPosition - reservedOffset,
       headerHeight: home.getBoundingClientRect().top + scrollPosition,
       bounds: stages.map(({element, heading, offset}) => {
@@ -88,11 +87,12 @@ if (homeScrollStages.length) {
 
   function updateHomeScrollStages(now) {
     frame = 0;
-    const {viewportHeight, mobile, documentBottom, headerHeight, bounds} = geometry;
+    const {viewportHeight, documentBottom, headerHeight, bounds} = geometry;
     const scrollPosition = Math.max(0, window.scrollY);
     const scrollingDown = scrollPosition > previousScroll;
     const scrollingUp = scrollPosition < previousScroll;
-    const enabled = mobile || motion.matches;
+    const moveBands = motion.matches;
+    const closeDuration = moveBands ? 520 : 220;
     const viewportBottom = scrollPosition + viewportHeight;
     const atBottom = viewportBottom >= documentBottom + reservedOffset - 2;
     const maxGap = Math.round(Math.max(60, Math.min(96, viewportHeight * .11)));
@@ -102,14 +102,10 @@ if (homeScrollStages.length) {
     stages.forEach((stage, index) => {
       const {top: documentTop, headingInset, headingHeight} = bounds[index];
       const top = documentTop - scrollPosition + offset;
-      const previousGap = stage.gap;
       const previousOpacity = stage.opacity;
-      if (!enabled) {
-        stage.gap = 0;
-        stage.closing = null;
-      } else if (stage.gap === null) {
-        const startsBelowViewport = top >= viewportHeight || (mobile && scrollPosition === 0);
-        stage.gap = startsBelowViewport ? maxGap : 0;
+      if (stage.gap === null) {
+        const startsHidden = scrollPosition <= 1 || top + headingInset >= viewportHeight;
+        stage.gap = startsHidden ? maxGap : 0;
         if (stage.gap > 0) stage.opacity = initialOpacity;
       } else if (scrollingUp) {
         // Preserve the current layout until the next downward scroll.
@@ -122,7 +118,7 @@ if (homeScrollStages.length) {
           stage.readyToReset = false;
         }
         if (!stage.closing && stage.gap > 0) {
-          const headingTop = top + stage.gap + headingInset;
+          const headingTop = top + (moveBands ? stage.gap : 0) + headingInset;
           const remainingBelowHeading = documentBottom - documentTop - headingInset;
           const trigger = Math.min(viewportHeight - 28,
             Math.max(viewportHeight * .85, viewportHeight - remainingBelowHeading + maxGap));
@@ -147,10 +143,12 @@ if (homeScrollStages.length) {
         else stage.element.style.setProperty('--home-content-opacity', stage.opacity.toFixed(3));
       }
 
-      if (stage.gap !== previousGap) {
+      const bandGap = moveBands ? stage.gap : 0;
+      if (bandGap !== stage.bandGap) {
+        stage.bandGap = bandGap;
         const previousBand = stages[index - 1]?.element ?? hero;
-        if (stage.gap) {
-          const halfGap = `${stage.gap / 2}px`;
+        if (bandGap) {
+          const halfGap = `${bandGap / 2}px`;
           previousBand.style.setProperty('--home-band-outset', halfGap);
           stage.element.style.setProperty('--home-band-inset', halfGap);
         } else {
@@ -158,7 +156,7 @@ if (homeScrollStages.length) {
           stage.element.style.removeProperty('--home-band-inset');
         }
       }
-      offset += stage.gap;
+      offset += bandGap;
       if (stage.offset === offset) return;
       stage.offset = offset;
       if (offset) stage.element.style.setProperty('--home-section-position', `translateY(${offset}px)`);
