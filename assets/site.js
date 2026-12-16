@@ -638,7 +638,8 @@ if (get('config-form')) {
     }
     if (key !== 'ma13' || !['Prema modelu', 'FS 9016', 'FS 7016'].includes(finish)) return null;
     const glassCode = glazing === 'Prema modelu' ? 'pjeskareno' : selectedGlassCode;
-    const handleCode = grip === 'Prema modelu' ? '6022' : handleSamples[grip];
+    const showsHandle = ['6022', '6039', '6055'].includes(gripCode);
+    const handleCode = showsHandle ? gripCode : '6022';
     if ((glazing === 'Prema modelu' && grip === 'Prema modelu') ||
         !glassCode || !['6022', '6039', '6055'].includes(handleCode)) return null;
     const finishSuffix = finish === 'FS 7016' ? '-fs-7016' : '';
@@ -647,8 +648,8 @@ if (get('config-form')) {
       : 'ma13-izvana-' + glassCode + '-' + handleCode + finishSuffix + '.webp';
     return {
       url: new URL('marlex/varijante/' + filename, assetDirectory).href,
-      description: 'staklo i vanjska kvaka',
-      showsHandle: true,
+      description: showsHandle ? 'staklo i vanjska kvaka' : 'odabrano staklo',
+      showsHandle,
     };
   }
 
@@ -790,14 +791,35 @@ if (get('config-form')) {
   }
 
   const previewHandles = {outside: '', inside: ''};
-  const leverCodes = new Set(['6022', '6039', '6055']);
-  // Vertical extents of the pulls in the normalized catalogue views (1100 × 1754).
+  // Cutouts from the existing MA02, MA01 and MA13 supplier renders, in normalized image coordinates.
+  const pullCutouts = {
+    okrugli: 0, pravokutni: 72, 'okrugli-lux': 144, 'pravokutni-lux': 216,
+  };
+  const leverCutouts = {
+    '6022': {inside: [0, 532], outside: [134, 671]},
+    '6039': {inside: [134, 532], outside: [0, 810]},
+    '6055': {inside: [0, 671], outside: [129, 810]},
+  };
+  // Mounting lengths of the pulls for each leaf. The cutouts share the same width.
   const exteriorPullBounds = {
-    ma01: [586, 1104], ma02: [618, 1158], ma03: [355, 1430],
+    ma01: [586, 1104], ma02: [595, 1130], ma03: [355, 1430],
     ma04: [586, 1104], ma05: [546, 1235], ma06: [355, 1430],
     ma07: [355, 1430], ma08: [355, 1430], ma09: [355, 1430],
     ma10: [546, 1235], ma11: [410, 1380], ma12: [480, 1305], ma13: [586, 1104],
   };
+  const hardwareCutouts = new Image();
+  hardwareCutouts.src = new URL('marlex/rukohvati.webp', assetDirectory).href;
+  const hardwareReady = hardwareCutouts.decode().then(() => {
+    update();
+    return true;
+  }, () => {
+    update();
+    return false;
+  });
+
+  function previewHardwareReady() {
+    return hardwareCutouts.complete && hardwareCutouts.naturalWidth > 0;
+  }
 
   function drawPreviewHandle(context, image, crop, doorWidth, doorHeight, side, handle) {
     const [left, top, width, height] = crop;
@@ -805,63 +827,43 @@ if (get('config-form')) {
     context.scale(doorWidth / width, doorHeight / height);
     context.translate(-left, -top);
 
-    const metal = (x, y, w, h, radius, vertical = false) => {
-      const finish = context.createLinearGradient(x, y, x + (vertical ? 0 : w), y + (vertical ? h : 0));
-      finish.addColorStop(0, '#555b60');
-      finish.addColorStop(.32, '#eeefed');
-      finish.addColorStop(.62, '#bdc1c2');
-      finish.addColorStop(1, '#63696b');
-      context.fillStyle = finish;
-      context.beginPath();
-      context.roundRect(x, y, w, h, radius);
-      context.fill();
+    const coverExisting = (sourceX, sourceY, sourceWidth, x, y, w, h) => {
+      context.drawImage(image, sourceX, sourceY, sourceWidth, h, x, y, w, h);
     };
-    const lightStrip = (x, y, w, h) => {
-      const glow = context.createLinearGradient(x, 0, x + w, 0);
-      glow.addColorStop(0, '#fff3d300');
-      glow.addColorStop(.42, '#fff0bd');
-      glow.addColorStop(.62, '#fff9e6');
-      glow.addColorStop(1, '#fff3d300');
-      context.fillStyle = glow;
-      context.fillRect(x, y, w, h);
-    };
-    const drawLever = (mountX, y, facesRight) => {
-      const square = handle === '6055';
-      const slim = handle === '6039';
-      metal(mountX, y, 23, 41, square ? 2 : 11);
-      metal(facesRight ? mountX + 8 : mountX - 102, y + 11, 118, slim ? 9 : 15, square ? 1 : 5, true);
-    };
-
-    if (side === 'inside') {
-      // Copy from the same vertical band to keep the glazing and coloured frame intact.
-      context.drawImage(image, 770, 664, 130, 170, 770, 836, 130, 170);
-      drawLever(879, 865, false);
-      const square = handle === '6055';
-      metal(880, 929, 20, square ? 22 : 36, square ? 2 : 10);
-      context.fillStyle = '#4b5155';
-      context.fillRect(888, 939, 4, 8);
-    } else if (handle === '9617 LUX') {
-      lightStrip(319, 547, 24, 669);
-    } else {
-      const key = model.value;
-      const leverOnCatalogue = key === 'ma04' || key === 'ma13';
-      if (key === 'ma01') {
-        context.drawImage(image, 397, 312, 85, 1158, 307, 312, 85, 1158);
-      } else if (leverOnCatalogue) {
-        context.drawImage(image, 211, 738, 119, 106, 211, 846, 119, 106);
+    const lever = leverCutouts[handle]?.[side];
+    if (handle === '9617 LUX') {
+      // The integrated 9617 is part of the original render. Add its lighting to that recess.
+      const light = context.createLinearGradient(319, 0, 341, 0);
+      light.addColorStop(0, '#fff3d300');
+      light.addColorStop(.42, '#fff0bd');
+      light.addColorStop(.62, '#fff9e6');
+      light.addColorStop(1, '#fff3d300');
+      context.fillStyle = light;
+      context.fillRect(319, 549, 22, 669);
+    } else if (previewHardwareReady()) {
+      if (side === 'inside') {
+        // Keep the frame and surrounding glass, replacing only the existing lever and escutcheon.
+        coverExisting(765, 714, 142, 765, 850, 142, 144);
+        context.drawImage(hardwareCutouts, ...lever, 134, 139, 766, 847, 134, 139);
       } else {
-        context.drawImage(image, 247, 308, 19, 1167, 266, 308, 61, 1167);
-      }
+        const key = model.value;
+        if (key === 'ma01') {
+          coverExisting(402, 320, 28, 311, 320, 90, 1143);
+        } else if (key === 'ma04' || key === 'ma13') {
+          coverExisting(333, 874, 15, 217, 874, 113, 64);
+        } else {
+          // Sample the same rows to continue horizontal grooves across the replaced grip.
+          coverExisting(248, 308, 18, 270, 308, 58, 1167);
+        }
 
-      if (leverCodes.has(handle)) {
-        drawLever(217, 879, true);
-      } else {
-        const [start, end] = exteriorPullBounds[key];
-        const square = handle.startsWith('pravokutni');
-        const x = key === 'ma01' ? 326 : 284;
-        const w = square ? 25 : 19;
-        if (handle.endsWith('-lux')) lightStrip(x + w - 3, start + 8, 27, end - start - 16);
-        metal(x, start, w, end - start, square ? 1 : 9);
+        if (lever) {
+          context.drawImage(hardwareCutouts, ...lever, 129, 73, 215, 870, 129, 73);
+        } else {
+          const [start, end] = exteriorPullBounds[key];
+          const x = key === 'ma01' ? 294 : 258;
+          context.drawImage(hardwareCutouts, pullCutouts[handle], 0, 72, 532,
+            x, start - 13, 72, end - start + 28);
+        }
       }
     }
     context.restore();
@@ -1075,14 +1077,17 @@ if (get('config-form')) {
       const hasGrip = Boolean(grip && grip !== 'Prema modelu');
       const status = get(gripField + '-preview-status');
       const integratedHandle = !inside && model.value === 'ma01' && grip === '9617';
-      const schematicHandle = hasGrip && !equipment?.showsHandle && !integratedHandle;
-      previewHandles[side] = schematicHandle ? handleSamples[grip] || grip : '';
+      const needsOverlay = hasGrip && !equipment?.showsHandle && !integratedHandle;
+      const overlayReady = needsOverlay && (grip === '9617 LUX' || previewHardwareReady());
+      previewHandles[side] = overlayReady ? handleSamples[grip] || grip : '';
+      const schematicHandle = grip === '9617 LUX';
       const message = !hasGrip ? '' : grip + ' · ' + (schematicHandle
         ? 'Shematski prikaz na vratima.'
-        : 'Prikaz na vratima.');
+        : (!needsOverlay || overlayReady ? 'Prikaz na vratima.' : 'Prikazana je kataloška ručka.'));
       if (status && status.textContent !== message) status.textContent = message;
       if (schematicHandle) notes.push(grip + ' · shematski prikaz na vratima.');
       else if (equipment) notes.push('Na vratima: ' + equipment.description + '.');
+      else if (needsOverlay && !overlayReady) notes.push('Prikazana je kataloška ručka.');
       else if (hasGlazing) notes.push('Odabrano staklo prikazano je kao zaseban uzorak.');
       if (get('width').value || get('height').value) {
         notes.push('Proporcije prema ukupnim mjerama prikazane su informativno.');
@@ -1183,6 +1188,7 @@ if (get('config-form')) {
     else update();
   });
   async function pdfViews() {
+    await hardwareReady;
     await Promise.all(Object.values(doorViews).map((image) => image.decode()));
     const snapshot = {summary: get('summary').textContent, modelKey: model.value};
     const comparison = get('door-comparison');
