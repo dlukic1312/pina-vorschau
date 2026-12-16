@@ -789,6 +789,58 @@ if (get('config-form')) {
     return source;
   }
 
+  function ma01PreviewHandle(side, finish) {
+    if (model.value !== 'ma01') return '';
+    const inside = side === 'inside';
+    const grip = get(inside ? 'inside-handle' : 'handle').value;
+    if (inside) return finish !== 'Prema modelu' ? handleSamples[grip] || '' : '';
+    return ['9617 LUX', 'Okrugli rukohvat', 'Pravokutni rukohvat'].includes(grip) ? grip : '';
+  }
+
+  function drawMa01Handle(context, image, crop, doorWidth, doorHeight, side, handle) {
+    const [left, top, width, height] = crop;
+    context.save();
+    context.scale(doorWidth / width, doorHeight / height);
+    context.translate(-left, -top);
+
+    const metal = (x, y, w, h, radius, vertical = false) => {
+      const finish = context.createLinearGradient(x, y, x + (vertical ? 0 : w), y + (vertical ? h : 0));
+      finish.addColorStop(0, '#555b60');
+      finish.addColorStop(.32, '#eeefed');
+      finish.addColorStop(.62, '#bdc1c2');
+      finish.addColorStop(1, '#63696b');
+      context.fillStyle = finish;
+      context.beginPath();
+      context.roundRect(x, y, w, h, radius);
+      context.fill();
+    };
+
+    if (side === 'inside') {
+      // Copy the adjacent section of the same flat leaf to cover its catalogue handle.
+      context.drawImage(image, 644, 836, 130, 170, 770, 836, 130, 170);
+      const square = handle === '6055';
+      const slim = handle === '6039';
+      metal(879, 865, 23, 41, square ? 2 : 11);
+      metal(777, 876, 118, slim ? 9 : 15, square ? 1 : 5, true);
+      metal(880, 929, 20, square ? 22 : 36, square ? 2 : 10);
+      context.fillStyle = '#4b5155';
+      context.fillRect(888, 939, 4, 8);
+    } else if (handle === '9617 LUX') {
+      const glow = context.createLinearGradient(319, 0, 343, 0);
+      glow.addColorStop(0, '#fff3d300');
+      glow.addColorStop(.42, '#fff0bd');
+      glow.addColorStop(.62, '#fff9e6');
+      glow.addColorStop(1, '#fff3d300');
+      context.fillStyle = glow;
+      context.fillRect(319, 547, 24, 669);
+    } else {
+      context.drawImage(image, 397, 312, 85, 1158, 307, 312, 85, 1158);
+      const square = handle === 'Pravokutni rukohvat';
+      metal(326, 586, square ? 25 : 19, 518, square ? 1 : 9);
+    }
+    context.restore();
+  }
+
   function renderAssembly(side, image, canvas = get(side + '-assembly')) {
     const sidePosition = get('side').selectedIndex;
     const hasTop = get('top').selectedIndex === 1;
@@ -850,7 +902,11 @@ if (get('config-form')) {
       context.save();
       context.translate(x + (direction.value === 'DIN desno' ? doorWidth : 0), topHeight);
       if (direction.value === 'DIN desno') context.scale(-1, 1);
-      context.drawImage(image, ...doorCrop(image), 0, 0, doorWidth, doorHeight);
+      const crop = doorCrop(image);
+      context.drawImage(image, ...crop, 0, 0, doorWidth, doorHeight);
+      const finish = get(side === 'inside' ? 'inside-finish' : 'finish')?.value || 'Prema modelu';
+      const handle = ma01PreviewHandle(side, finish);
+      if (handle) drawMa01Handle(context, image, crop, doorWidth, doorHeight, side, handle);
       context.restore();
     }
     return {x, y: topHeight, width: doorWidth, height: doorHeight};
@@ -993,12 +1049,16 @@ if (get('config-form')) {
       const grip = get(gripField).value;
       const hasGrip = Boolean(grip && grip !== 'Prema modelu');
       const status = get(gripField + '-preview-status');
-      const message = !hasGrip ? '' : grip + ' · ' + (equipment?.showsHandle
+      const schematicHandle = ma01PreviewHandle(side, finish);
+      const message = !hasGrip ? '' : grip + ' · ' + (schematicHandle
+        ? 'Shematski prikaz na vratima.'
+        : equipment?.showsHandle
         ? 'Prikaz na vratima.'
         : handleSamples[grip] ? 'Prikaz u zasebnom uzorku. Na slici vrata je kataloška ručka.'
           : 'Za ovu ručku prikazana je kataloška izvedba vrata.');
       if (status && status.textContent !== message) status.textContent = message;
-      if (equipment) notes.push('Na vratima: ' + equipment.description + '.');
+      if (schematicHandle) notes.push(grip + ' · shematski prikaz na vratima.');
+      else if (equipment) notes.push('Na vratima: ' + equipment.description + '.');
       else if (hasGlazing || hasGrip) notes.push('Odabrano staklo ili kvaka prikazani su kao zasebni uzorci.');
       if (get('width').value || get('height').value) {
         notes.push('Proporcije prema ukupnim mjerama prikazane su informativno.');
@@ -1011,7 +1071,7 @@ if (get('config-form')) {
       const url = equipment?.url || imageFor(model.value, inside, finish);
       image.alt = (inside ? 'Unutarnji' : 'Vanjski') + ' prikaz modela ' + label +
         (rendered ? ', boja krila ' + finish : '') +
-        (equipment ? ', ' + equipment.description : '');
+        (schematicHandle ? ', ' + grip + ', shematski prikaz' : equipment ? ', ' + equipment.description : '');
       if (image.src !== url) image.src = url;
       else {
         renderAssembly(side, image);
