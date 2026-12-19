@@ -137,7 +137,7 @@ const pinaDoorPreview = (() => {
     const context = canvas.getContext('2d', {willReadFrequently: Boolean(color)});
     context.drawImage(original, 0, 0, canvas.width, canvas.height);
     if (!wallColors[color]) return;
-    const maskPath = 'scenes/wall-masks.webp';
+    const maskPath = 'scenes/wall-masks.webp?v=precise-edges';
     if (!walls.has(maskPath)) {
       const loaded = loadImage(new URL(maskPath, assetDirectory));
       walls.set(maskPath, loaded);
@@ -148,7 +148,9 @@ const pinaDoorPreview = (() => {
     mask.width = canvas.width;
     mask.height = canvas.height;
     const maskContext = mask.getContext('2d', {willReadFrequently: true});
-    maskContext.drawImage(atlas, 0, maskRows[name] * 200, 400, 200, 0, 0, mask.width, mask.height);
+    const maskHeight = atlas.naturalHeight / Object.keys(maskRows).length;
+    maskContext.drawImage(atlas, 0, maskRows[name] * maskHeight, atlas.naturalWidth, maskHeight,
+      0, 0, mask.width, mask.height);
     const coverage = maskContext.getImageData(0, 0, mask.width, mask.height).data;
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const reference = [195, 181, 161];

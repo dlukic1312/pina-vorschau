@@ -891,15 +891,20 @@ if (get('config-form')) {
       context.drawImage(image, sourceX, sourceY, sourceWidth, h, x, y, w, h);
     };
     const lever = leverCutouts[handle]?.[side];
-    if (handle === '9617 LUX') {
-      // The integrated 9617 is part of the original render. Add its lighting to that recess.
-      const light = context.createLinearGradient(319, 0, 341, 0);
-      light.addColorStop(0, '#fff3d300');
-      light.addColorStop(.42, '#fff0bd');
-      light.addColorStop(.62, '#fff9e6');
-      light.addColorStop(1, '#fff3d300');
-      context.fillStyle = light;
-      context.fillRect(319, 549, 22, 669);
+    if (handle === '9617' || handle === '9617 LUX') {
+      // The catalogue includes a narrow bright strip alongside the integrated recess.
+      // Continue the door finish up to the recess so the strip does not read as a second pull.
+      const recessX = image.currentSrc.includes('/varijante/') ? 325 : 327;
+      coverExisting(recessX - 20, 528, 10, recessX - 10, 528, 10, 714);
+      if (handle === '9617 LUX') {
+        const light = context.createLinearGradient(recessX, 0, recessX + 16, 0);
+        light.addColorStop(0, '#fff3d300');
+        light.addColorStop(.42, '#fff0bd');
+        light.addColorStop(.62, '#fff9e6');
+        light.addColorStop(1, '#fff3d300');
+        context.fillStyle = light;
+        context.fillRect(recessX, 549, 16, 669);
+      }
     } else if (previewHardwareReady()) {
       if (side === 'inside') {
         // Keep the frame and surrounding glass, replacing only the existing lever and escutcheon.
@@ -1152,10 +1157,10 @@ if (get('config-form')) {
       const grip = get(gripField).value;
       const hasGrip = Boolean(grip && grip !== 'Prema modelu');
       const status = get(gripField + '-preview-status');
-      const integratedHandle = !inside && model.value === 'ma01' && grip === '9617';
+      const integratedHandle = !inside && model.value === 'ma01' && ['9617', 'Prema modelu'].includes(grip);
       const needsOverlay = hasGrip && !equipment?.showsHandle && !integratedHandle;
       const overlayReady = needsOverlay && (grip === '9617 LUX' || previewHardwareReady());
-      previewHandles[side] = overlayReady ? handleSamples[grip] || grip : '';
+      previewHandles[side] = integratedHandle ? '9617' : (overlayReady ? handleSamples[grip] || grip : '');
       const schematicHandle = grip === '9617 LUX';
       const message = !hasGrip ? '' : grip + ' · ' + (schematicHandle
         ? 'Shematski prikaz na vratima.'
