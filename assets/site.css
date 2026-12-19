@@ -766,11 +766,11 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   border-radius: 2px 2px 0 0;
 }
 .inside-symbol { border-bottom-width: 1px; border-left-width: 3px; }
-[data-preview-background="white"], [data-background="white"] { --preview-wall: #f9f9f5; }
-[data-preview-background="sand"], [data-background="sand"] { --preview-wall: #d7c1a8; }
-[data-preview-background="sage"], [data-background="sage"] { --preview-wall: #b7c8b7; }
-[data-preview-background="blue"], [data-background="blue"] { --preview-wall: #9eb4c2; }
-[data-preview-background="charcoal"], [data-background="charcoal"] { --preview-wall: #575e66; }
+[data-background="white"] { --preview-wall: #f2f2ec; }
+[data-background="sand"] { --preview-wall: #dab78e; }
+[data-background="sage"] { --preview-wall: #9db59a; }
+[data-background="blue"] { --preview-wall: #87aac0; }
+[data-background="charcoal"] { --preview-wall: #4c525b; }
 #background-picker { width: min(22rem, calc(100% - 2rem)); border: 1px solid #8795a4; border-radius: .75rem; padding: 1.25rem; color: #172130; background: #f9fafb; }
 #background-picker::backdrop { background: #161b2280; }
 #background-picker h2 { font-size: 1.15rem; }
@@ -818,10 +818,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 [data-scene="classic"] [data-door-side="inside"] {
   --scene-photo: url("scenes/classic-inside.webp?v=entry-scenes");
   --scene-floor-depth: .1236;
-}
-[data-preview-background]:not([data-preview-background=""]) .door-stage {
-  background-image: linear-gradient(to top, transparent var(--scene-floor-height), var(--preview-wall) var(--scene-floor-height)), var(--scene-photo);
-  background-blend-mode: soft-light, normal;
 }
 .scene-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: .75rem 0 1rem; }
 .scene-options button { padding: .25rem; min-width: 0; cursor: pointer; }
@@ -928,6 +924,15 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 #config-form > #marlex-details { margin-top: .75rem; }
 .door-stage { position: relative; isolation: isolate; }
 .door-stage > :is(img, canvas) { position: relative; z-index: 1; }
+.door-stage > .scene-color-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.door-stage > .scene-color-layer[hidden] { display: none; }
 @media (max-width:760px) {
   .config.section { padding-top: .65rem; }
   .config .config-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }

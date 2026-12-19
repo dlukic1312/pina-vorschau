@@ -7,8 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-equipment-info">
-<script src="../assets/site.js?v=pina-hardware-cutouts" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-wall-colors">
+<script src="../assets/door-preview.js?v=pina-wall-colors" defer></script>
+<script src="../assets/site.js?v=pina-wall-colors" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -61,6 +62,10 @@
 <button type="button" class="view" data-scene-choice="classic" aria-pressed="false"><img src="../assets/scenes/classic-outside.webp?v=entry-scenes" alt="" loading="lazy">Topli klasik</button>
 </div>
 <p class="sample-title" id="wall-color-title">Ton zida</p>
+<div class="door-color-sides" role="group" aria-labelledby="wall-color-title">
+<button type="button" class="view" data-wall-side="outside" aria-pressed="true">Izvana</button>
+<button type="button" class="view" data-wall-side="inside" aria-pressed="false">Iznutra</button>
+</div>
 <div class="background-swatches" role="group" aria-label="Boje pozadine">
 <button type="button" data-background="" aria-label="Zadana" title="Zadana"><span aria-hidden="true">↺</span></button>
 <button type="button" data-background="white" aria-label="Bijela" title="Bijela"></button>
@@ -143,7 +148,7 @@
 <div class="visual-options look-options">
 <section class="sample-section"><h2 class="sample-title">Staklo</h2>
 <div id="glazing-samples" class="option-samples" role="group" aria-label="Uzorci stakla" hidden></div></section>
-<p class="hint">Boje i stakla prikazani su kao uzorci iz kataloga. Nijanse se na zaslonu mogu razlikovati.</p>
+<p class="hint">Staklo se prikazuje na vratima. Ovisno o izvedbi, prikaz je shematski. Nijanse se na zaslonu mogu razlikovati.</p>
 <section class="sample-section"><h2 class="sample-title">Bočni dio i nadsvjetlo</h2>
 <div id="layouts" class="layouts" role="group" aria-label="Bočni dio i nadsvjetlo"></div></section>
 <section class="look-overview" aria-labelledby="look-heading">
@@ -169,10 +174,11 @@
 <div class="sample-section"><p class="sample-title">Vanjski rukohvati i kvake</p><p class="hint" id="handle-preview-status" role="status"></p><div id="handle-samples" class="option-samples" role="group" aria-label="Vanjski rukohvati i kvake" hidden></div></div>
 <div class="sample-section"><p class="sample-title">Unutarnje kvake</p><p class="hint" id="inside-handle-preview-status" role="status"></p><div id="inside-handle-samples" class="option-samples" role="group" aria-label="Unutarnje kvake" hidden></div></div>
 <div class="sample-section"><p class="sample-title">Načini otključavanja</p><div id="access-samples" class="option-samples" role="group" aria-label="Načini otključavanja" hidden></div>
+<p class="hint" id="scanner-preview-note" hidden>Položaj čitača na vratima prikazan je informativno.</p>
 <details class="equipment-info" id="access-info" hidden><summary>Kako radi čitač otiska prsta?</summary>
 <dl>
 <div data-equipment-option="Ključ"><dt>Ključ</dt><dd>Klasično otključavanje cilindrične brave ključem.</dd></div>
-<div data-equipment-option="Čitač otiska prsta"><dt>Čitač otiska prsta</dt><dd>Otključavanje bez ključa pomoću registriranog otiska. Potrebna je kompatibilna motorizirana brava. Izvedba se potvrđuje za odabrani model.</dd></div>
+<div data-equipment-option="Čitač otiska prsta"><dt>Čitač otiska prsta</dt><dd>Otključavanje bez ključa pomoću registriranog otiska. Potrebna je kompatibilna motorizirana brava. Položaj u prikazu je informativan. Izvedba i položaj potvrđuju se za odabrani model.</dd></div>
 </dl>
 </details>
 </div>

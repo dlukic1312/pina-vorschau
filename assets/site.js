@@ -608,6 +608,7 @@ if (get('config-form')) {
         url: new URL('marlex/varijante/' + key + '-unutra-' + code + '.webp', assetDirectory).href,
         description: 'odabrana unutarnja kvaka',
         showsHandle: true,
+        showsGlass: marlex.hasPanelGlass,
       };
     }
     const grip = get('handle').value;
@@ -628,12 +629,13 @@ if (get('config-form')) {
         (gripCode === 'okrugli' || handleOffset)) {
       const baseUrl = new URL('marlex/varijante/' + key + '-izvana-' + selectedGlassCode + '.webp', assetDirectory).href;
       const url = handleOffset ? withHandleLayer(key, gripCode, selectedGlassCode, baseUrl, handleOffset) : baseUrl;
-      if (url) return {url, description: 'odabrano staklo i vanjska ručka', showsHandle: true};
+      if (url) return {url, description: 'odabrano staklo i vanjska ručka', showsHandle: true, showsGlass: true};
     }
     if (standardGlazingImages.has(key) && finish === 'Prema modelu' && grip === 'Prema modelu' && selectedGlassCode) {
       return {
         url: new URL('marlex/varijante/' + key + '-izvana-' + selectedGlassCode + '.webp', assetDirectory).href,
         description: 'odabrano staklo',
+        showsGlass: true,
       };
     }
     if (key !== 'ma13' || !['Prema modelu', 'FS 9016', 'FS 7016'].includes(finish)) return null;
@@ -650,35 +652,89 @@ if (get('config-form')) {
       url: new URL('marlex/varijante/' + filename, assetDirectory).href,
       description: showsHandle ? 'staklo i vanjska kvaka' : 'odabrano staklo',
       showsHandle,
+      showsGlass: true,
     };
   }
 
   const previewBackgrounds = {outside: '', inside: ''};
+  const sceneCanvases = {};
+  const sceneRequests = {};
+  const desktopScene = matchMedia('(min-width: 761px)');
+
+  function sceneSource(side) {
+    const stage = get(side + '-panel').querySelector('.door-stage');
+    const styles = getComputedStyle(stage);
+    return {
+      path: styles.getPropertyValue('--scene-photo').match(/url\(["']?([^"')]+)["']?\)/)?.[1],
+      floorDepth: Number(styles.getPropertyValue('--scene-floor-depth')) || .099,
+      name: get('door-comparison').dataset.scene + '-' + side,
+      color: previewBackgrounds[side],
+    };
+  }
+
+  async function updateSceneColor(side) {
+    const request = sceneRequests[side] = (sceneRequests[side] || 0) + 1;
+    const current = sceneCanvases[side];
+    if (current) current.hidden = true;
+    const {path, name, color} = sceneSource(side);
+    if (!color || !path) return;
+    const layer = document.createElement('canvas');
+    layer.className = 'scene-color-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.width = 1000;
+    layer.height = 500;
+    try {
+      await pinaDoorPreview.scene(layer, assetDirectory, path, name, color);
+    } catch {
+      return; // The original background remains visible if its color mask is unavailable.
+    }
+    if (request !== sceneRequests[side]) return;
+    if (current) current.replaceWith(layer);
+    else get(side + '-panel').querySelector('.door-stage').prepend(layer);
+    sceneCanvases[side] = layer;
+  }
+
+  desktopScene.addEventListener('change', () => Object.keys(doorViews).forEach(updateSceneColor));
+
   const backgroundPicker = get('background-picker');
-  get('background-pick').addEventListener('click', () => {
-    const side = interiorView ? 'inside' : 'outside';
-    get('wall-color-title').textContent = 'Ton zida · ' + (interiorView ? 'Iznutra' : 'Izvana');
+  let wallSide = 'outside';
+
+  function showWallSide(side) {
+    wallSide = side;
+    for (const button of backgroundPicker.querySelectorAll('[data-wall-side]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.wallSide === side));
+    }
     for (const swatch of backgroundPicker.querySelectorAll('[data-background]')) {
       swatch.setAttribute('aria-pressed', String(swatch.dataset.background === previewBackgrounds[side]));
     }
+  }
+
+  get('background-pick').addEventListener('click', () => {
+    showWallSide(interiorView ? 'inside' : 'outside');
     backgroundPicker.showModal();
   });
   backgroundPicker.addEventListener('click', (event) => {
+    const sideButton = event.target.closest('button[data-wall-side]');
+    if (sideButton) {
+      showWallSide(sideButton.dataset.wallSide);
+      return;
+    }
     const scene = event.target.closest('button[data-scene-choice]');
     if (scene) {
       get('door-comparison').dataset.scene = scene.dataset.sceneChoice;
       for (const button of backgroundPicker.querySelectorAll('[data-scene-choice]')) {
         button.setAttribute('aria-pressed', String(button === scene));
       }
+      Object.keys(doorViews).forEach(updateSceneColor);
       backgroundPicker.close();
       return;
     }
     const swatch = event.target.closest('button[data-background]');
     if (!swatch) return;
-    const side = interiorView ? 'inside' : 'outside';
-    previewBackgrounds[side] = swatch.dataset.background;
-    get(side + '-panel').dataset.previewBackground = swatch.dataset.background;
-    renderAssembly(side, doorViews[side]);
+    previewBackgrounds[wallSide] = swatch.dataset.background;
+    interiorView = wallSide === 'inside';
+    updateSceneColor(wallSide);
+    update();
     backgroundPicker.close();
   });
 
@@ -817,6 +873,10 @@ if (get('config-form')) {
     return false;
   });
 
+  const scanner = new Image();
+  scanner.src = new URL('marlex/citac.webp', assetDirectory).href;
+  const scannerReady = scanner.decode().then(() => { update(); }, () => {});
+
   function previewHardwareReady() {
     return hardwareCutouts.complete && hardwareCutouts.naturalWidth > 0;
   }
@@ -869,6 +929,8 @@ if (get('config-form')) {
     context.restore();
   }
 
+  const previewGlass = {outside: '', inside: ''};
+
   function renderAssembly(side, image, canvas = get(side + '-assembly')) {
     const sidePosition = get('side').selectedIndex;
     const hasTop = get('top').selectedIndex === 1;
@@ -919,7 +981,10 @@ if (get('config-form')) {
       context.fillStyle = '#535c63';
       context.fillRect(panelX, panelY, width, height);
       context.fillStyle = glass;
-      context.fillRect(panelX + frame, panelY + frame, width - frame * 2, height - frame * 2);
+      const pane = [panelX + frame, panelY + frame, width - frame * 2, height - frame * 2];
+      context.fillRect(...pane);
+      const option = sampleGroups.glazing[get('glazing').value];
+      if (option) pinaDoorPreview.glass(context, option, ...pane);
     };
 
     if (hasTop) panel(0, 0, canvas.width, topHeight);
@@ -934,6 +999,14 @@ if (get('config-form')) {
       context.drawImage(image, ...crop, 0, 0, doorWidth, doorHeight);
       const handle = previewHandles[side];
       if (handle) drawPreviewHandle(context, image, crop, doorWidth, doorHeight, side, handle);
+      context.scale(doorWidth / crop[2], doorHeight / crop[3]);
+      context.translate(-crop[0], -crop[1]);
+      pinaDoorPreview.drawLeafGlass(context, model.value, side, previewGlass[side]);
+      if (side === 'inside') {
+        pinaDoorPreview.drawHinges(context, image, get('hinges').value);
+      } else if (get('access').value === 'Čitač otiska prsta' && scanner.naturalWidth) {
+        context.drawImage(scanner, 240, 785, 25, 52);
+      }
       context.restore();
     }
     return {x, y: topHeight, width: doorWidth, height: doorHeight};
@@ -1071,7 +1144,10 @@ if (get('config-form')) {
         notes.push(rendered ? 'Prikazana boja krila: ' + finish + '.'
           : 'Za odabranu boju prikazana je kataloška izvedba vrata.');
       }
-      const hasGlazing = get('glazing').value !== 'Prema modelu';
+      const glass = sampleGroups.glazing[get('glazing').value];
+      previewGlass[side] = equipment?.showsGlass ? '' : glass;
+      const showsScanner = !inside && get('access').value === 'Čitač otiska prsta';
+      const showsHinges = inside && get('hinges').value !== 'Prema modelu';
       const gripField = inside ? 'inside-handle' : 'handle';
       const grip = get(gripField).value;
       const hasGrip = Boolean(grip && grip !== 'Prema modelu');
@@ -1088,7 +1164,9 @@ if (get('config-form')) {
       if (schematicHandle) notes.push(grip + ' · shematski prikaz na vratima.');
       else if (equipment) notes.push('Na vratima: ' + equipment.description + '.');
       else if (needsOverlay && !overlayReady) notes.push('Prikazana je kataloška ručka.');
-      else if (hasGlazing) notes.push('Odabrano staklo prikazano je kao zaseban uzorak.');
+      if (previewGlass[side]) notes.push('Odabrano staklo prikazano je shematski.');
+      if (showsScanner) notes.push('Položaj čitača otiska prsta je informativan.');
+      if (showsHinges) notes.push('Odabrane šarke prikazane su shematski.');
       if (get('width').value || get('height').value) {
         notes.push('Proporcije prema ukupnim mjerama prikazane su informativno.');
       }
@@ -1107,6 +1185,7 @@ if (get('config-form')) {
         photoRenderers[side]?.();
       }
     }
+    get('scanner-preview-note').hidden = get('access').value !== 'Čitač otiska prsta';
     get('caption').textContent = label;
     get('door-comparison').dataset.activeSide = interiorView ? 'inside' : 'outside';
     get('door-outside').setAttribute('aria-pressed', String(!interiorView));
@@ -1182,13 +1261,13 @@ if (get('config-form')) {
   get('door-outside').addEventListener('click', () => { interiorView = false; update(); });
   get('door-inside').addEventListener('click', () => { interiorView = true; update(); });
   form.addEventListener('input', (event) => {
-    if (['finish', 'handle'].includes(event.target.id)) interiorView = false;
-    if (['inside-finish', 'inside-handle'].includes(event.target.id)) interiorView = true;
+    if (['finish', 'handle', 'access'].includes(event.target.id)) interiorView = false;
+    if (['inside-finish', 'inside-handle', 'hinges'].includes(event.target.id)) interiorView = true;
     if (event.target === line) selectLine();
     else update();
   });
   async function pdfViews() {
-    await hardwareReady;
+    await Promise.all([hardwareReady, scannerReady]);
     await Promise.all(Object.values(doorViews).map((image) => image.decode()));
     const snapshot = {summary: get('summary').textContent, modelKey: model.value};
     const comparison = get('door-comparison');
@@ -1216,28 +1295,14 @@ if (get('config-form')) {
         return {label, note, door, caption: 'Vaša fotografija', scene: capture(photo, 0, 0, photo.width, photo.height)};
       }
 
-      const styles = getComputedStyle(get(side + '-panel').querySelector('.door-stage'));
-      const floorDepth = Number(styles.getPropertyValue('--scene-floor-depth')) || .099;
-      const wallColor = styles.getPropertyValue('--preview-wall').trim();
-      const background = new Image();
-      const sceneSource = styles.getPropertyValue('--scene-photo').match(/url\(["']?([^"')]+)["']?\)/);
-      if (!sceneSource) throw new Error('Scene image unavailable');
-      background.src = new URL(sceneSource[1], assetDirectory).href;
-      await background.decode();
-
+      const {path, name, color, floorDepth} = sceneSource(side);
+      if (!path) throw new Error('Scene image unavailable');
       const scene = document.createElement('canvas');
       scene.width = 1000;
       scene.height = 500;
+      await pinaDoorPreview.scene(scene, assetDirectory, path, name, color);
       const context = scene.getContext('2d');
-      context.drawImage(background, 0, 0, scene.width, scene.height);
       const floor = Math.round(scene.height / (1 + floorDepth));
-      if (wallColor) {
-        context.save();
-        context.globalCompositeOperation = 'soft-light';
-        context.fillStyle = wallColor;
-        context.fillRect(0, 0, scene.width, floor);
-        context.restore();
-      }
       const maxWidth = bounds.width + 2 * Math.round(sidePanelWidth * bounds.width / doorSource[2]);
       const maxHeight = bounds.height + Math.round(transomHeight * bounds.height / doorSource[3]);
       const scale = Math.min(scene.width * .62 / maxWidth, (floor - 23) / maxHeight);

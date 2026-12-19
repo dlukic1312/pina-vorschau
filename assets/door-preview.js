@@ -1,0 +1,170 @@
+const pinaDoorPreview = (() => {
+  // Apertures in the normalized catalogue render. Preserve the edge and gasket.
+  const panes = {
+    ma05: {outside: [[468, 410, 166, 952]], inside: [[470, 410, 161, 952]]},
+    ma06: {outside: [[589, 411, 164, 951]], inside: [[348, 409, 161, 951]]},
+    ma07: {},
+    ma08: {outside: [[394, 370, 56, 1032]], inside: [[649, 370, 56, 1032]]},
+    ma09: {outside: [[521, 375, 57, 1026]], inside: [[521, 375, 57, 1026]]},
+    ma10: {outside: [[497, 326, 104, 1065]], inside: [[475, 304, 102, 1065]]},
+    ma11: {
+      outside: [[356, 419, 204, 207], [356, 785, 204, 208], [356, 1152, 204, 206]],
+      inside: [[539, 419, 204, 207], [539, 785, 204, 208], [539, 1152, 204, 206]],
+    },
+    ma13: {outside: [[378, 399, 343, 978]], inside: [[378, 399, 343, 978]]},
+  };
+
+  function glass(context, option, x, y, width, height) {
+    const tint = context.createLinearGradient(x, y, x + width, y + height);
+    const colors = {
+      prozirno: ['#9caec19c', '#ecf7fb66', '#7795adad'],
+      satensko: ['#eef4f7ed', '#c4d2dbe8', '#edf2f5ee'],
+      pjeskareno: ['#b2c2cefa', '#d2dde4f7', '#a8bbc8f9'],
+      motiv: ['#c5d3ddef', '#e7edf1f0', '#b8cbd7f2'],
+    };
+    colors[option].forEach((color, i) => tint.addColorStop(i / 2, color));
+    context.fillStyle = tint;
+    context.fillRect(x, y, width, height);
+    if (option === 'motiv') {
+      context.fillStyle = '#7194a27d';
+      for (const fraction of [.24, .5, .76]) {
+        context.fillRect(x, y + height * fraction, width, Math.min(7, height * .028));
+      }
+    }
+  }
+
+  function drawLeafGlass(context, model, side, option) {
+    if (!option || !panes[model]) return;
+    if (model === 'ma07') {
+      context.save();
+      if (side === 'inside') {
+        context.translate(1100, 0);
+        context.scale(-1, 1);
+      }
+      context.beginPath();
+      context.moveTo(351, 357);
+      context.lineTo(513, 357);
+      context.bezierCurveTo(622, 688, 631, 1054, 513, 1412);
+      context.lineTo(351, 1412);
+      context.bezierCurveTo(470, 1054, 471, 690, 351, 357);
+      context.closePath();
+      context.clip();
+      glass(context, option, 350, 356, 252, 1058);
+      context.restore();
+      return;
+    }
+    for (const bounds of panes[model][side]) glass(context, option, ...bounds);
+  }
+
+  const hingeRows = [212, 812, 1412];
+  const cleanHingeStrips = new WeakMap();
+
+  function hingeStrips(source) {
+    const cached = cleanHingeStrips.get(source);
+    if (cached?.url === source.currentSrc) return cached.strips;
+    const strips = hingeRows.map((y) => {
+      const strip = document.createElement('canvas');
+      strip.width = 71;
+      strip.height = 72;
+      const context = strip.getContext('2d', {willReadFrequently: true});
+      context.drawImage(source, 162, y - 10, 71, 1, 0, 0, 71, 1);
+      context.drawImage(source, 162, y + 78, 71, 1, 0, 1, 71, 1);
+      const samples = context.getImageData(0, 0, 71, 2).data;
+      const fill = context.createImageData(71, 72);
+      for (let row = 0; row < 72; row += 1) {
+        const mix = row / 71;
+        for (let i = 0; i < 71 * 4; i += 1) {
+          fill.data[row * 71 * 4 + i] = samples[i] * (1 - mix) + samples[i + 71 * 4] * mix;
+        }
+      }
+      context.putImageData(fill, 0, 0);
+      return strip;
+    });
+    cleanHingeStrips.set(source, {url: source.currentSrc, strips});
+    return strips;
+  }
+
+  function drawHinges(context, source, option) {
+    if (option === 'Prema modelu' || !option) return;
+    const strips = hingeStrips(source);
+    for (const [i, y] of hingeRows.entries()) {
+      // Continue the finish from above and below each original hinge.
+      context.drawImage(strips[i], 162, y);
+      if (option === 'Skriveni panti') continue;
+      const roll = option === 'Roll panti';
+      const x = roll ? 190 : 185;
+      const width = roll ? 15 : 36;
+      const height = roll ? 79 : 27;
+      const top = y + (roll ? -4 : 7);
+      const finish = context.createLinearGradient(x, 0, x + width, 0);
+      finish.addColorStop(0, '#55595e');
+      finish.addColorStop(.38, '#c4c6c3');
+      finish.addColorStop(1, '#75797a');
+      context.beginPath();
+      context.roundRect(x, top, width, height, roll ? 6 : 2);
+      context.fillStyle = finish;
+      context.fill();
+      context.fillStyle = '#42474a';
+      context.fillRect(x, top + height * .53, width, 1.5);
+      if (!roll) {
+        context.fillStyle = finish;
+        context.fillRect(x + 4, top + height, 13, 17);
+      }
+    }
+  }
+
+  const maskRows = {'modern-outside': 0, 'modern-inside': 1, 'classic-outside': 2, 'classic-inside': 3};
+  const wallColors = {
+    white: [242, 242, 236], sand: [218, 183, 142], sage: [157, 181, 154],
+    blue: [135, 170, 192], charcoal: [76, 82, 91],
+  };
+  const walls = new Map();
+
+  function loadImage(url) {
+    const image = new Image();
+    image.src = url;
+    return image.decode().then(() => image);
+  }
+
+  async function scene(canvas, assetDirectory, source, name, color) {
+    let sourceImage = walls.get(source);
+    if (!sourceImage) {
+      sourceImage = loadImage(new URL(source, assetDirectory));
+      walls.set(source, sourceImage);
+      sourceImage.catch(() => walls.delete(source));
+    }
+    const original = await sourceImage;
+    const context = canvas.getContext('2d', {willReadFrequently: Boolean(color)});
+    context.drawImage(original, 0, 0, canvas.width, canvas.height);
+    if (!wallColors[color]) return;
+    const maskPath = 'scenes/wall-masks.webp';
+    if (!walls.has(maskPath)) {
+      const loaded = loadImage(new URL(maskPath, assetDirectory));
+      walls.set(maskPath, loaded);
+      loaded.catch(() => walls.delete(maskPath));
+    }
+    const atlas = await walls.get(maskPath);
+    const mask = document.createElement('canvas');
+    mask.width = canvas.width;
+    mask.height = canvas.height;
+    const maskContext = mask.getContext('2d', {willReadFrequently: true});
+    maskContext.drawImage(atlas, 0, maskRows[name] * 200, 400, 200, 0, 0, mask.width, mask.height);
+    const coverage = maskContext.getImageData(0, 0, mask.width, mask.height).data;
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const reference = [195, 181, 161];
+    const target = wallColors[color];
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const strength = coverage[i] / 255;
+      if (!strength) continue;
+      for (let channel = 0; channel < 3; channel += 1) {
+        const original = pixels.data[i + channel];
+        const shade = original - reference[channel];
+        const tint = Math.max(0, Math.min(255, target[channel] + shade * .58));
+        pixels.data[i + channel] = original + (tint - original) * strength;
+      }
+    }
+    context.putImageData(pixels, 0, 0);
+  }
+
+  return {drawHinges, drawLeafGlass, glass, scene};
+})();
