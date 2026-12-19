@@ -137,7 +137,7 @@ const pinaDoorPreview = (() => {
     const context = canvas.getContext('2d', {willReadFrequently: Boolean(color)});
     context.drawImage(original, 0, 0, canvas.width, canvas.height);
     if (!wallColors[color]) return;
-    const maskPath = 'scenes/wall-masks.webp?v=foreground-floor';
+    const maskPath = 'scenes/wall-masks.webp?v=foliage-matte';
     if (!walls.has(maskPath)) {
       const loaded = loadImage(new URL(maskPath, assetDirectory));
       walls.set(maskPath, loaded);
