@@ -163,7 +163,7 @@ const pinaDoorPreview = (() => {
     const context = canvas.getContext('2d', {willReadFrequently: Boolean(color)});
     context.drawImage(original, 0, 0, canvas.width, canvas.height);
     if (!wallColors[color]) return;
-    const maskPath = 'scenes/wall-masks.webp?v=planter-edges';
+    const maskPath = 'scenes/wall-masks.webp?v=classic-edges';
     if (!walls.has(maskPath)) {
       const loaded = loadImage(new URL(maskPath, assetDirectory));
       walls.set(maskPath, loaded);
@@ -179,15 +179,17 @@ const pinaDoorPreview = (() => {
       0, 0, mask.width, mask.height);
     const coverage = maskContext.getImageData(0, 0, mask.width, mask.height).data;
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const reference = [195, 181, 161];
+    const wallLuminance = 183;
     const target = wallColors[color];
     for (let i = 0; i < pixels.data.length; i += 4) {
       const strength = coverage[i] / 255;
       if (!strength) continue;
+      // Retain shadows and highlights without carrying the original plaster hue into the new paint.
+      const light = pixels.data[i] * .26 + pixels.data[i + 1] * .55 + pixels.data[i + 2] * .19;
+      const shade = (light - wallLuminance) * .58;
       for (let channel = 0; channel < 3; channel += 1) {
         const original = pixels.data[i + channel];
-        const shade = original - reference[channel];
-        const tint = Math.max(0, Math.min(255, target[channel] + shade * .58));
+        const tint = Math.max(0, Math.min(255, target[channel] + shade));
         pixels.data[i + channel] = original + (tint - original) * strength;
       }
     }
