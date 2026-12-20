@@ -69,25 +69,38 @@ const pinaDoorPreview = (() => {
     for (const bounds of panes[model][side]) glass(context, option, ...bounds);
   }
 
-  const hingeRows = [212, 812, 1412];
+  // The door-color and fitting renders place the original hinges at slightly different heights.
+  const hingeZones = [
+    {mount: 212, start: 178, end: 294},
+    {mount: 812, start: 750, end: 898},
+    {mount: 1412, start: 1348, end: 1500},
+  ];
+  const hingeStripX = 162;
+  const hingeStripWidth = 75;
   const cleanHingeStrips = new WeakMap();
 
   function hingeStrips(source) {
     const cached = cleanHingeStrips.get(source);
     if (cached?.url === source.currentSrc) return cached.strips;
-    const strips = hingeRows.map((y) => {
+    const edgeDepth = 8;
+    const bytesPerRow = hingeStripWidth * 4;
+    const strips = hingeZones.map(({start, end}) => {
       const strip = document.createElement('canvas');
-      strip.width = 71;
-      strip.height = 72;
+      strip.width = hingeStripWidth;
+      strip.height = end - start;
       const context = strip.getContext('2d', {willReadFrequently: true});
-      context.drawImage(source, 162, y - 10, 71, 1, 0, 0, 71, 1);
-      context.drawImage(source, 162, y + 78, 71, 1, 0, 1, 71, 1);
-      const samples = context.getImageData(0, 0, 71, 2).data;
-      const fill = context.createImageData(71, 72);
-      for (let row = 0; row < 72; row += 1) {
-        const mix = row / 71;
-        for (let i = 0; i < 71 * 4; i += 1) {
-          fill.data[row * 71 * 4 + i] = samples[i] * (1 - mix) + samples[i + 71 * 4] * mix;
+      context.drawImage(source, hingeStripX, start - edgeDepth, strip.width, edgeDepth,
+        0, 0, strip.width, edgeDepth);
+      context.drawImage(source, hingeStripX, end, strip.width, edgeDepth,
+        0, edgeDepth, strip.width, edgeDepth);
+      const samples = context.getImageData(0, 0, strip.width, 2 * edgeDepth).data;
+      const fill = context.createImageData(strip.width, strip.height);
+      for (let row = 0; row < strip.height; row += 1) {
+        const mix = row / (strip.height - 1);
+        const upper = (edgeDepth - 1 - row % edgeDepth) * bytesPerRow;
+        const lower = (edgeDepth + (strip.height - 1 - row) % edgeDepth) * bytesPerRow;
+        for (let i = 0; i < bytesPerRow; i += 1) {
+          fill.data[row * bytesPerRow + i] = samples[upper + i] * (1 - mix) + samples[lower + i] * mix;
         }
       }
       context.putImageData(fill, 0, 0);
@@ -100,9 +113,9 @@ const pinaDoorPreview = (() => {
   function drawHinges(context, source, option) {
     if (option === 'Prema modelu' || !option) return;
     const strips = hingeStrips(source);
-    for (const [i, y] of hingeRows.entries()) {
+    for (const [i, {mount: y, start}] of hingeZones.entries()) {
       // Continue the finish from above and below each original hinge.
-      context.drawImage(strips[i], 162, y);
+      context.drawImage(strips[i], hingeStripX, start);
       if (option === 'Skriveni panti') continue;
       const roll = option === 'Roll panti';
       const x = roll ? 190 : 185;
