@@ -33,23 +33,36 @@ const pinaDoorPreview = (() => {
     }
   }
 
+  // The inside and outside aperture have slightly different contours in the source renders.
+  const ma07Glass = {
+    outside: {left: [349, 469, 469, 349], right: [511, 621, 621, 511]},
+    inside: {left: [587, 477, 477, 587], right: [750, 628, 628, 750]},
+  };
+
   function drawLeafGlass(context, model, side, option) {
     if (!option || !panes[model]) return;
     if (model === 'ma07') {
+      const {left, right} = ma07Glass[side];
+      const top = 357;
+      const bottom = 1415;
+      const firstThird = top + (bottom - top) / 3;
+      const secondThird = bottom - (bottom - top) / 3;
       context.save();
-      if (side === 'inside') {
-        context.translate(1100, 0);
-        context.scale(-1, 1);
-      }
-      context.beginPath();
-      context.moveTo(351, 357);
-      context.lineTo(513, 357);
-      context.bezierCurveTo(622, 688, 631, 1054, 513, 1412);
-      context.lineTo(351, 1412);
-      context.bezierCurveTo(470, 1054, 471, 690, 351, 357);
-      context.closePath();
-      context.clip();
-      glass(context, option, 350, 356, 252, 1058);
+      const aperture = new Path2D();
+      aperture.moveTo(left[0], top);
+      aperture.lineTo(right[0], top);
+      aperture.bezierCurveTo(right[1], firstThird, right[2], secondThird, right[3], bottom);
+      aperture.lineTo(left[3], bottom);
+      aperture.bezierCurveTo(left[2], secondThird, left[1], firstThird, left[0], top);
+      aperture.closePath();
+      context.clip(aperture);
+      const paneX = Math.min(...left);
+      glass(context, option, paneX, top, Math.max(...right) - paneX, bottom - top);
+      context.restore();
+      context.save();
+      context.strokeStyle = '#6f7a814d';
+      context.lineWidth = 3;
+      context.stroke(aperture);
       context.restore();
       return;
     }
@@ -137,7 +150,7 @@ const pinaDoorPreview = (() => {
     const context = canvas.getContext('2d', {willReadFrequently: Boolean(color)});
     context.drawImage(original, 0, 0, canvas.width, canvas.height);
     if (!wallColors[color]) return;
-    const maskPath = 'scenes/wall-masks.webp?v=exterior-fixture';
+    const maskPath = 'scenes/wall-masks.webp?v=planter-edges';
     if (!walls.has(maskPath)) {
       const loaded = loadImage(new URL(maskPath, assetDirectory));
       walls.set(maskPath, loaded);
