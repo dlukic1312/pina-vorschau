@@ -196,11 +196,84 @@ const pinaDoorPreview = (() => {
     context.putImageData(pixels, 0, 0);
   }
 
+  // Composition coordinates use the original 400 × 200 photo proportions.
+  const sceneWindows = {
+    'classic-outside': {source: [342, 11.5, 58, 112], repair: [329, 0, 71, 133], wallX: 255, missing: 'right'},
+    'classic-inside': {source: [0, 11.5, 58, 111.5], repair: [0, 0, 70, 132], wallX: 75, missing: 'left'},
+    'modern-outside': {source: [16, 0, 47, 150.5], repair: [11, 0, 64, 158], wallX: 77},
+    'modern-inside': {source: [339, 3.9, 48, 148.5], repair: [331, 0, 65, 160], wallX: 263},
+  };
+
+  function placeExampleWindow(scene, name) {
+    const {source, repair, wallX, missing} = sceneWindows[name];
+    const scale = scene.width / 400;
+    const context = scene.getContext('2d');
+    const [sx, sy, sw, sh] = source;
+    const [rx, ry, rw, rh] = repair;
+    const classic = name.startsWith('classic');
+    const left = name === 'classic-inside' || name === 'modern-outside';
+    const width = classic ? 47 : 36;
+    const height = classic ? 86 : 115;
+    const center = left ? 45 : 355;
+    const top = 33;
+
+    // Save the glazing before the original opening is covered with neighboring plaster.
+    const window = document.createElement('canvas');
+    const edge = missing ? 5 : 0;
+    window.width = Math.round((sw + edge) * scale);
+    window.height = Math.round(sh * scale);
+    const glazing = window.getContext('2d');
+    const imageOffset = missing === 'left' ? edge * scale : 0;
+    glazing.drawImage(scene, sx * scale, sy * scale, sw * scale, sh * scale,
+      imageOffset, 0, sw * scale, window.height);
+    if (missing) {
+      // The classic frames reach the edge of the source photo. Mirror the intact jamb.
+      glazing.save();
+      glazing.translate(missing === 'left' ? edge * scale : window.width, 0);
+      glazing.scale(-1, 1);
+      const jamb = missing === 'left' ? sx + sw - edge : sx;
+      glazing.drawImage(scene, jamb * scale, sy * scale, edge * scale, sh * scale,
+        0, 0, edge * scale, window.height);
+      glazing.restore();
+    }
+
+    const plaster = document.createElement('canvas');
+    plaster.width = Math.round(rw * scale);
+    plaster.height = Math.round(rh * scale);
+    const wall = plaster.getContext('2d');
+    wall.drawImage(scene, wallX * scale, ry * scale, rw * scale, rh * scale,
+      0, 0, plaster.width, plaster.height);
+    wall.globalCompositeOperation = 'destination-in';
+    const edgeWidth = 6 * scale;
+    const horizontal = wall.createLinearGradient(0, 0, plaster.width, 0);
+    horizontal.addColorStop(0, rx === 0 ? '#fff' : '#fff0');
+    horizontal.addColorStop(edgeWidth / plaster.width, '#fff');
+    horizontal.addColorStop(1 - edgeWidth / plaster.width, '#fff');
+    horizontal.addColorStop(1, rx + rw === 400 ? '#fff' : '#fff0');
+    wall.fillStyle = horizontal;
+    wall.fillRect(0, 0, plaster.width, plaster.height);
+    const bottom = wall.createLinearGradient(0, 0, 0, plaster.height);
+    bottom.addColorStop(1 - edgeWidth / plaster.height, '#fff');
+    bottom.addColorStop(1, '#fff0');
+    wall.fillStyle = bottom;
+    wall.fillRect(0, 0, plaster.width, plaster.height);
+    context.drawImage(plaster, rx * scale, ry * scale);
+
+    context.save();
+    context.shadowColor = '#1c150c45';
+    context.shadowOffsetY = 1.1 * scale;
+    context.shadowBlur = 2 * scale;
+    context.drawImage(window, (center - width / 2) * scale, top * scale,
+      width * scale, height * scale);
+    context.restore();
+  }
+
   async function exampleScene(canvas, assetDirectory, {path, name, color}) {
     const original = document.createElement('canvas');
     original.width = 1200;
     original.height = 600;
     await scene(original, assetDirectory, path, name, color);
+    placeExampleWindow(original, name);
 
     // Take width from the two empty wall bands. Keep the windows, furniture and
     // central area at the same scale on both axes.
