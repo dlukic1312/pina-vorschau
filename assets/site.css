@@ -813,7 +813,7 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   background: #ede9e2 var(--scene-photo) center bottom / cover no-repeat;
 }
 [data-door-side="outside"] { --scene-photo: url("scenes/modern-outside.webp?v=entry-scenes"); }
-[data-door-side="inside"] { --scene-photo: url("scenes/modern-inside.webp?v=entry-scenes"); }
+[data-door-side="inside"] { --scene-photo: url("scenes/modern-inside.webp?v=window-view"); }
 [data-scene="classic"] [data-door-side="outside"] {
   --scene-photo: url("scenes/classic-outside.webp?v=entry-scenes");
   --scene-floor-depth: .106;
@@ -1041,7 +1041,7 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
     --scene-photo: url("scenes/modern-outside-desktop.webp");
   }
   body:not(.mobile-preview) [data-door-side="inside"] {
-    --scene-photo: url("scenes/modern-inside-desktop.webp");
+    --scene-photo: url("scenes/modern-inside-desktop.webp?v=window-view");
   }
   body:not(.mobile-preview) [data-scene="classic"] [data-door-side="outside"] {
     --scene-photo: url("scenes/classic-outside-desktop.webp");
