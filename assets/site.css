@@ -682,7 +682,6 @@ body.mobile-preview .config :is(legend,input,select){scroll-margin-top:12rem}
     top: 62px;
     z-index: 2;
   }
-  body.mobile-preview .config .door-stage { --stage-height-limit: clamp(110px, 22svh, 205px); }
 }
 
 .photo-attachment { margin: 1rem 0; padding: .8rem 1rem; }
@@ -788,26 +787,28 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   }
   .config .preview .door-model-name { margin-bottom: .3rem; }
   .config .door-views { margin-bottom: .45rem; }
-  .config .door-panel .door-stage { --stage-height-limit: clamp(110px, 22svh, 205px); }
   .config .preview .hint { margin-block: .35rem; font-size: .75rem; }
   .config #config-form :is(legend, input, button, select) { scroll-margin-top: min(60svh, 32rem); }
 }
 
 .preview-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
 .door-stage {
-  --stage-height-limit: clamp(185px, 30svh, 275px);
+  /* The example photos are 2:1. Reserve space above the transom and on both sides. */
+  --scene-assembly-width: .60;
   --max-assembly-height-ratio: 1.157;
-  --leaf-height: min(calc(var(--stage-height-limit) / var(--max-assembly-height-ratio)),
-    calc(62cqw / var(--widest-assembly-aspect, .86)));
+  --scene-top-share: .046;
+  --scene-top-space: calc(50cqw * var(--scene-top-share));
+  --scene-floor-height: calc(50cqw - 50cqw / (1 + var(--scene-floor-depth, .099)));
+  --stage-door-height: calc(50cqw - var(--scene-top-space) - var(--scene-floor-height));
+  --leaf-height: min(calc(var(--stage-door-height) / var(--max-assembly-height-ratio)),
+    calc(100cqw * var(--scene-assembly-width) / var(--widest-assembly-aspect, .86)));
   --leaf-width: calc(var(--leaf-height) * var(--leaf-aspect, .5035));
-  --stage-door-height: calc(var(--leaf-height) * var(--max-assembly-height-ratio));
-  --scene-top-space: .6rem;
-  --scene-floor-height: calc((var(--stage-door-height) + var(--scene-top-space)) * var(--scene-floor-depth, .099));
+  aspect-ratio: 2;
   display: grid;
   grid-template: var(--stage-door-height) / minmax(0, 1fr);
   place-items: end center;
   padding: var(--scene-top-space) 0 var(--scene-floor-height);
-  background: #ede9e2 var(--scene-photo) center bottom / 100% 100% no-repeat;
+  background: #ede9e2 var(--scene-photo) center bottom / 100% auto no-repeat;
 }
 [data-door-side="outside"] { --scene-photo: url("scenes/modern-outside.webp?v=entry-scenes"); }
 [data-door-side="inside"] { --scene-photo: url("scenes/modern-inside.webp?v=entry-scenes"); }
@@ -878,7 +879,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 .config .door-panel .door-stage > .door-assembly {
   width: calc(var(--leaf-width) * var(--assembly-width-ratio, 1));
   height: calc(var(--leaf-height) * var(--assembly-height-ratio, 1));
-  translate: calc(var(--leaf-width) * var(--assembly-offset-ratio, 0)) 0;
   object-fit: fill;
 }
 
@@ -1047,9 +1047,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   }
   body:not(.mobile-preview) .config > .wrap { width: min(1760px, calc(100% - 48px)); }
   body:not(.mobile-preview) .config-grid { grid-template-columns: minmax(0, 2.2fr) minmax(19rem, 1fr); }
-  body:not(.mobile-preview) .config .door-stage {
-    --leaf-height: min(52svh, 520px, calc(68cqw / var(--widest-assembly-aspect, .86)));
-  }
 }
 
 @media (761px <= width < 1050px) {

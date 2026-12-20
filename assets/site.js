@@ -667,6 +667,8 @@ if (get('config-form')) {
     return {
       path: styles.getPropertyValue('--scene-photo').match(/url\(["']?([^"')]+)["']?\)/)?.[1],
       floorDepth: Number(styles.getPropertyValue('--scene-floor-depth')) || .099,
+      widthShare: Number(styles.getPropertyValue('--scene-assembly-width')),
+      topShare: Number(styles.getPropertyValue('--scene-top-share')),
       name: get('door-comparison').dataset.scene + '-' + side,
       color: previewBackgrounds[side],
     };
@@ -971,7 +973,6 @@ if (get('config-form')) {
       stage.style.setProperty('--widest-assembly-aspect', (doorWidth + 2 * sideWidth) / doorHeight);
       canvas.style.setProperty('--assembly-width-ratio', canvas.width / doorWidth);
       canvas.style.setProperty('--assembly-height-ratio', canvas.height / doorHeight);
-      canvas.style.setProperty('--assembly-offset-ratio', (canvas.width / 2 - x - doorWidth / 2) / doorWidth);
     }
     canvas.setAttribute('aria-label', image.alt + ' · ' + direction.value +
       (hasLayout ? ' · Shematski prikaz bočnih dijelova i nadsvjetla' : ''));
@@ -1300,7 +1301,7 @@ if (get('config-form')) {
         return {label, note, door, caption: 'Vaša fotografija', scene: capture(photo, 0, 0, photo.width, photo.height)};
       }
 
-      const {path, name, color, floorDepth} = sceneSource(side);
+      const {path, name, color, floorDepth, widthShare, topShare} = sceneSource(side);
       if (!path) throw new Error('Scene image unavailable');
       const scene = document.createElement('canvas');
       scene.width = 1000;
@@ -1310,8 +1311,8 @@ if (get('config-form')) {
       const floor = Math.round(scene.height / (1 + floorDepth));
       const maxWidth = bounds.width + 2 * Math.round(sidePanelWidth * bounds.width / doorSource[2]);
       const maxHeight = bounds.height + Math.round(transomHeight * bounds.height / doorSource[3]);
-      const scale = Math.min(scene.width * .62 / maxWidth, (floor - 23) / maxHeight);
-      context.drawImage(assembly, scene.width / 2 - (bounds.x + bounds.width / 2) * scale,
+      const scale = Math.min(scene.width * widthShare / maxWidth, (floor - scene.height * topShare) / maxHeight);
+      context.drawImage(assembly, (scene.width - assembly.width * scale) / 2,
         floor - assembly.height * scale, assembly.width * scale, assembly.height * scale);
       return {label, note, door, caption: sceneName, scene};
     }));
