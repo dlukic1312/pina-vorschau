@@ -168,5 +168,33 @@ const pinaDoorPreview = (() => {
     context.putImageData(pixels, 0, 0);
   }
 
-  return {drawHinges, drawLeafGlass, glass, scene};
+  async function exampleScene(canvas, assetDirectory, {path, name, color}) {
+    const original = document.createElement('canvas');
+    original.width = 1200;
+    original.height = 600;
+    await scene(original, assetDirectory, path, name, color);
+
+    // Take width from the two empty wall bands. Keep the windows, furniture and
+    // central area at the same scale on both axes.
+    const wallInset = .22;
+    const wallEnd = .35;
+    const wallScale = .2;
+    const bandWidth = wallEnd - wallInset;
+    const composedWidth = original.width * (1 - 2 * bandWidth * (1 - wallScale));
+    const scale = canvas.height / original.height;
+    const context = canvas.getContext('2d');
+    let destinationX = (canvas.width - composedWidth * scale) / 2;
+    const boundaries = [0, wallInset, wallEnd, 1 - wallEnd, 1 - wallInset, 1];
+    for (let i = 0; i < boundaries.length - 1; i += 1) {
+      const sourceX = boundaries[i] * original.width;
+      const sourceWidth = (boundaries[i + 1] - boundaries[i]) * original.width;
+      const width = sourceWidth * scale * (i % 2 ? wallScale : 1);
+      const left = Math.round(destinationX);
+      destinationX += width;
+      context.drawImage(original, sourceX, 0, sourceWidth, original.height,
+        left, 0, Math.round(destinationX) - left, canvas.height);
+    }
+  }
+
+  return {drawHinges, drawLeafGlass, glass, scene, exampleScene};
 })();

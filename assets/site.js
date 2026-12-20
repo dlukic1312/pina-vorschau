@@ -675,21 +675,20 @@ if (get('config-form')) {
     };
   }
 
-  async function updateSceneColor(side) {
+  async function updateScene(side) {
     const request = sceneRequests[side] = (sceneRequests[side] || 0) + 1;
     const current = sceneCanvases[side];
-    if (current) current.hidden = true;
-    const {path, name, color} = sceneSource(side);
-    if (!color || !path) return;
+    const options = sceneSource(side);
+    if (!options.path) return;
     const layer = document.createElement('canvas');
     layer.className = 'scene-color-layer';
     layer.setAttribute('aria-hidden', 'true');
     layer.width = 1000;
-    layer.height = 500;
+    layer.height = Math.round(layer.width * options.heightShare);
     try {
-      await pinaDoorPreview.scene(layer, assetDirectory, path, name, color);
+      await pinaDoorPreview.exampleScene(layer, assetDirectory, options);
     } catch {
-      return; // The original background remains visible if its color mask is unavailable.
+      return; // Keep the existing background if an asset cannot be loaded.
     }
     if (request !== sceneRequests[side]) return;
     if (current) current.replaceWith(layer);
@@ -697,7 +696,8 @@ if (get('config-form')) {
     sceneCanvases[side] = layer;
   }
 
-  desktopScene.addEventListener('change', () => Object.keys(doorViews).forEach(updateSceneColor));
+  desktopScene.addEventListener('change', () => Object.keys(doorViews).forEach(updateScene));
+  Object.keys(doorViews).forEach(updateScene);
 
   const backgroundPicker = get('background-picker');
   let wallSide = 'outside';
@@ -728,7 +728,7 @@ if (get('config-form')) {
       for (const button of backgroundPicker.querySelectorAll('[data-scene-choice]')) {
         button.setAttribute('aria-pressed', String(button === scene));
       }
-      Object.keys(doorViews).forEach(updateSceneColor);
+      Object.keys(doorViews).forEach(updateScene);
       backgroundPicker.close();
       return;
     }
@@ -736,7 +736,7 @@ if (get('config-form')) {
     if (!swatch) return;
     previewBackgrounds[wallSide] = swatch.dataset.background;
     interiorView = wallSide === 'inside';
-    updateSceneColor(wallSide);
+    updateScene(wallSide);
     update();
     backgroundPicker.close();
   });
@@ -1302,20 +1302,14 @@ if (get('config-form')) {
         return {label, note, door, caption: 'Vaša fotografija', scene: capture(photo, 0, 0, photo.width, photo.height)};
       }
 
-      const {path, name, color, floorDepth, widthShare, topShare, heightShare} = sceneSource(side);
-      if (!path) throw new Error('Scene image unavailable');
+      const options = sceneSource(side);
+      const {floorDepth, widthShare, topShare, heightShare} = options;
+      if (!options.path) throw new Error('Scene image unavailable');
       const scene = document.createElement('canvas');
       scene.width = 1000;
       scene.height = Math.round(scene.width * heightShare);
-      // The tint mask covers the full 2:1 photo. Crop the finished image like the live preview.
-      const background = document.createElement('canvas');
-      background.width = 1200;
-      background.height = 600;
-      await pinaDoorPreview.scene(background, assetDirectory, path, name, color);
+      await pinaDoorPreview.exampleScene(scene, assetDirectory, options);
       const context = scene.getContext('2d');
-      const cropWidth = background.height / heightShare;
-      context.drawImage(background, (background.width - cropWidth) / 2, 0,
-        cropWidth, background.height, 0, 0, scene.width, scene.height);
       const floor = Math.round(scene.height / (1 + floorDepth));
       const maxWidth = bounds.width + 2 * Math.round(sidePanelWidth * bounds.width / doorSource[2]);
       const maxHeight = bounds.height + Math.round(transomHeight * bounds.height / doorSource[3]);

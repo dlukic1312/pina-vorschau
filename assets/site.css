@@ -793,8 +793,8 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 
 .preview-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
 .door-stage {
-  /* Show a centered 7:4 crop of the 2:1 example photos. */
-  --scene-height-share: .57142857;
+  /* Leave room around the assembly in the compact example scenes. */
+  --scene-height-share: .70;
   --scene-height: calc(100cqw * var(--scene-height-share));
   --scene-assembly-width: .60;
   --max-assembly-height-ratio: 1.157;
@@ -936,7 +936,6 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   object-fit: cover;
   object-position: center bottom;
 }
-.door-stage > .scene-color-layer[hidden] { display: none; }
 @media (max-width:760px) {
   .config.section { padding-top: .65rem; }
   .config .config-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
