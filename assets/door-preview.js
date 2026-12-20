@@ -198,14 +198,14 @@ const pinaDoorPreview = (() => {
 
   // Composition coordinates use the original 400 × 200 photo proportions.
   const sceneWindows = {
-    'classic-outside': {source: [342, 11.5, 58, 112], repair: [329, 0, 71, 133], wallX: 255, missing: 'right'},
-    'classic-inside': {source: [0, 11.5, 58, 111.5], repair: [0, 0, 70, 132], wallX: 75, missing: 'left'},
-    'modern-outside': {source: [16, 0, 47, 150.5], repair: [11, 0, 64, 158], wallX: 77},
-    'modern-inside': {source: [339, 3.9, 48, 148.5], repair: [331, 0, 65, 160], wallX: 263},
+    'classic-outside': {source: [342, 11.5, 58, 112], repair: [329, 0, 71, 140], missing: 'right'},
+    'classic-inside': {source: [0, 11.5, 58, 111.5], repair: [0, 0, 70, 140], missing: 'left'},
+    'modern-outside': {source: [16, 0, 47, 150.5], repair: [11, 0, 64, 158]},
+    'modern-inside': {source: [339, 3.9, 48, 148.5], repair: [331, 0, 65, 160]},
   };
 
   function placeExampleWindow(scene, name) {
-    const {source, repair, wallX, missing} = sceneWindows[name];
+    const {source, repair, missing} = sceneWindows[name];
     const scale = scene.width / 400;
     const context = scene.getContext('2d');
     const [sx, sy, sw, sh] = source;
@@ -241,8 +241,14 @@ const pinaDoorPreview = (() => {
     plaster.width = Math.round(rw * scale);
     plaster.height = Math.round(rh * scale);
     const wall = plaster.getContext('2d');
-    wall.drawImage(scene, wallX * scale, ry * scale, rw * scale, rh * scale,
+    // Reflect the plaster right next to the join so its light and color meet the wall.
+    const adjacentX = left ? rx + rw : rx - rw;
+    wall.save();
+    wall.translate(plaster.width, 0);
+    wall.scale(-1, 1);
+    wall.drawImage(scene, adjacentX * scale, ry * scale, rw * scale, rh * scale,
       0, 0, plaster.width, plaster.height);
+    wall.restore();
     wall.globalCompositeOperation = 'destination-in';
     const edgeWidth = 6 * scale;
     const horizontal = wall.createLinearGradient(0, 0, plaster.width, 0);
