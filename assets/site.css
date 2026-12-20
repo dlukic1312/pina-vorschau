@@ -793,22 +793,24 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
 
 .preview-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
 .door-stage {
-  /* The example photos are 2:1. Reserve space above the transom and on both sides. */
+  /* Show a centered 7:4 crop of the 2:1 example photos. */
+  --scene-height-share: .57142857;
+  --scene-height: calc(100cqw * var(--scene-height-share));
   --scene-assembly-width: .60;
   --max-assembly-height-ratio: 1.157;
   --scene-top-share: .046;
-  --scene-top-space: calc(50cqw * var(--scene-top-share));
-  --scene-floor-height: calc(50cqw - 50cqw / (1 + var(--scene-floor-depth, .099)));
-  --stage-door-height: calc(50cqw - var(--scene-top-space) - var(--scene-floor-height));
+  --scene-top-space: calc(var(--scene-height) * var(--scene-top-share));
+  --scene-floor-height: calc(var(--scene-height) - var(--scene-height) / (1 + var(--scene-floor-depth, .099)));
+  --stage-door-height: calc(var(--scene-height) - var(--scene-top-space) - var(--scene-floor-height));
   --leaf-height: min(calc(var(--stage-door-height) / var(--max-assembly-height-ratio)),
     calc(100cqw * var(--scene-assembly-width) / var(--widest-assembly-aspect, .86)));
   --leaf-width: calc(var(--leaf-height) * var(--leaf-aspect, .5035));
-  aspect-ratio: 2;
+  aspect-ratio: calc(1 / var(--scene-height-share));
   display: grid;
   grid-template: var(--stage-door-height) / minmax(0, 1fr);
   place-items: end center;
   padding: var(--scene-top-space) 0 var(--scene-floor-height);
-  background: #ede9e2 var(--scene-photo) center bottom / 100% auto no-repeat;
+  background: #ede9e2 var(--scene-photo) center bottom / cover no-repeat;
 }
 [data-door-side="outside"] { --scene-photo: url("scenes/modern-outside.webp?v=entry-scenes"); }
 [data-door-side="inside"] { --scene-photo: url("scenes/modern-inside.webp?v=entry-scenes"); }
@@ -931,6 +933,8 @@ body.mobile-preview .look-overview details .fields { grid-template-columns: 1fr;
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  object-fit: cover;
+  object-position: center bottom;
 }
 .door-stage > .scene-color-layer[hidden] { display: none; }
 @media (max-width:760px) {

@@ -669,6 +669,7 @@ if (get('config-form')) {
       floorDepth: Number(styles.getPropertyValue('--scene-floor-depth')) || .099,
       widthShare: Number(styles.getPropertyValue('--scene-assembly-width')),
       topShare: Number(styles.getPropertyValue('--scene-top-share')),
+      heightShare: Number(styles.getPropertyValue('--scene-height-share')),
       name: get('door-comparison').dataset.scene + '-' + side,
       color: previewBackgrounds[side],
     };
@@ -1301,13 +1302,20 @@ if (get('config-form')) {
         return {label, note, door, caption: 'Vaša fotografija', scene: capture(photo, 0, 0, photo.width, photo.height)};
       }
 
-      const {path, name, color, floorDepth, widthShare, topShare} = sceneSource(side);
+      const {path, name, color, floorDepth, widthShare, topShare, heightShare} = sceneSource(side);
       if (!path) throw new Error('Scene image unavailable');
       const scene = document.createElement('canvas');
       scene.width = 1000;
-      scene.height = 500;
-      await pinaDoorPreview.scene(scene, assetDirectory, path, name, color);
+      scene.height = Math.round(scene.width * heightShare);
+      // The tint mask covers the full 2:1 photo. Crop the finished image like the live preview.
+      const background = document.createElement('canvas');
+      background.width = 1200;
+      background.height = 600;
+      await pinaDoorPreview.scene(background, assetDirectory, path, name, color);
       const context = scene.getContext('2d');
+      const cropWidth = background.height / heightShare;
+      context.drawImage(background, (background.width - cropWidth) / 2, 0,
+        cropWidth, background.height, 0, 0, scene.width, scene.height);
       const floor = Math.round(scene.height / (1 + floorDepth));
       const maxWidth = bounds.width + 2 * Math.round(sidePanelWidth * bounds.width / doorSource[2]);
       const maxHeight = bounds.height + Math.round(transomHeight * bounds.height / doorSource[3]);
