@@ -152,17 +152,13 @@ const pinaDoorPreview = (() => {
     return image.decode().then(() => image);
   }
 
-  function sceneImage(assetDirectory, source) {
+  async function scene(canvas, assetDirectory, source, name, color) {
     if (!walls.has(source)) {
       const loaded = loadImage(new URL(source, assetDirectory));
       walls.set(source, loaded);
       loaded.catch(() => walls.delete(source));
     }
-    return walls.get(source);
-  }
-
-  async function scene(canvas, assetDirectory, source, name, color) {
-    const original = await sceneImage(assetDirectory, source);
+    const original = await walls.get(source);
     const context = canvas.getContext('2d', {willReadFrequently: Boolean(color)});
     context.drawImage(original, 0, 0, canvas.width, canvas.height);
     if (!wallColors[color]) return;
@@ -207,37 +203,32 @@ const pinaDoorPreview = (() => {
     'modern-inside': {source: [339, 3.9, 48, 148.5], repair: [331, 0, 65, 160]},
   };
 
-  const windowInteriors = {
+  const exteriorGlazing = {
     'classic-outside': {
       opening: [351, 24, 47.7, 83.5],
       panes: [[351, 24, 47.7, 83.5]],
-      room: [326, 90, 51, 90],
+      shades: ['#898275', '#736e63', '#5e584f'],
     },
     'modern-outside': {
       opening: [22, 8, 36, 134.5],
       panes: [[22, 8, 36, 35], [22, 47.5, 36, 95]],
-      room: [7, 37, 36, 134],
+      shades: ['#777a75', '#656863', '#515550'],
     },
   };
 
-  function drawRoomThroughWindow(context, sceneName, room, sx, sy, scale) {
-    const {opening, panes, room: view} = windowInteriors[sceneName];
+  function shadeExteriorGlazing(context, {opening, panes, shades}, sx, sy, scale) {
     const dest = ([x, y, w, h]) => [(x - sx) * scale, (y - sy) * scale, w * scale, h * scale];
+    const [x, y, width, height] = dest(opening);
+    // Keep the glass dark from outside, with just enough light to suggest the wall behind it.
+    const shade = context.createLinearGradient(x, y, x + width, y + height);
+    shades.forEach((color, index) => shade.addColorStop(index / (shades.length - 1), color));
     context.save();
-    context.beginPath();
-    for (const pane of panes) context.rect(...dest(pane));
-    context.clip();
-    // Use a continuous view of the matching room across both panes and keep the original mullion.
-    if (room) {
-      const source = view.map((value, i) => value * (i % 2 ? room.naturalHeight / 200 : room.naturalWidth / 400));
-      context.drawImage(room, ...source, ...dest(opening));
-    }
-    context.fillStyle = room ? '#24231e35' : '#b0aaa0';
-    context.fillRect(...dest(opening));
+    context.fillStyle = shade;
+    for (const pane of panes) context.fillRect(...dest(pane));
     context.restore();
   }
 
-  function placeExampleWindow(scene, name, room) {
+  function placeExampleWindow(scene, name) {
     const {source, repair, missing} = sceneWindows[name];
     const scale = scene.width / 400;
     const context = scene.getContext('2d');
@@ -259,7 +250,8 @@ const pinaDoorPreview = (() => {
     const imageOffset = missing === 'left' ? edge * scale : 0;
     glazing.drawImage(scene, sx * scale, sy * scale, sw * scale, sh * scale,
       imageOffset, 0, sw * scale, window.height);
-    if (windowInteriors[name]) drawRoomThroughWindow(glazing, name, room, sx, sy, scale);
+    const exterior = exteriorGlazing[name];
+    if (exterior) shadeExteriorGlazing(glazing, exterior, sx, sy, scale);
     if (missing) {
       // The classic frames reach the edge of the source photo. Mirror the intact jamb.
       glazing.save();
@@ -308,15 +300,12 @@ const pinaDoorPreview = (() => {
     context.restore();
   }
 
-  async function exampleScene(canvas, assetDirectory, {path, name, color, roomPath}) {
+  async function exampleScene(canvas, assetDirectory, {path, name, color}) {
     const original = document.createElement('canvas');
     original.width = 1200;
     original.height = 600;
-    const [, room] = await Promise.all([
-      scene(original, assetDirectory, path, name, color),
-      roomPath && sceneImage(assetDirectory, roomPath).catch(() => null),
-    ]);
-    placeExampleWindow(original, name, room);
+    await scene(original, assetDirectory, path, name, color);
+    placeExampleWindow(original, name);
 
     // Take width from the two empty wall bands. Keep the windows, furniture and
     // central area at the same scale on both axes.

@@ -671,7 +671,6 @@ if (get('config-form')) {
       topShare: Number(styles.getPropertyValue('--scene-top-share')),
       heightShare: Number(styles.getPropertyValue('--scene-height-share')),
       name: get('door-comparison').dataset.scene + '-' + side,
-      roomPath: side === 'outside' ? sceneSource('inside').path : undefined,
       color: previewBackgrounds[side],
     };
   }
