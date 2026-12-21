@@ -205,30 +205,53 @@ const pinaDoorPreview = (() => {
 
   const exteriorGlazing = {
     'classic-outside': {
-      opening: [351, 24, 47.7, 83.5],
-      panes: [[351, 24, 47.7, 83.5]],
-      shades: ['#898275', '#736e63', '#5e584f'],
+      panes: [[351.1, 24.9, 38.6, 80.4]],
+      defaultInterior: [209, 190, 167],
     },
     'modern-outside': {
-      opening: [22, 8, 36, 134.5],
-      panes: [[22, 8, 36, 35], [22, 47.5, 36, 95]],
-      shades: ['#777a75', '#656863', '#515550'],
+      panes: [[22.8, 8.7, 36.5, 37.2], [22.8, 48.5, 36.5, 95.8]],
+      defaultInterior: [200, 183, 164],
     },
   };
 
-  function shadeExteriorGlazing(context, {opening, panes, shades}, sx, sy, scale) {
-    const dest = ([x, y, w, h]) => [(x - sx) * scale, (y - sy) * scale, w * scale, h * scale];
-    const [x, y, width, height] = dest(opening);
-    // Keep the glass dark from outside, with just enough light to suggest the wall behind it.
-    const shade = context.createLinearGradient(x, y, x + width, y + height);
-    shades.forEach((color, index) => shade.addColorStop(index / (shades.length - 1), color));
-    context.save();
-    context.fillStyle = shade;
-    for (const pane of panes) context.fillRect(...dest(pane));
-    context.restore();
+  function shadeExteriorGlazing(context, {panes, defaultInterior}, sx, sy, scale, interiorColor) {
+    const wall = wallColors[interiorColor] ?? defaultInterior;
+    const [firstX, firstY, firstWidth] = panes[0];
+    const [, lastY, , lastHeight] = panes[panes.length - 1];
+    const left = (firstX - sx) * scale;
+    const top = (firstY - sy) * scale;
+    const right = left + firstWidth * scale;
+    const bottom = (lastY + lastHeight - sy) * scale;
+
+    // Let the plaster color show through with reduced light and a faint sky reflection.
+    const sky = [195, 207, 220];
+    const shade = context.createLinearGradient(left, top, right, bottom);
+    for (const [stop, light, reflection] of [[0, .92, .08], [.44, .87, .04], [1, .82, .02]]) {
+      const channels = wall.map((channel, index) =>
+        Math.round(channel * light * (1 - reflection) + sky[index] * reflection));
+      shade.addColorStop(stop, `rgb(${channels.join(', ')})`);
+    }
+
+    const sheen = context.createLinearGradient(left, top, right, top + .38 * (bottom - top));
+    sheen.addColorStop(0, '#fff0');
+    sheen.addColorStop(.26, '#fff0');
+    sheen.addColorStop(.41, '#ffffff15');
+    sheen.addColorStop(.62, '#fff0');
+    sheen.addColorStop(1, '#fff0');
+
+    for (const [paneX, paneY, paneWidth, paneHeight] of panes) {
+      const x = (paneX - sx) * scale;
+      const y = (paneY - sy) * scale;
+      const width = paneWidth * scale;
+      const height = paneHeight * scale;
+      context.fillStyle = shade;
+      context.fillRect(x, y, width, height);
+      context.fillStyle = sheen;
+      context.fillRect(x, y, width, height);
+    }
   }
 
-  function placeExampleWindow(scene, name) {
+  function placeExampleWindow(scene, name, interiorColor) {
     const {source, repair, missing} = sceneWindows[name];
     const scale = scene.width / 400;
     const context = scene.getContext('2d');
@@ -251,7 +274,7 @@ const pinaDoorPreview = (() => {
     glazing.drawImage(scene, sx * scale, sy * scale, sw * scale, sh * scale,
       imageOffset, 0, sw * scale, window.height);
     const exterior = exteriorGlazing[name];
-    if (exterior) shadeExteriorGlazing(glazing, exterior, sx, sy, scale);
+    if (exterior) shadeExteriorGlazing(glazing, exterior, sx, sy, scale, interiorColor);
     if (missing) {
       // The classic frames reach the edge of the source photo. Mirror the intact jamb.
       glazing.save();
@@ -300,12 +323,12 @@ const pinaDoorPreview = (() => {
     context.restore();
   }
 
-  async function exampleScene(canvas, assetDirectory, {path, name, color}) {
+  async function exampleScene(canvas, assetDirectory, {path, name, color, interiorColor}) {
     const original = document.createElement('canvas');
     original.width = 1200;
     original.height = 600;
     await scene(original, assetDirectory, path, name, color);
-    placeExampleWindow(original, name);
+    placeExampleWindow(original, name, interiorColor);
 
     // Take width from the two empty wall bands. Keep the windows, furniture and
     // central area at the same scale on both axes.
