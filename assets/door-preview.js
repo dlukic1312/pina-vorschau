@@ -152,6 +152,17 @@ const pinaDoorPreview = (() => {
     return image.decode().then(() => image);
   }
 
+  function tintPlasterPixel(pixels, offset, target, strength, referenceLight) {
+    // Keep the original shadows without mixing the plaster's hue into the selected color.
+    const light = pixels[offset] * .26 + pixels[offset + 1] * .55 + pixels[offset + 2] * .19;
+    const shade = (light - referenceLight) * .58;
+    for (let channel = 0; channel < 3; channel += 1) {
+      const original = pixels[offset + channel];
+      const tint = Math.max(0, Math.min(255, target[channel] + shade));
+      pixels[offset + channel] = original + (tint - original) * strength;
+    }
+  }
+
   async function scene(canvas, assetDirectory, source, name, color) {
     if (!walls.has(source)) {
       const loaded = loadImage(new URL(source, assetDirectory));
@@ -178,19 +189,10 @@ const pinaDoorPreview = (() => {
       0, 0, mask.width, mask.height);
     const coverage = maskContext.getImageData(0, 0, mask.width, mask.height).data;
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const wallLuminance = 183;
     const target = wallColors[color];
     for (let i = 0; i < pixels.data.length; i += 4) {
       const strength = coverage[i] / 255;
-      if (!strength) continue;
-      // Retain shadows and highlights without carrying the original plaster hue into the new paint.
-      const light = pixels.data[i] * .26 + pixels.data[i + 1] * .55 + pixels.data[i + 2] * .19;
-      const shade = (light - wallLuminance) * .58;
-      for (let channel = 0; channel < 3; channel += 1) {
-        const original = pixels.data[i + channel];
-        const tint = Math.max(0, Math.min(255, target[channel] + shade));
-        pixels.data[i + channel] = original + (tint - original) * strength;
-      }
+      if (strength) tintPlasterPixel(pixels.data, i, target, strength, 183);
     }
     context.putImageData(pixels, 0, 0);
   }
@@ -201,6 +203,7 @@ const pinaDoorPreview = (() => {
     'classic-outside': {
       source: [342, 11.5, 58, 112], repair: [329, 0, 71, 140], missing: 'right',
       frame: [3.7, 3.4, 55.6, 100.6], sill: [0, 104, 63, 7.4],
+      leftCrop: 23,
     },
     'classic-inside': {
       source: [0, 11.5, 58, 111.5], repair: [0, 0, 70, 140], missing: 'left',
@@ -213,8 +216,25 @@ const pinaDoorPreview = (() => {
     'modern-inside': {
       source: [339, 3.9, 48, 148.5], repair: [331, 0, 65, 160],
       frame: [.9, 2.4, 42.8, 144.1],
+      // The exterior window reveal is visible to the right of the garden in both panes.
+      exteriorReveal: [[373.3, 11.5, 4.2, 35.8], [373.3, 51, 4.2, 93.6]],
     },
   };
+
+  function tintWindowReveal(canvas, sections, color) {
+    const target = wallColors[color];
+    if (!sections || !target) return;
+    const context = canvas.getContext('2d');
+    const scale = canvas.width / 400;
+    for (const section of sections) {
+      const [x, y, width, height] = section.map((value) => Math.round(value * scale));
+      const pixels = context.getImageData(x, y, width, height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        tintPlasterPixel(pixels.data, i, target, 1, 229);
+      }
+      context.putImageData(pixels, x, y);
+    }
+  }
 
   const exteriorGlazing = {
     'classic-outside': {
@@ -363,15 +383,16 @@ const pinaDoorPreview = (() => {
     context.restore();
   }
 
-  async function exampleScene(canvas, assetDirectory, {path, name, color, interiorColor}) {
+  async function exampleScene(canvas, assetDirectory, {path, name, color, interiorColor, exteriorColor}) {
     const original = document.createElement('canvas');
     original.width = 1200;
     original.height = 600;
     await scene(original, assetDirectory, path, name, color);
+    const {exteriorReveal, leftCrop = 0} = sceneWindows[name];
+    tintWindowReveal(original, exteriorReveal, exteriorColor);
     placeExampleWindow(original, name, interiorColor);
 
-    // Take width from the two empty wall bands. Keep the windows, furniture and
-    // central area at the same scale on both axes.
+    // Compress the empty wall bands while keeping the windows and furniture at photo scale.
     const wallInset = .22;
     const wallEnd = .35;
     const wallScale = .2;
@@ -381,10 +402,13 @@ const pinaDoorPreview = (() => {
     const context = canvas.getContext('2d');
     let destinationX = (canvas.width - composedWidth * scale) / 2;
     const boundaries = [0, wallInset, wallEnd, 1 - wallEnd, 1 - wallInset, 1];
+    // Slide the first band past the cropped trim, borrowing room from the adjoining empty wall.
+    const leftShift = Math.max(0, leftCrop / 400 + Math.min(0, destinationX) / (original.width * scale));
+    const sourceBoundaries = [leftShift, wallInset + leftShift, ...boundaries.slice(2)];
     for (let i = 0; i < boundaries.length - 1; i += 1) {
-      const sourceX = boundaries[i] * original.width;
-      const sourceWidth = (boundaries[i + 1] - boundaries[i]) * original.width;
-      const width = sourceWidth * scale * (i % 2 ? wallScale : 1);
+      const sourceX = sourceBoundaries[i] * original.width;
+      const sourceWidth = (sourceBoundaries[i + 1] - sourceBoundaries[i]) * original.width;
+      const width = (boundaries[i + 1] - boundaries[i]) * original.width * scale * (i % 2 ? wallScale : 1);
       const left = Math.round(destinationX);
       destinationX += width;
       context.drawImage(original, sourceX, 0, sourceWidth, original.height,

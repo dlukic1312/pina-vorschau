@@ -673,6 +673,7 @@ if (get('config-form')) {
       name: get('door-comparison').dataset.scene + '-' + side,
       color: previewBackgrounds[side],
       interiorColor: previewBackgrounds.inside,
+      exteriorColor: previewBackgrounds.outside,
     };
   }
 
@@ -737,8 +738,7 @@ if (get('config-form')) {
     if (!swatch) return;
     previewBackgrounds[wallSide] = swatch.dataset.background;
     interiorView = wallSide === 'inside';
-    updateScene(wallSide);
-    if (wallSide === 'inside') updateScene('outside');
+    Object.keys(doorViews).forEach(updateScene);
     update();
     backgroundPicker.close();
   });
