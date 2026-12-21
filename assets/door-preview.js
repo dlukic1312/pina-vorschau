@@ -163,6 +163,29 @@ const pinaDoorPreview = (() => {
     }
   }
 
+  function refineModernInteriorMask(context) {
+    // Both interior photos share the same furniture positions in 1200 × 600 coordinates.
+    context.save();
+    context.scale(context.canvas.width / 1200, context.canvas.height / 600);
+    context.fillStyle = '#fff';
+    context.fillRect(0, 284, 250, 261.8);
+    context.fillRect(250, 544, 950, 1.8);
+    context.beginPath();
+    context.rect(0, 284, 250, 262);
+    context.clip();
+    context.fillStyle = '#000';
+
+    // Follow the vase, the two books and the table, including the shadowed leg.
+    context.fill(new Path2D('M0 283H31 C37 284 37 288 33 292 C30 296 34 299 43 303 C64 313 59 348 49 367 Q45 381 38 390H0Z'));
+    context.fill(new Path2D('M50 390V374 L60 373V359 L129 358 L142.5 355.5 L143 358 L140.5 360 V370 L151.6 370.6 L150.3 374 V385.5 L147 390Z'));
+    context.fill(new Path2D('M0 388 L151 386.2 L227.5 385.8 Q229 386 228.5 390 L228.1 401 Q222 408 212 411 L200 412 V546 H152.4 V411.5 H0Z'));
+
+    // The opening in the woven handle also shows painted wall.
+    context.fill(new Path2D('M92.5 455 C96 444 101 435 111 434 C122 433 126 444 122 457 L119.3 465 L111.5 461 L114 455 C117 445 117.2 440 111.5 440.8 C104.2 442 101.5 451 99.3 456Z'));
+    context.fill(new Path2D('M0 455 L24 454.8 Q40 451 53 451 L86 450.8 Q100 450 104.5 456 L113 459.5 L120 459 Q123 478 123 497 Q125 520 121.5 533 Q120 541 113.8 546H0Z'));
+    context.restore();
+  }
+
   async function scene(canvas, assetDirectory, source, name, color) {
     if (!walls.has(source)) {
       const loaded = loadImage(new URL(source, assetDirectory));
@@ -187,6 +210,7 @@ const pinaDoorPreview = (() => {
     const maskHeight = atlas.naturalHeight / Object.keys(maskRows).length;
     maskContext.drawImage(atlas, 0, maskRows[name] * maskHeight, atlas.naturalWidth, maskHeight,
       0, 0, mask.width, mask.height);
+    if (name === 'modern-inside') refineModernInteriorMask(maskContext);
     const coverage = maskContext.getImageData(0, 0, mask.width, mask.height).data;
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const target = wallColors[color];
