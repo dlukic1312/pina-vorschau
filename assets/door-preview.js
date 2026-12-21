@@ -211,6 +211,7 @@ const pinaDoorPreview = (() => {
     'modern-outside': {
       panes: [[22.8, 8.7, 36.5, 37.2], [22.8, 48.5, 36.5, 95.8]],
       defaultInterior: [200, 183, 164],
+      mirrorLeftJamb: true,
     },
   };
 
@@ -274,6 +275,24 @@ const pinaDoorPreview = (() => {
     glazing.drawImage(scene, sx * scale, sy * scale, sw * scale, sh * scale,
       imageOffset, 0, sw * scale, window.height);
     const exterior = exteriorGlazing[name];
+    if (exterior?.mirrorLeftJamb) {
+      // The plant overlaps the left jamb in the photo. Reuse the clean right jamb.
+      const [paneX, , paneWidth] = exterior.panes[0];
+      const rightJamb = paneX + paneWidth;
+      const leftJambWidth = (paneX - sx) * scale;
+      glazing.save();
+      glazing.translate(leftJambWidth, 0);
+      glazing.scale(-1, 1);
+      glazing.drawImage(scene, rightJamb * scale, sy * scale,
+        (sx + sw - rightJamb) * scale, sh * scale, 0, 0, leftJambWidth, window.height);
+      const [, lowerPaneY, , lowerPaneHeight] = exterior.panes[1];
+      const sillY = lowerPaneY + lowerPaneHeight;
+      const sillHeight = (sy + sh - sillY) * scale;
+      const corner = 4 * scale;
+      glazing.drawImage(scene, rightJamb * scale - corner, sillY * scale, corner, sillHeight,
+        -corner, (sillY - sy) * scale, corner, sillHeight);
+      glazing.restore();
+    }
     if (exterior) shadeExteriorGlazing(glazing, exterior, sx, sy, scale, interiorColor);
     if (missing) {
       // The classic frames reach the edge of the source photo. Mirror the intact jamb.
