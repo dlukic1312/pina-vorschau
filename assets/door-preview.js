@@ -195,12 +195,25 @@ const pinaDoorPreview = (() => {
     context.putImageData(pixels, 0, 0);
   }
 
-  // Composition coordinates use the original 400 × 200 photo proportions.
+  // Coordinates use the original 400 × 200 photo proportions.
+  // The frame and sill are relative to the extracted window, including any mirrored jamb.
   const sceneWindows = {
-    'classic-outside': {source: [342, 11.5, 58, 112], repair: [329, 0, 71, 140], missing: 'right'},
-    'classic-inside': {source: [0, 11.5, 58, 111.5], repair: [0, 0, 70, 140], missing: 'left'},
-    'modern-outside': {source: [16, 0, 47, 150.5], repair: [11, 0, 64, 158]},
-    'modern-inside': {source: [339, 3.9, 48, 148.5], repair: [331, 0, 65, 160]},
+    'classic-outside': {
+      source: [342, 11.5, 58, 112], repair: [329, 0, 71, 140], missing: 'right',
+      frame: [3.7, 3.4, 55.6, 100.6], sill: [0, 104, 63, 7.4],
+    },
+    'classic-inside': {
+      source: [0, 11.5, 58, 111.5], repair: [0, 0, 70, 140], missing: 'left',
+      frame: [2.8, 1.9, 57.4, 104.8],
+    },
+    'modern-outside': {
+      source: [16, 0, 47, 150.5], repair: [11, 0, 64, 158],
+      frame: [4.5, 3.6, 41.1, 145.4],
+    },
+    'modern-inside': {
+      source: [339, 3.9, 48, 148.5], repair: [331, 0, 65, 160],
+      frame: [.9, 2.4, 42.8, 144.1],
+    },
   };
 
   const exteriorGlazing = {
@@ -253,7 +266,7 @@ const pinaDoorPreview = (() => {
   }
 
   function placeExampleWindow(scene, name, interiorColor) {
-    const {source, repair, missing} = sceneWindows[name];
+    const {source, repair, missing, frame, sill} = sceneWindows[name];
     const scale = scene.width / 400;
     const context = scene.getContext('2d');
     const [sx, sy, sw, sh] = source;
@@ -305,6 +318,14 @@ const pinaDoorPreview = (() => {
       glazing.restore();
     }
 
+    // Keep the frame and sill. The new opening meets the recolored plaster directly.
+    glazing.globalCompositeOperation = 'destination-in';
+    glazing.fillStyle = '#000';
+    glazing.beginPath();
+    glazing.rect(...frame.map((value) => value * scale));
+    if (sill) glazing.rect(...sill.map((value) => value * scale));
+    glazing.fill();
+
     const plaster = document.createElement('canvas');
     plaster.width = Math.round(rw * scale);
     plaster.height = Math.round(rh * scale);
@@ -334,9 +355,9 @@ const pinaDoorPreview = (() => {
     context.drawImage(plaster, rx * scale, ry * scale);
 
     context.save();
-    context.shadowColor = '#1c150c45';
-    context.shadowOffsetY = 1.1 * scale;
-    context.shadowBlur = 2 * scale;
+    context.shadowColor = '#18171640';
+    context.shadowOffsetY = .8 * scale;
+    context.shadowBlur = 1.4 * scale;
     context.drawImage(window, (center - width / 2) * scale, top * scale,
       width * scale, height * scale);
     context.restore();
