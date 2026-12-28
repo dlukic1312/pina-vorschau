@@ -318,7 +318,7 @@ function configurationPdf(summary, views, logo) {
   const details = page('Detaljni prikaz vrata', model, 2);
 
   for (const [index, view] of views.entries()) {
-    const x = 72 + 564 * index;
+    const x = views.length === 1 ? 354 : 72 + 564 * index;
     for (const [context, image, height] of [
       [overview.context, view.scene, 316],
       [details.context, view.door, 1060],
@@ -459,8 +459,9 @@ if (get('config-form')) {
     }];
   }));
   const marlexEntries = Object.keys(marlexModels).map((id) => [id, id.toUpperCase()]);
+  const referenceEntries = Object.keys(pinaCatalogue.models).map((id) => [id, id.toUpperCase()]);
   const modelsByLine = {
-    pina: marlexEntries,
+    pina: [...marlexEntries, ...referenceEntries],
   };
   const availableFinishes = [
     'FS 9016', 'FS 9010', 'FS 1015', '90147', 'FS 7039', 'FS 2900', '80077',
@@ -489,6 +490,8 @@ if (get('config-form')) {
     outside: get('outside-door'),
     inside: get('inside-door'),
   };
+  const referenceDoor = get('reference-door');
+  const configSection = get('konfigurator');
 
   function fillOptions(select, entries, preferred) {
     select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
@@ -525,6 +528,7 @@ if (get('config-form')) {
   }
 
   function imageFor(key, inside = false, finish = '') {
+    if (pinaCatalogue.models[key]) return new URL('modeli/' + key + '.webp', assetDirectory).href;
     if (hasFinishImage(key, inside, finish)) {
       const side = inside ? 'unutra' : 'izvana';
       return new URL('marlex/varijante/' + key + '-' + side + '-' + finishSamples[finish] + '.webp', assetDirectory).href;
@@ -1070,7 +1074,6 @@ if (get('config-form')) {
     };
     const marlex = marlexModels[model.value];
     const isMarlex = Boolean(marlex);
-    get('system-label').hidden = isMarlex;
     get('marlex-details').hidden = !isMarlex;
     get('inside-handle-label').hidden = !isMarlex;
     get('lock-type-label').hidden = !isMarlex;
@@ -1111,6 +1114,51 @@ if (get('config-form')) {
     renderSampleOptions();
   }
 
+  function setReferenceOptions(reference) {
+    const choices = {
+      'reference-profile': reference.profiles,
+      'reference-finish': ['Prema modelu', ...pinaCatalogue.finishes, 'Druga boja prema dogovoru'],
+      'reference-inside-finish': ['Kao izvana', 'Prema modelu', ...pinaCatalogue.finishes, 'Druga boja prema dogovoru'],
+      'reference-handle': reference.recessedGrip ? ['Prema modelu'] : ['Prema modelu', 'Nehrđajući čelik', 'Crna izvedba'],
+    };
+    for (const [id, values] of Object.entries(choices)) {
+      const select = get(id);
+      fillOptions(select, values.map((value) => [value, value]), select.value);
+    }
+    const glass = get('reference-glazing');
+    glass.disabled = !reference.glazed;
+    get('reference-glazing-label').hidden = glass.disabled;
+    if (glass.disabled) glass.selectedIndex = 0;
+  }
+
+  function updateReferenceSummary(label, reference) {
+    const hasRc2Option = get('reference-profile').value === 'PINA 95';
+    const rc2 = get('reference-rc2');
+    get('reference-rc2-label').hidden = !hasRc2Option;
+    rc2.disabled = !hasRc2Option;
+    if (!hasRc2Option) rc2.checked = false;
+    const fields = [
+      ['Sustav', 'reference-profile'],
+      ['Smjer otvaranja', 'direction'],
+      ['Vanjska boja', 'reference-finish'],
+      ['Unutarnja boja', 'reference-inside-finish'],
+      ['Bočni dio', 'reference-side'],
+      ['Nadsvjetlo', 'reference-top'],
+      ['Rukohvat', 'reference-handle'],
+      ['Otključavanje', 'reference-access'],
+    ].map(([name, id]) => name + ': ' + get(id).value);
+    const glass = get('reference-glazing').value;
+    get('summary').textContent = [
+      'PINA · ' + label,
+      'Širina: ' + (get('width').value ? get('width').value + ' mm' : 'prema izmjeri'),
+      'Visina: ' + (get('height').value ? get('height').value + ' mm' : 'prema izmjeri'),
+      ...fields,
+      'Staklo: ' + (reference.glazed && glass !== 'Prema modelu' ? glass : reference.glazing),
+      ...(get('reference-led').checked ? ['LED rasvjeta: provjeriti mogućnosti'] : []),
+      ...(rc2.checked ? ['RC2: provjeriti za kompletnu izvedbu'] : []),
+    ].join('\n');
+  }
+
   function selectLine(preferredModel = model.value) {
     const available = modelsByLine[line.value];
     fillOptions(model, available, preferredModel);
@@ -1121,6 +1169,7 @@ if (get('config-form')) {
       const image = new Image();
       image.src = imageFor(key);
       image.alt = '';
+      image.loading = 'lazy';
       button.append(image, label);
       button.addEventListener('click', () => {
         model.value = key;
@@ -1137,10 +1186,27 @@ if (get('config-form')) {
     directionButton.setAttribute('aria-label', directionLabel);
     directionButton.title = directionLabel;
     const label = model.selectedOptions[0].textContent;
+    const reference = pinaCatalogue.models[model.value];
+    configSection.toggleAttribute('data-reference-model', Boolean(reference));
+    get('model-reference').hidden = !reference;
+    get('door-comparison').hidden = Boolean(reference);
     if (configuredModel !== model.value) {
       const preserveChoices = configuredModel !== undefined;
       configuredModel = model.value;
-      setModelOptions(preserveChoices);
+      if (reference) setReferenceOptions(reference);
+      else setModelOptions(preserveChoices);
+    }
+    for (const tile of get('models').children) {
+      tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
+    }
+    if (reference) {
+      get('reference-model-name').textContent = label;
+      referenceDoor.alt = 'Vanjski kataloški prikaz modela ' + label;
+      const url = imageFor(model.value);
+      if (referenceDoor.src !== url) referenceDoor.src = url;
+      updateReferenceSummary(label, reference);
+      get('status').textContent = '';
+      return;
     }
     const marlex = marlexModels[model.value];
     for (const [side, image] of Object.entries(doorViews)) {
@@ -1199,9 +1265,6 @@ if (get('config-form')) {
     get('door-comparison').dataset.activeSide = interiorView ? 'inside' : 'outside';
     get('door-outside').setAttribute('aria-pressed', String(!interiorView));
     get('door-inside').setAttribute('aria-pressed', String(interiorView));
-    for (const tile of get('models').children) {
-      tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
-    }
     for (const id of Object.keys(sampleGroups)) {
       for (const button of get(id + '-samples')?.children || []) {
         button.setAttribute('aria-pressed', String(button.value === get(id).value));
@@ -1253,8 +1316,7 @@ if (get('config-form')) {
       'Širina: ' + (get('width').value ? get('width').value + ' mm' : 'prema izmjeri'),
       'Visina: ' + (get('height').value ? get('height').value + ' mm' : 'prema izmjeri'),
     ];
-    if (marlex) lines.push('Sustav: CarbonCore LEVEL');
-    else lines.push('Sustav: ' + get('system').value);
+    lines.push('Sustav: CarbonCore LEVEL');
     lines.push('Smjer otvaranja: ' + get('direction').value, 'Vanjska boja krila: ' + get('finish').value, 'Staklo: ' + get('glazing').value, 'Bočni dio: ' + get('side').value,
       'Nadsvjetlo: ' + get('top').value, 'Rukohvat: ' + get('handle').value,
       'Otključavanje: ' + get('access').value);
@@ -1276,6 +1338,19 @@ if (get('config-form')) {
     else update();
   });
   async function pdfViews() {
+    if (pinaCatalogue.models[model.value]) {
+      const snapshot = {summary: get('summary').textContent, modelKey: model.value};
+      const image = new Image();
+      image.src = imageFor(snapshot.modelKey);
+      await image.decode();
+      const door = document.createElement('canvas');
+      door.width = image.naturalWidth;
+      door.height = image.naturalHeight;
+      door.getContext('2d').drawImage(image, 0, 0);
+      const caption = 'Kataloški prikaz';
+      const note = 'Fotografija prikazuje primjer izvedbe. Odabrane opcije navedene su u sažetku.';
+      return {...snapshot, views: [{label: 'Izvana', note, door, caption, scene: door}]};
+    }
     await Promise.all([hardwareReady, scannerReady]);
     await Promise.all(Object.values(doorViews).map((image) => image.decode()));
     const snapshot = {summary: get('summary').textContent, modelKey: model.value};
@@ -1648,7 +1723,7 @@ if (get('config-form')) {
   get('config-test-notice').hidden = !testSubmission;
   document.body.classList.add('config-in-view');
   showStep(0);
-  const linkedPhotoEditor = photoEditorToggles.find((toggle) =>
+  const linkedPhotoEditor = !pinaCatalogue.models[model.value] && photoEditorToggles.find((toggle) =>
     location.hash === '#' + toggle.getAttribute('aria-controls'));
   if (linkedPhotoEditor) {
     interiorView = location.hash === '#interijer';
@@ -1675,7 +1750,8 @@ if (get('config-form')) {
     const status = get('status');
     status.textContent = 'Priprema konfiguracije i priloga…';
     try {
-      const included = Object.keys(selectedPhotoSources).filter((side) => get('include-' + side).checked);
+      const included = pinaCatalogue.models[model.value] ? [] :
+        Object.keys(selectedPhotoSources).filter((side) => get('include-' + side).checked);
       const photos = Object.fromEntries(included.map((side) => [side, preparePhoto(selectedPhotoSources[side])]));
       const {summary, pdf} = await prepareConfigurationPdf();
       const token = crypto.randomUUID();
@@ -1717,12 +1793,9 @@ if (get('contact-form')) {
   const downloadButton = get('contact-download');
   const fragment = new URLSearchParams(location.hash.slice(1));
   const query = new URLSearchParams(location.search);
-  const soldoModel = query.get('soldo') || '';
-  const catalogInquiry = /^(?:[0-9]{3}|E01-ESG)$/.test(soldoModel)
-    ? 'Poštovani, molim ponudu za vrata Soldo Metali TIP ' + soldoModel + '.'
-    : query.get('upit') === 'po-zelji'
-      ? 'Poštovani, molim ponudu za vrata po želji.\n\nOkvirne dimenzije i željena izvedba: '
-      : '';
+  const catalogInquiry = query.get('upit') === 'po-zelji'
+    ? 'Poštovani, molim ponudu za vrata po želji.\n\nOkvirne dimenzije i željena izvedba: '
+    : '';
   const testReceipt = get('test-receipt');
   const testTitle = get('test-receipt-title');
   const receiptFiles = get('test-receipt-files');

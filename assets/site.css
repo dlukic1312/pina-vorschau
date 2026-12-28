@@ -115,6 +115,16 @@ body.mobile-preview .mobile-nav{width:min(430px,100%);margin-inline:auto}
 .config .hint{color:#c3ceda}
 .config .preview{color:#172130;background:#f0f1ef}
 .config .preview .hint{color:#414c58}
+.config .reference-options,
+.config[data-reference-model] .rendered-options,
+.config[data-reference-model] .photo-editor,
+.config[data-reference-model] #marlex-details,
+.config[data-reference-model] #photo-attachment-options{display:none}
+.config[data-reference-model] .reference-options{display:grid}
+.model-reference{margin:0}
+.model-reference img{display:block;width:100%;height:clamp(170px,42svh,450px);object-fit:contain}
+@media(max-width:760px){.model-reference img{height:clamp(115px,23svh,215px)}}
+body.mobile-preview .model-reference img{height:clamp(115px,23svh,215px)}
 .config .preview input:not([type=range]){background:white;color:#172130}
 .config .button{background:#0872b1;color:white}
 .config .button:hover{background:#05649c}
