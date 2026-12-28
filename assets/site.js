@@ -1716,6 +1716,13 @@ if (get('contact-form')) {
   const submitButton = get('contact-send');
   const downloadButton = get('contact-download');
   const fragment = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const soldoModel = query.get('soldo') || '';
+  const catalogInquiry = /^(?:[0-9]{3}|E01-ESG)$/.test(soldoModel)
+    ? 'Poštovani, molim ponudu za vrata Soldo Metali TIP ' + soldoModel + '.'
+    : query.get('upit') === 'po-zelji'
+      ? 'Poštovani, molim ponudu za vrata po želji.\n\nOkvirne dimenzije i željena izvedba: '
+      : '';
   const testReceipt = get('test-receipt');
   const testTitle = get('test-receipt-title');
   const receiptFiles = get('test-receipt-files');
@@ -1796,7 +1803,7 @@ if (get('contact-form')) {
         }
       }
     } else {
-      savedConfig ||= sessionStorage.getItem(attachmentKey);
+      if (!catalogInquiry) savedConfig ||= sessionStorage.getItem(attachmentKey);
       if (photoToken) {
         const draft = JSON.parse(sessionStorage.getItem(photoAttachmentKey));
         if (draft?.token === photoToken) photos = readDraftPhotos(draft.photos);
@@ -1855,6 +1862,10 @@ if (get('contact-form')) {
     if (draftToken && !get('contact-message').value) {
       get('contact-message').value = 'Poštovani, molim ponudu za konfigurirana vrata.';
     }
+  }
+  const contactMessage = get('contact-message');
+  if (catalogInquiry && !draftToken && !photoToken && !savedConfig && !contactMessage.value) {
+    contactMessage.value = catalogInquiry;
   }
 
   get('remove-config').addEventListener('click', () => {
