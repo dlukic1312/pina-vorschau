@@ -1921,6 +1921,7 @@ if (get('contact-form')) {
   }
   let photos = {};
   let configurationPdfFile;
+  let doorPicture = false;
   let savedConfig = fragment.get('konfiguracija');
   const draftToken = fragment.get('upit');
   const photoToken = fragment.get('fotografije');
@@ -1937,6 +1938,7 @@ if (get('contact-form')) {
       if (draft?.token === draftToken) {
         savedConfig = typeof draft.summary === 'string' ? draft.summary : '';
         photos = readDraftPhotos(draft.photos);
+        doorPicture = draft.picture === true;
         const pdf = draft.pdf;
         if (/^pina-ma\d{2}\.pdf$/.test(pdf?.name) &&
             typeof pdf.data === 'string' && pdf.data.startsWith('JVBERi0')) {
@@ -1953,7 +1955,7 @@ if (get('contact-form')) {
   } catch {
     // The form can still accept manually selected attachments.
   }
-  if (draftToken && !configurationPdfFile) {
+  if (draftToken && !configurationPdfFile && !doorPicture) {
     contactStatus.textContent = 'PDF konfiguracije nije dostupan. Možete ga dodati ručno.';
   } else if (photoToken && !Object.keys(photos).length) {
     contactStatus.textContent = 'Fotografije nisu dostupne u ovoj kartici.';
@@ -1983,10 +1985,18 @@ if (get('contact-form')) {
     get('email-file-hint').hidden = direct || !hasFiles;
   }
 
+  if (doorPicture) {
+    // The 3D configurator sends one rendered picture instead of house photographs.
+    photoNames.outside = 'pina-vrata.jpg';
+    get('send-outside').closest('label').lastChild.textContent = ' Slika odabranih vrata';
+    get('save-outside').textContent = 'Preuzmi sliku vrata ↓';
+    photoReview.querySelector('legend').textContent = 'Slika uz upit';
+  }
   for (const side of Object.keys(photos)) {
     const input = get('send-' + side);
     input.closest('label').hidden = false;
-    input.checked = true;
+    // Attachments turn the email draft into a file, so the picture is optional until direct sending is active.
+    input.checked = !doorPicture || direct;
     input.addEventListener('change', updateContactActions);
     const downloadPhoto = get('save-' + side);
     downloadPhoto.hidden = false;
@@ -2000,7 +2010,7 @@ if (get('contact-form')) {
   if (savedConfig && savedConfig.length <= 2000) {
     contactConfig.textContent = savedConfig;
     attachment.hidden = false;
-    if (draftToken && !get('contact-message').value) {
+    if ((draftToken || fragment.get('konfiguracija')) && !get('contact-message').value) {
       get('contact-message').value = 'Poštovani, molim ponudu za konfigurirana vrata.';
     }
   }

@@ -51,7 +51,7 @@ if (window.pinaScene) {
   };
   const PAGE = location.origin + location.pathname;
   const TABS = ['Model', 'Boja', 'Staklo', 'Oprema', 'Upit'];
-  const C = { model: '07', tab: 0, gripOwn: false, own: false, inside: false, out: '7016', inn: '9016', glass: 0, side: 0, top: false, grip: 0, lock: 0, day: false, sent: false };
+  const C = { model: '07', tab: 0, gripOwn: false, own: false, inside: false, out: '7016', inn: '9016', glass: 0, side: 0, top: false, grip: 0, lock: 0, day: false };
   const late = m => +m > 13;
   // Colours to choose from, outside or inside; MA14 has a printed glass face and stays as it is.
   const palette = (m, inn) => !late(m) ? FS : inn ? RAL : [['0', 'Kao na slici', 'iz kataloga', MODELS[m].hex], ...(m === '14' ? [] : RAL)];
@@ -189,13 +189,11 @@ if (window.pinaScene) {
     if (C.tab === 1) { const cur = C.inside ? C.inn : C.out; p.innerHTML = `<h3>${C.inside ? 'Boja iznutra' : 'Boja izvana'}</h3><div class="sw">${palette(C.model, C.inside).map(f => `<button type="button" data-c="${f[0]}" aria-pressed="${f[0] === cur}"><i style="background:${f[3]}"></i>${f[1]}<br><small>${f[2]}</small></button>`).join('')}</div>${C.model === '12' && !C.inside ? '<p>Kod modela MA12 boju mijenja desna strana.</p>' : ''}${C.model === '14' && !C.inside ? '<p>MA14 ima staklenu oblogu s motivom, zato je ovdje samo jedan izgled.</p>' : late(C.model) ? `<p>Boje su izračunate i približne. Konačnu boju odaberite prema uzorku.${C.inside ? ' Unutarnja strana prikazana je shematski.' : ''}</p><p>Vulkanski pepeo, Metalik siva i Lijevano željezo na upit.</p>` : ''}`; }
     if (C.tab === 2) p.innerHTML = `<h3>Bočno staklo</h3>${ops('side', SIDE, 1)}<h3>Nadsvjetlo</h3>${ops('top', ['Bez', 'S nadsvjetlom'])}${has('glass') ? `<h3>Staklo u vratima</h3>${ops('glass', GLASS)}<p>Prikaz stakla je shematski.</p>` : ''}`;
     if (C.tab === 3) p.innerHTML = `${has('bar') ? `<h3>Vanjski rukohvat</h3>${ops('grip', GRIP)}` : ''}<h3>Otključavanje</h3>${ops('lock', LOCK)}<p>Otključavanje se ne vidi na slici. Zapisujemo ga u upit.</p>`;
-    if (C.tab === 4) p.innerHTML = C.sent
-      ? `<h3>Vaš upit je spreman.</h3><p>Ovo je prototip, zato upit nije poslan.</p><p>${summary().map(esc).join('<br>')}</p>`
-      : `<form id="inq"><label class="w" for="q-name">Ime i prezime<input id="q-name" autocomplete="name" required></label><label class="w" for="q-contact">E-pošta ili telefon<input id="q-contact" required></label><label for="q-w">Širina u cm<input id="q-w" inputmode="numeric" placeholder="ako znate"></label><label for="q-h">Visina u cm<input id="q-h" inputmode="numeric" placeholder="ako znate"></label><p class="w" style="margin:0">Približne mjere su dovoljne.</p></form>`;
+    if (C.tab === 4) p.innerHTML = `<form id="inq"><label for="q-w">Širina u cm<input id="q-w" inputmode="numeric" maxlength="6" placeholder="ako znate"></label><label for="q-h">Visina u cm<input id="q-h" inputmode="numeric" maxlength="6" placeholder="ako znate"></label><p class="w" style="margin:0">Približne mjere su dovoljne. Ime i poruku upisujete u sljedećem koraku.</p></form><h3>Vaš odabir</h3><p>${summary().map(esc).join('<br>')}</p>`;
     for (const i of p.querySelectorAll('input')) i.value = field[i.id] || '';
     const now = col(C.inside ? C.inn : C.out, C.inside);
     $('sum').innerHTML = `<b>MA${C.model}</b><br>${now[1]}, ${now[2]}`;
-    $('nx').textContent = C.tab < 4 ? 'Dalje: ' + TABS[C.tab + 1] : C.sent ? 'Promijenite odabir' : 'Pripremite upit';
+    $('nx').textContent = C.tab < 4 ? 'Dalje: ' + TABS[C.tab + 1] : 'Nastavite na upit';
     $('hb').setAttribute('aria-pressed', home.on); $('vo').setAttribute('aria-pressed', !C.inside && !home.on); $('vi').setAttribute('aria-pressed', C.inside); $('dn').textContent = C.day ? 'Večer' : 'Dan'; $('dn').setAttribute('aria-label', C.day ? 'Prikaži navečer' : 'Prikaži po danu'); $('dn').removeAttribute('aria-pressed');
     p.scrollTop = keep ? y : 0;
     const md = p.querySelector('.md'); if (md) { if (keep && x !== undefined) md.scrollLeft = x; else { const b = md.querySelector('[aria-pressed=true]'); md.scrollLeft = b.offsetLeft - md.offsetLeft - md.clientWidth / 2 + b.offsetWidth / 2; } }
@@ -207,16 +205,28 @@ if (window.pinaScene) {
   $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { C.tab = +b.dataset.t; draw(); $('tabs').children[C.tab].focus({ preventScroll: true }); } };
   $('pane').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.m) { C.sent = false; if (C.inside) view(false); choose(b.dataset.m); $('pane').querySelector(`[data-m="${b.dataset.m}"]`)?.focus({ preventScroll: true }); return; }
+    if (b.dataset.m) { if (C.inside) view(false); choose(b.dataset.m); $('pane').querySelector(`[data-m="${b.dataset.m}"]`)?.focus({ preventScroll: true }); return; }
     if (b.dataset.c) { if (C.inside) C.inn = b.dataset.c; else paint(b.dataset.c); }
     if (b.dataset.k) { const q = b.dataset.k; C[q] = q === 'top' ? !!+b.dataset.v : +b.dataset.v; if (q === 'grip') C.gripOwn = true; if (q === 'side' || q === 'top') fit = build(); if ((q === 'grip' || q === 'side' || q === 'top') && C.inside) view(false); }
-    C.sent = false; draw(true);
+    draw(true);
     const sel = b.dataset.c ? `[data-c="${b.dataset.c}"]` : `[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`; $('pane').querySelector(sel)?.focus({ preventScroll: true });
   };
   $('pane').addEventListener('input', e => { field[e.target.id] = e.target.value; });
-  const send = () => { const f = $('inq'); if (f && !f.reportValidity()) return; C.sent = true; draw(); };
+  // Hand the door over to the contact form: within this tab by storage, with the picture; otherwise as text in the address.
+  const send = () => {
+    const mm = ['q-w', 'q-h'].map(k => (field[k] || '').trim()), link = PAGE + '#' + code();
+    const text = [...summary(), ...(mm[0] || mm[1] ? [`Približne mjere: širina ${mm[0] || '?'} cm, visina ${mm[1] || '?'} cm`] : []), `Prikaz: ${link}`].join('\n');
+    let hash = new URLSearchParams({ konfiguracija: text });
+    try {
+      const token = crypto.randomUUID(), image = cur ? picture().toDataURL('image/jpeg', .85).split(',')[1] : '';
+      sessionStorage.setItem(new URL('.', location.href).pathname + 'pina-door-configuration-draft', JSON.stringify({ token, summary: text, picture: true, photos: image ? { outside: image } : {} }));
+      hash = new URLSearchParams({ upit: token });
+    } catch { /* the text in the address is enough */ }
+    history.replaceState(null, '', '#' + code());   // the way back leads to this door
+    location.href = 'kontakt/#' + hash;
+  };
   $('pane').addEventListener('submit', e => { e.preventDefault(); send(); });
-  $('nx').onclick = () => { if (C.tab < 4) C.tab++; else if (C.sent) { C.sent = false; C.tab = 0; } else { send(); return; } draw(); };
+  $('nx').onclick = () => { if (C.tab < 4) C.tab++; else { send(); return; } draw(); };
 
   // Drag to look at the door from the side.
   let grab = null, moved = 0; const gl = $('gl');
@@ -231,7 +241,7 @@ if (window.pinaScene) {
   const read = h => {
     const q = /^#v-(\d\d)-(\d+)-(\d+)-([0-3])-([0-3])-([01])-([01])-([01])-([01])$/.exec(h);
     if (!q || !MODELS[q[1]] || !palette(q[1]).some(f => f[0] === q[2]) || !palette(q[1], true).some(f => f[0] === q[3])) return false;
-    Object.assign(C, { model: q[1], out: q[2], inn: q[3], glass: +q[4], side: +q[5], top: q[6] === '1', grip: +q[7], lock: +q[8], day: q[9] === '1', own: true, gripOwn: true, sent: false }); return true;
+    Object.assign(C, { model: q[1], out: q[2], inn: q[3], glass: +q[4], side: +q[5], top: q[6] === '1', grip: +q[7], lock: +q[8], day: q[9] === '1', own: true, gripOwn: true }); return true;
   };
   const saved = { frame: S.metal.color.getHex(), metal: S.metal.metalness, map: S.inner.map, coat: I.coat.value, glass: leafM.emissiveMap, glow: S.glassGlow.position.clone(), kids: S.leaf.children.map(o => [o.position.clone(), o.scale.y]) };
   const leave = () => {
@@ -252,8 +262,7 @@ if (window.pinaScene) {
   };
 
   // Something to take along: a picture of this door and an address that opens it again.
-  $('sh').onclick = () => {
-    if (!cur) return;
+  const picture = () => {
     const w = 1080, h = 1350, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h;
     const old = [S.stage.clientWidth, S.stage.clientHeight, S.ren.getPixelRatio()];
     S.ren.setPixelRatio(1); S.ren.setSize(1080, 1080, false); cam.aspect = 1; cam.updateProjectionMatrix(); square = true; frame(performance.now(), 0); g.drawImage($('gl'), 0, 0, 1080, 1080); square = false;
@@ -261,7 +270,11 @@ if (window.pinaScene) {
     g.fillStyle = '#0c1118'; g.fillRect(0, 1080, w, 270); g.fillStyle = '#f4f1ec'; g.font = '600 58px Archivo, Arial, sans-serif'; g.fillText(`MA${C.model}`, 56, 1180);
     g.font = '400 30px Archivo, Arial, sans-serif'; g.fillStyle = '#d9dce0'; const t = summary().slice(1); g.fillText(t.slice(0, 2).join('   '), 56, 1240); g.fillText(t.slice(2, 5).join('   '), 56, 1290, w - 112);
     const lg = $('logo'); if (lg.naturalWidth) g.drawImage(lg, w - 56 - 230, 1112, 230, 230 * lg.naturalHeight / lg.naturalWidth);
-    $('pic').src = c.toDataURL('image/jpeg', .9); $('url').value = PAGE + '#' + code(); $('cp').textContent = 'Kopirajte poveznicu'; $('tn2').hidden = !home.on; $('take').showModal();
+    return c;
+  };
+  $('sh').onclick = () => {
+    if (!cur) return;
+    $('pic').src = picture().toDataURL('image/jpeg', .9); $('url').value = PAGE + '#' + code(); $('cp').textContent = 'Kopirajte poveznicu'; $('tn2').hidden = !home.on; $('take').showModal();
   };
   $('cp').onclick = async () => { try { await navigator.clipboard.writeText($('url').value); $('cp').textContent = 'Kopirano'; } catch { $('url').select(); $('cp').textContent = 'Kopirajte označeni tekst'; } };
   $('tx').onclick = () => $('take').close();
