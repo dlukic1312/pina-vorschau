@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Konfigurator | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-unified-models">
+<link rel="stylesheet" href="../assets/site.css?v=pina-interior-views">
 <script src="../assets/door-preview.js?v=pina-console-wall-mask" defer></script>
-<script src="../assets/pina-catalogue.js?v=1" defer></script>
-<script src="../assets/site.js?v=pina-unified-models" defer></script>
+<script src="../assets/pina-catalogue.js?v=2" defer></script>
+<script src="../assets/site.js?v=pina-interior-views" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -25,8 +25,12 @@
 <div class="config-grid"><div class="preview">
 <figure id="model-reference" class="model-reference" hidden>
 <p class="door-model-name" id="reference-model-name"></p>
+<div class="door-views" id="reference-views" role="group" aria-label="Prikaz vrata" hidden>
+<button type="button" id="reference-outside" aria-pressed="true" aria-controls="reference-door">Izvana</button>
+<button type="button" id="reference-inside" aria-pressed="false" aria-controls="reference-door">Iznutra</button>
+</div>
 <img id="reference-door" width="600" height="900" alt="">
-<figcaption class="hint">Kataloški prikaz izvana. Odabrane opcije navedene su u sažetku.</figcaption>
+<figcaption class="hint" id="reference-caption">Kataloški prikaz izvana. Odabrane opcije navedene su u sažetku.</figcaption>
 </figure>
 <div class="door-comparison" id="door-comparison" data-active-side="outside" data-scene="modern">
 <div class="preview-heading"><p class="door-model-name" id="caption">MA01</p>

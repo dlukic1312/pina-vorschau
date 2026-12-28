@@ -45,6 +45,38 @@ document.addEventListener('click', (event) => {
   if (!event.target.closest('.site-header')) setMenu(false);
 });
 
+const catalogFilter = get('catalog-filter');
+if (catalogFilter) {
+  const cards = [...document.querySelectorAll('.catalog-models .model-card')].map((card) => {
+    const id = new URL(card.href).searchParams.get('model');
+    const glazed = pinaCatalogue.models[id]?.glazed ?? pinaCatalogue.glazedRenderedModels.includes(id);
+    return {card, category: glazed ? 'glazed' : 'solid'};
+  });
+  const filters = [...catalogFilter.querySelectorAll('[data-glazing-filter]')];
+  const resultCount = get('catalog-result-count');
+  let selection = '';
+  function filterModels() {
+    for (const filter of filters) {
+      filter.setAttribute('aria-pressed', String(filter.dataset.glazingFilter === selection));
+    }
+    let visible = 0;
+    for (const {card, category} of cards) {
+      card.hidden = Boolean(selection && category !== selection);
+      if (!card.hidden) visible += 1;
+    }
+    resultCount.textContent = visible + ' modela';
+  }
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      const next = filter.dataset.glazingFilter;
+      selection = selection === next ? '' : next;
+      filterModels();
+    });
+  }
+  filterModels();
+  catalogFilter.hidden = false;
+}
+
 const homeScrollStages = [...document.querySelectorAll('.home-scroll-stage')];
 if (homeScrollStages.length) {
   const home = document.querySelector('.home');
@@ -454,7 +486,7 @@ if (get('config-form')) {
       number,
       color,
       insideColor: number === 6 ? 'FS 9016' : color,
-      hasPanelGlass: [5, 6, 7, 8, 9, 10, 11, 13].includes(number),
+      hasPanelGlass: pinaCatalogue.glazedRenderedModels.includes('ma' + String(number).padStart(2, '0')),
       hasRectangularInteriorHandle: ![2, 4].includes(number),
     }];
   }));
@@ -491,6 +523,9 @@ if (get('config-form')) {
     inside: get('inside-door'),
   };
   const referenceDoor = get('reference-door');
+  const referenceOutside = get('reference-outside');
+  const referenceInside = get('reference-inside');
+  let referenceInteriorView = false;
   const configSection = get('konfigurator');
 
   function fillOptions(select, entries, preferred) {
@@ -528,7 +563,10 @@ if (get('config-form')) {
   }
 
   function imageFor(key, inside = false, finish = '') {
-    if (pinaCatalogue.models[key]) return new URL('modeli/' + key + '.webp', assetDirectory).href;
+    const reference = pinaCatalogue.models[key];
+    if (reference) {
+      return new URL('modeli/' + key + (inside && reference.inside ? '-unutra.jpg' : '.webp'), assetDirectory).href;
+    }
     if (hasFinishImage(key, inside, finish)) {
       const side = inside ? 'unutra' : 'izvana';
       return new URL('marlex/varijante/' + key + '-' + side + '-' + finishSamples[finish] + '.webp', assetDirectory).href;
@@ -1180,6 +1218,23 @@ if (get('config-form')) {
     update();
   }
 
+  function showReferenceView(inside) {
+    const reference = pinaCatalogue.models[model.value];
+    referenceInteriorView = Boolean(inside && reference.inside);
+    const label = model.selectedOptions[0].textContent;
+    get('reference-model-name').textContent = label;
+    get('reference-views').hidden = !reference.inside;
+    referenceOutside.setAttribute('aria-pressed', String(!referenceInteriorView));
+    referenceInside.setAttribute('aria-pressed', String(referenceInteriorView));
+    referenceDoor.alt = (referenceInteriorView ? 'Unutarnji referentni' : 'Vanjski kataloški') + ' prikaz modela ' + label;
+    get('reference-caption').textContent = (referenceInteriorView ? 'Referentni prikaz iznutra.' : 'Kataloški prikaz izvana.') +
+      ' Odabrane opcije navedene su u sažetku.';
+    const url = imageFor(model.value, referenceInteriorView);
+    if (referenceDoor.src !== url) referenceDoor.src = url;
+  }
+  referenceOutside.addEventListener('click', () => showReferenceView(false));
+  referenceInside.addEventListener('click', () => showReferenceView(true));
+
   function update() {
     directionButton.dataset.direction = direction.value;
     const directionLabel = 'Smjer otvaranja · ' + direction.value;
@@ -1193,6 +1248,7 @@ if (get('config-form')) {
     if (configuredModel !== model.value) {
       const preserveChoices = configuredModel !== undefined;
       configuredModel = model.value;
+      referenceInteriorView = false;
       if (reference) setReferenceOptions(reference);
       else setModelOptions(preserveChoices);
     }
@@ -1200,10 +1256,7 @@ if (get('config-form')) {
       tile.setAttribute('aria-pressed', String(tile.dataset.model === model.value));
     }
     if (reference) {
-      get('reference-model-name').textContent = label;
-      referenceDoor.alt = 'Vanjski kataloški prikaz modela ' + label;
-      const url = imageFor(model.value);
-      if (referenceDoor.src !== url) referenceDoor.src = url;
+      showReferenceView(referenceInteriorView);
       updateReferenceSummary(label, reference);
       get('status').textContent = '';
       return;
@@ -1338,18 +1391,22 @@ if (get('config-form')) {
     else update();
   });
   async function pdfViews() {
-    if (pinaCatalogue.models[model.value]) {
+    const reference = pinaCatalogue.models[model.value];
+    if (reference) {
       const snapshot = {summary: get('summary').textContent, modelKey: model.value};
-      const image = new Image();
-      image.src = imageFor(snapshot.modelKey);
-      await image.decode();
-      const door = document.createElement('canvas');
-      door.width = image.naturalWidth;
-      door.height = image.naturalHeight;
-      door.getContext('2d').drawImage(image, 0, 0);
-      const caption = 'Kataloški prikaz';
-      const note = 'Fotografija prikazuje primjer izvedbe. Odabrane opcije navedene su u sažetku.';
-      return {...snapshot, views: [{label: 'Izvana', note, door, caption, scene: door}]};
+      const views = await Promise.all((reference.inside ? [false, true] : [false]).map(async (inside) => {
+        const image = new Image();
+        image.src = imageFor(snapshot.modelKey, inside);
+        await image.decode();
+        const door = document.createElement('canvas');
+        door.width = image.naturalWidth;
+        door.height = image.naturalHeight;
+        door.getContext('2d').drawImage(image, 0, 0);
+        const caption = inside ? 'Referentni prikaz' : 'Kataloški prikaz';
+        const note = 'Prikaz je primjer izvedbe. Odabrane opcije navedene su u sažetku.';
+        return {label: inside ? 'Iznutra' : 'Izvana', note, door, caption, scene: door};
+      }));
+      return {...snapshot, views};
     }
     await Promise.all([hardwareReady, scannerReady]);
     await Promise.all(Object.values(doorViews).map((image) => image.decode()));
