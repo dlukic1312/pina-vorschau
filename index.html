@@ -53,9 +53,10 @@ h1{font-size:clamp(46px,7.4vw,112px)}
 #more .trail{animation:trail 2.4s linear infinite}
 #more .ch path{animation:chev 2.4s linear infinite}
 #more .ch path:first-child{animation-delay:.18s}
-@keyframes swipe{0%{transform:translateY(16px);opacity:0}14%{transform:translateY(16px);opacity:1}62%{transform:translateY(-26px);opacity:1}80%,100%{transform:translateY(-26px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#more .hand{animation:swipe 3.2s ease-in-out infinite!important}#more .ch path{animation:chev 3.2s linear infinite!important}}
+@keyframes swipe{0%,12%{transform:translateY(16px);opacity:1}58%{transform:translateY(-26px);opacity:1}74%{transform:translateY(-26px);opacity:0}75%,86%{transform:translateY(16px);opacity:0}100%{transform:translateY(16px);opacity:1}}
 @keyframes trail{0%,22%{opacity:0}42%{opacity:.8}66%,100%{opacity:0}}
-@keyframes chev{0%,25%{opacity:.25}50%{opacity:1}85%,100%{opacity:.25}}
+@keyframes chev{0%,25%{opacity:.5}50%{opacity:1}85%,100%{opacity:.25}}
 #open i{width:12px;height:12px;border-radius:50%;background:var(--glow);animation:beat 2s ease-out infinite}
 @keyframes beat{from{box-shadow:0 0 0 0 rgba(255,201,138,.6)}70%,to{box-shadow:0 0 0 14px rgba(255,201,138,0)}}
 .say .row a:not(.btn){min-height:44px;display:inline-flex;align-items:center}
@@ -75,7 +76,7 @@ h1{font-size:clamp(46px,7.4vw,112px)}
       <p>Aluminijska ulazna vrata po mjeri vašeg doma.</p>
       <div class="row"><a href="#modeli">Prikaži modele</a></div>
     </div>
-    <button id="more" aria-label="Listajte i uđite"><svg width="64" height="132" viewBox="0 0 64 132" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ch" stroke="#ffc98a" stroke-width="3"><path d="M22 14l10-9 10 9"/><path d="M22 27l10-9 10 9"/></g><g class="hand"><path class="trail" d="M27 84v34" stroke="#ffc98a" stroke-width="5"/><path d="M22 92V66a5 5 0 0 1 10 0v17l12 2.6a7 7 0 0 1 5.4 7.8l-1.6 11.2a10 10 0 0 1-9.9 8.6H29.600a10 10 0 0 1-7.800-3.700L11.800 98.500a4.800 4.800 0 0 1 7-6.500l3.200 2.800" fill="#0c1118" stroke-width="2.600"/></g></svg><span>Listajte</span></button>
+    <button id="more" class="on" aria-label="Listajte i uđite"><svg width="64" height="132" viewBox="0 0 64 132" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ch" stroke="#ffc98a" stroke-width="3"><path d="M22 14l10-9 10 9"/><path d="M22 27l10-9 10 9"/></g><g class="hand"><path class="trail" d="M27 84v34" stroke="#ffc98a" stroke-width="5"/><path d="M22 92V66a5 5 0 0 1 10 0v17l12 2.6a7 7 0 0 1 5.4 7.8l-1.6 11.2a10 10 0 0 1-9.9 8.6H29.600a10 10 0 0 1-7.800-3.700L11.800 98.500a4.800 4.800 0 0 1 7-6.500l3.200 2.800" fill="#0c1118" stroke-width="2.600"/></g></svg><span>Listajte</span></button>
     <button id="open"><i></i>Otvorite vrata</button>
     <div class="say" id="tone"><h2 id="tn">Antracit</h2><p id="tc">MA07, FS 7016</p><a class="btn" id="tl" href="#konfigurator-ma07">Uredite ova vrata</a></div>
     <div class="say" id="in"><h2>Dobro došli.</h2><p>Pronađite vrata koja će vas dočekati svaki dan.</p><div class="row"><a class="btn" href="#konfigurator">Oblikujte svoja vrata</a><a href="#modeli">Prikaži modele</a></div></div>
@@ -196,10 +197,10 @@ body.fit #net{display:block}
 <div id="cfg" role="region" aria-label="Konfigurator vrata"><div id="tabs" role="tablist"></div><div id="pane" role="tabpanel"></div><div id="foot"><span id="sum" aria-live="polite"></span><button class="btn" id="nx"></button></div></div>
 <footer><span>Aluplan Vrata Pina j.d.o.o.</span><a href="tvrtka/">Podaci o tvrtki</a><a href="privatnost/">Privatnost</a></footer>
 
-<script src="ulaz/models.js?v=1"></script>
-<script src="ulaz/three.min.js?v=1"></script>
-<script src="ulaz/scene.js?v=1"></script>
-<script src="ulaz/house.js?v=1"></script>
-<script src="ulaz/configurator.js?v=1"></script>
+<script src="ulaz/models.js?v=2"></script>
+<script src="ulaz/three.min.js?v=2"></script>
+<script src="ulaz/scene.js?v=2"></script>
+<script src="ulaz/house.js?v=2"></script>
+<script src="ulaz/configurator.js?v=2"></script>
 </body>
 </html>

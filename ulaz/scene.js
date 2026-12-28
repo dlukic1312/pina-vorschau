@@ -206,9 +206,8 @@
   let pose;
   const draw = (now, dt = 0) => {
     if (S.cfg) { S.cfg(now, dt); return; }
-    const calm = still && trip;                 // reduced motion: the door moves, the camera only cuts
     const again = p > CUT;                      // second half: colours
-    const k = at(again ? (portrait() ? P2 : L2) : portrait() ? P : L, calm ? (trip.t < .74 ? .29 : HALL) : p), start = trip ? (still ? +(trip.t < .08) : 1 - span(trip.t, 0, .42)) : 0;
+    const k = at(again ? (portrait() ? P2 : L2) : portrait() ? P : L, p), start = trip ? 1 - span(trip.t, 0, .42) : 0;
     if (trip) for (let j = 1; j < 7; j++) k[j] = mix(k[j], trip.pose[j], start);
     pose = k;
     cam.position.set(k[1] + px * .16, k[2] - py * .08, k[3]);
@@ -239,7 +238,7 @@
     $('open').style.transform = `translate(-50%,-50%) translate(${(hintAt.x + 1) / 2 * stage.clientWidth}px,${(1 - hintAt.y) / 2 * stage.clientHeight}px)`;
     // The swipe hint leaves with the first scroll or touch of the door and does not come back.
     if (p > .025 || tried) moved = true;
-    $('more').classList.toggle('on', !moved && lit > .75);
+    $('more').classList.toggle('on', !moved);
     show('open', trip ? 0 : (1 - span(p, .02, .06)) * b);
     show('in', span(p, .385, .42) * (1 - span(p, .52, .55)));
     $('wash').style.opacity = Math.max(veil, 1 - Math.abs(p - CUT) / .03, 0);
@@ -258,8 +257,7 @@
     if (trip) {
       // Counted in drawn frames: a slow first frame must not skip the way in.
       const t = trip.t = clamp(trip.t + Math.min(.1, raw) / 6.2);
-      if (!still) p = mix(.13, HALL, span(t, .1, 1));
-      else { veil = Math.max(1 - Math.abs(t - .08) / .08, 1 - Math.abs(t - .74) / .08, 0); if (t > .08) p = t < .74 ? mix(.13, .305, span(t, .16, .66)) : HALL; }
+      p = mix(.13, HALL, span(t, .1, 1));   // the same way in as by scrolling, also with reduced motion: it was asked for by touch
       if (trip.t >= 1) { trip = null; veil = 0; }
     } else { p += (q - p) * e; if (Math.abs(q - p) < .0002) p = q; }
     // Until someone touches the door it opens a crack now and then: the invitation to go in.
