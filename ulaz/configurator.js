@@ -51,7 +51,7 @@ if (window.pinaScene) {
   };
   const PAGE = location.origin + location.pathname;
   const TABS = ['Model', 'Boja', 'Staklo', 'Oprema', 'Upit'];
-  const C = { model: '07', tab: 0, gripOwn: false, own: false, inside: false, out: '7016', inn: '9016', glass: 0, side: 0, top: false, grip: 0, lock: 0, day: false };
+  const C = { model: '07', tab: 0, gripOwn: false, own: false, inside: false, out: '7016', inn: '9016', frame: '', part: 0, glass: 0, side: 0, top: false, grip: 0, lock: 0, day: false };
   const late = m => +m > 13;
   // Colours to choose from, outside or inside; MA14 has a printed glass face and stays as it is.
   const palette = (m, inn) => !late(m) ? FS : inn ? RAL : [['0', 'Kao na slici', 'iz kataloga', MODELS[m].hex], ...(m === '14' ? [] : RAL)];
@@ -112,6 +112,7 @@ if (window.pinaScene) {
     C.model = m; if (colour) C.out = colour; else if (!C.own) C.out = MODELS[m].c;
     if (!col(C.out)) { C.out = MODELS[m].c; C.own = false; }      // the two ranges have different colours
     if (!col(C.inn, true)) C.inn = '9016';
+    if (C.frame && !col(C.frame, true)) C.frame = '';
     if (!C.gripOwn) C.grip = MODELS[m].grip || 0;
     draw(true); $('gl').style.opacity = cur ? 1 : 0;
     try { const set = await load(m); if (C.model !== m) return; const first = !cur; go(set.out(C.out)); if (first) { fitModel(set); from = to; wipe = 1; $('gl').style.opacity = 1; } else swap = set; }
@@ -132,6 +133,7 @@ if (window.pinaScene) {
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
     const o = new T.Mesh(new T.PlaneGeometry(.0416, .078), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); o.position.z = .0099; reader.add(o);
   }
+  let turning = false;           // the frame is still changing colour
   let near = 0, nearFor = 0;     // the camera steps up to the reader for a moment when it is chosen
   const inside = new T.Color(), base = new T.Color('#e4e2dd');
 
@@ -175,10 +177,12 @@ if (window.pinaScene) {
     if (swap && wipe >= .45) { fitModel(swap); swap = null; }
     leafM.map = from; U.mapB.value = to; U.wipe.value = span(wipe, 0, 1); U.kind.value = C.glass;
     inside.set(col(C.inn, true)[3]); inside.r /= base.r; inside.g /= base.g; inside.b /= base.b; tint.lerp(inside, e); I.paint.value.copy(tint);
-// The frame follows the leaf: outside colour outside, inside colour inside. MA12 keeps white, like its left half.
+// The frame follows the leaf (outside colour outside, inside colour inside) unless it has a colour of its own. MA12 keeps white, like its left half.
     if (cur.id === C.model) {
       const tone = (m, c, soft) => { v2.set(c); if (soft) { const y = v2.r * .2126 + v2.g * .7152 + v2.b * .0722; v2.lerp(grey.setRGB(y, y, y), .14); } m.color.lerp(v2, e); };
-      tone(S.metal, C.model === '12' ? MODELS['12'].frame : col(C.out)[3], late(C.model)); tone(S.side, C.model === '12' ? MODELS['12'].frame : col(C.out)[3], late(C.model)); tone(S.metalIn, col(C.inn, true)[3]);
+const own = C.frame && col(C.frame, true)[3], door = C.model === '12' ? MODELS['12'].frame : col(C.out)[3];   // a frame colour of its own counts for both sides
+      tone(S.metal, own || door, late(C.model)); turning = Math.abs(v2.r - S.metal.color.r) + Math.abs(v2.g - S.metal.color.g) + Math.abs(v2.b - S.metal.color.b) > .004;
+      tone(S.side, door, late(C.model)); tone(S.metalIn, own || col(C.inn, true)[3], own && late(C.model));
     }
     reader.visible = !!C.lock; reader.position.set(-S.DW + (late(cur.id) ? .046 : .036), 1.21, .0425);
     S.bar.geometry = C.grip ? flat : round; S.bar.material = C.grip ? brushed : S.steel;
@@ -192,7 +196,7 @@ if (window.pinaScene) {
     leafM.emissiveIntensity = 1.15 * on * (1 - .85 * open); pane.emissiveIntensity = .6 * on * (1 - span(k, .5, .6)); S.glassGlow.material.opacity = (MODELS[cur.id].glass ? .16 : 0) * on * (1 - span(k, 0, .06)); S.air.material.opacity = 0;
     S.room.intensity = k > 0 ? 15 : 0; const ins = span(k, .5, .9); S.home.intensity = mix(48 * open * mix(1, .4, day), 11, ins); S.home.angle = mix(.62, 1.05, ins); S.home.penumbra = mix(.35, 1, ins); S.home.color.setHex(0xffb066).lerp(v2.setHex(0xffeedd), ins); pane.color.setHex(0x54463a).lerp(v2.setHex(0x9fb3bf), Math.max(day, ins)); for (const o of S.lamps) o.visible = k < .72;   // out of sight by then, and in the way of the view back
     S.crown.rotation.z = S.still ? 0 : Math.sin(now / 1900) * .012;
-    if (home.on) { home.draw(dt, { box: [-(1.17 / 2) - fit[0] * S.SW, 1.17 / 2 + fit[1] * S.SW, 2.278 + fit[2] * S.SW], busy: wipe < 1 || Math.abs(day - +C.day) > .004 || S.lit < 1, sig: code() + (cur && cur.id) + (swap ? 1 : 0), square }); return; }
+    if (home.on) { home.draw(dt, { box: [-(1.17 / 2) - fit[0] * S.SW, 1.17 / 2 + fit[1] * S.SW, 2.278 + fit[2] * S.SW], busy: turning || wipe < 1 || Math.abs(day - +C.day) > .004 || S.lit < 1, sig: code() + (cur && cur.id) + (swap ? 1 : 0), square }); return; }
     S.ren.render(S.scene, cam);
   };
   // The door in a photo of the customer's own house (house.js).
@@ -206,19 +210,19 @@ if (window.pinaScene) {
   const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ops = (key, list, four) => `<div class="op${four ? ' four' : ''}">${list.map((t, i) => `<button type="button" data-k="${key}" data-v="${i}" aria-pressed="${+C[key] === i}">${t}</button>`).join('')}</div>`;
   const has = q => !!MODELS[C.model][q];
-  const summary = () => [`Model MA${C.model}`, `Izvana: ${col(C.out)[1]}, ${col(C.out)[2]}`, `Iznutra: ${col(C.inn, true)[1]}, ${col(C.inn, true)[2]}`, ...(has('glass') ? [`Staklo: ${GLASS[C.glass].toLowerCase()}`] : []), `Bočno staklo: ${SIDE[C.side].toLowerCase()}`, `Nadsvjetlo: ${C.top ? 'da' : 'ne'}`, ...(has('bar') ? [GRIP[C.grip]] : []), `Otključavanje: ${LOCK[C.lock].toLowerCase()}`];
+  const summary = () => [`Model MA${C.model}`, `Izvana: ${col(C.out)[1]}, ${col(C.out)[2]}`, `Iznutra: ${col(C.inn, true)[1]}, ${col(C.inn, true)[2]}`, `Okvir: ${C.frame ? col(C.frame, true)[1] + ', ' + col(C.frame, true)[2] : 'kao vrata'}`, ...(has('glass') ? [`Staklo: ${GLASS[C.glass].toLowerCase()}`] : []), `Bočno staklo: ${SIDE[C.side].toLowerCase()}`, `Nadsvjetlo: ${C.top ? 'da' : 'ne'}`, ...(has('bar') ? [GRIP[C.grip]] : []), `Otključavanje: ${LOCK[C.lock].toLowerCase()}`];
   const field = {};
   const draw = (keep) => {
     const p = $('pane'), y = p.scrollTop, x = p.querySelector('.md')?.scrollLeft;
     $('tabs').innerHTML = TABS.map((t, i) => `<button role="tab" data-t="${i}" aria-selected="${i === C.tab}">${t}</button>`).join('');
     if (C.tab === 0) p.innerHTML = `<div class="md">${Object.keys(MODELS).sort((a, b) => a - b).map((m, i) => `<button type="button" data-m="${m}" aria-pressed="${m === C.model}"><i${i > 12 ? ' class="l"' : ''} style="background-position:${i > 12 ? (i - 13) / 22 * 100 : i / 12 * 100}% 0"></i><b>MA${m}</b>${MODELS[m].t}</button>`).join('')}</div>`;
-    if (C.tab === 1) { const cur = C.inside ? C.inn : C.out; p.innerHTML = `<h3>${C.inside ? 'Boja iznutra' : 'Boja izvana'}</h3><div class="sw">${palette(C.model, C.inside).map(f => `<button type="button" data-c="${f[0]}" aria-pressed="${f[0] === cur}"><i style="background:${f[3]}"></i>${f[1]}<br><small>${f[2]}</small></button>`).join('')}</div>${C.model === '12' && !C.inside ? '<p>Kod modela MA12 boju mijenja desna strana.</p>' : ''}${C.model === '14' && !C.inside ? '<p>MA14 ima staklenu oblogu s motivom, zato je ovdje samo jedan izgled.</p>' : late(C.model) ? `<p>Boje su izračunate i približne. Konačnu boju odaberite prema uzorku.${C.inside ? ' Unutarnja strana prikazana je shematski.' : ''}</p><p>Vulkanski pepeo, Metalik siva i Lijevano željezo na upit.</p>` : ''}`; }
+    if (C.tab === 1) { const like = MODELS[C.model].frame && !C.inside ? MODELS[C.model].frame : col(C.inside ? C.inn : C.out, C.inside)[3], cur = C.part ? C.frame : C.inside ? C.inn : C.out; p.innerHTML = `<div class="op part"><button type="button" data-p="0" aria-pressed="${!C.part}">Vrata</button><button type="button" data-p="1" aria-pressed="${!!C.part}">Okvir</button></div><h3>${C.part ? 'Boja okvira' : C.inside ? 'Boja iznutra' : 'Boja izvana'}</h3><div class="sw">${(C.part ? [['', 'Kao vrata', 'ista boja', like], ...palette(C.model, true)] : palette(C.model, C.inside)).map(f => `<button type="button" data-c="${f[0]}" aria-pressed="${f[0] === cur}"><i style="background:${f[3]}"></i>${f[1]}<br><small>${f[2]}</small></button>`).join('')}</div>${C.part ? '<p>Okvir druge boje prikazan je u istoj boji izvana i iznutra.</p>' : ''}${C.model === '12' && !C.inside && !C.part ? '<p>Kod modela MA12 boju mijenja desna strana.</p>' : ''}${C.model === '14' && !C.inside && !C.part ? '<p>MA14 ima staklenu oblogu s motivom, zato je ovdje samo jedan izgled.</p>' : late(C.model) ? `<p>Boje su izračunate i približne. Konačnu boju odaberite prema uzorku.${C.inside ? ' Unutarnja strana prikazana je shematski.' : ''}</p><p>Vulkanski pepeo, Metalik siva i Lijevano željezo na upit.</p>` : ''}`; }
     if (C.tab === 2) p.innerHTML = `<h3>Bočno staklo</h3>${ops('side', SIDE, 1)}<h3>Nadsvjetlo</h3>${ops('top', ['Bez', 'S nadsvjetlom'])}${has('glass') ? `<h3>Staklo u vratima</h3>${ops('glass', GLASS)}<p>Prikaz stakla je shematski.</p>` : ''}`;
-    if (C.tab === 3) p.innerHTML = `${has('bar') ? `<h3>Vanjski rukohvat</h3>${ops('grip', GRIP)}` : ''}<h3>Otključavanje</h3>${ops('lock', LOCK)}${C.lock ? '<p>Prikaz čitača je shematski. Položaj i izvedbu dogovaramo uz ponudu.</p>' : ''}`;
+    if (C.tab === 3) p.innerHTML = `${has('bar') ? `<h3>Vanjski rukohvat</h3>${ops('grip', GRIP)}` : ''}<h3>Otključavanje</h3>${ops('lock', LOCK)}${C.lock ? '<p>Prikaz čitača je shematski. Položaj i izvedbu dogovaramo uz ponudu.</p>' : ''}<p>Krilo je kod svih modela skriveno s obje strane.</p>`;
     if (C.tab === 4) p.innerHTML = `<form id="inq"><label for="q-w">Širina u cm<input id="q-w" inputmode="numeric" maxlength="6" placeholder="ako znate"></label><label for="q-h">Visina u cm<input id="q-h" inputmode="numeric" maxlength="6" placeholder="ako znate"></label><p class="w" style="margin:0">Približne mjere su dovoljne. Ime i poruku upisujete u sljedećem koraku.</p></form><h3>Vaš odabir</h3><p>${summary().map(esc).join('<br>')}</p>`;
     for (const i of p.querySelectorAll('input')) i.value = field[i.id] || '';
     const now = col(C.inside ? C.inn : C.out, C.inside);
-    $('sum').innerHTML = `<b>MA${C.model}</b><br>${now[1]}, ${now[2]}`;
+    $('sum').innerHTML = `<b>MA${C.model}</b><br>${now[1]}, ${now[2]}${C.frame ? `<br>Okvir: ${col(C.frame, true)[1]}` : ''}`;
     $('nx').textContent = C.tab < 4 ? 'Dalje: ' + TABS[C.tab + 1] : 'Nastavite na upit';
     $('hb').setAttribute('aria-pressed', home.on); $('vo').setAttribute('aria-pressed', !C.inside && !home.on); $('vi').setAttribute('aria-pressed', C.inside); $('dn').textContent = C.day ? 'Večer' : 'Dan'; $('dn').setAttribute('aria-label', C.day ? 'Prikaži navečer' : 'Prikaži po danu'); $('dn').removeAttribute('aria-pressed');
     p.scrollTop = keep ? y : 0;
@@ -233,10 +237,11 @@ if (window.pinaScene) {
     const b = e.target.closest('button'); if (!b) return;
     if (!b.dataset.k) nearFor = 0;
     if (b.dataset.m) { if (C.inside) view(false); choose(b.dataset.m); $('pane').querySelector(`[data-m="${b.dataset.m}"]`)?.focus({ preventScroll: true }); return; }
-    if (b.dataset.c) { if (C.inside) C.inn = b.dataset.c; else paint(b.dataset.c); }
+    if (b.dataset.p) { C.part = +b.dataset.p; draw(); $('pane').querySelector(`[data-p="${C.part}"]`).focus({ preventScroll: true }); return; }
+    if (b.dataset.c !== undefined) { if (C.part) C.frame = b.dataset.c; else if (C.inside) C.inn = b.dataset.c; else paint(b.dataset.c); }
     if (b.dataset.k) { const q = b.dataset.k; C[q] = q === 'top' ? !!+b.dataset.v : +b.dataset.v; if (q === 'grip') C.gripOwn = true; if (q === 'side' || q === 'top') fit = build(); if (q !== 'glass' && C.inside) view(false); nearFor = q === 'lock' && C.lock ? 3.4 : 0; }
     draw(true);
-    const sel = b.dataset.c ? `[data-c="${b.dataset.c}"]` : `[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`; $('pane').querySelector(sel)?.focus({ preventScroll: true });
+    const sel = b.dataset.c !== undefined ? `[data-c="${b.dataset.c}"]` : `[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`; $('pane').querySelector(sel)?.focus({ preventScroll: true });
   };
   $('pane').addEventListener('input', e => { field[e.target.id] = e.target.value; });
   // Hand the door over to the contact form: within this tab by storage, with the picture; otherwise as text in the address.
@@ -264,11 +269,11 @@ if (window.pinaScene) {
   gl.addEventListener('pointercancel', () => grab = null);
 
   // A door as text: model, colours, then one digit per option.
-  const code = () => ['v', C.model, C.out, C.inn, C.glass, C.side, +C.top, C.grip, C.lock, +C.day].join('-');
+  const code = () => ['v', C.model, C.out, C.inn, C.glass, C.side, +C.top, C.grip, C.lock, +C.day, ...(C.frame ? [C.frame] : [])].join('-');
   const read = h => {
-    const q = /^#v-(\d\d)-(\d+)-(\d+)-([0-3])-([0-3])-([01])-([01])-([01])-([01])$/.exec(h);
-    if (!q || !MODELS[q[1]] || !palette(q[1]).some(f => f[0] === q[2]) || !palette(q[1], true).some(f => f[0] === q[3])) return false;
-    Object.assign(C, { model: q[1], out: q[2], inn: q[3], glass: +q[4], side: +q[5], top: q[6] === '1', grip: +q[7], lock: +q[8], day: q[9] === '1', own: true, gripOwn: true }); return true;
+    const q = /^#v-(\d\d)-(\d+)-(\d+)-([0-3])-([0-3])-([01])-([01])-([01])-([01])(?:-(\d+))?$/.exec(h);
+    if (!q || !MODELS[q[1]] || !palette(q[1]).some(f => f[0] === q[2]) || !palette(q[1], true).some(f => f[0] === q[3]) || q[10] && !palette(q[1], true).some(f => f[0] === q[10])) return false;
+    Object.assign(C, { model: q[1], out: q[2], inn: q[3], frame: q[10] || '', glass: +q[4], side: +q[5], top: q[6] === '1', grip: +q[7], lock: +q[8], day: q[9] === '1', own: true, gripOwn: true }); return true;
   };
   const saved = { map: S.inner.map, coat: I.coat.value, glass: leafM.emissiveMap, glow: S.glassGlow.position.clone(), kids: S.leaf.children.map(o => [o.position.clone(), o.scale.y]) };
   const leave = () => {
@@ -295,7 +300,7 @@ if (window.pinaScene) {
     S.ren.setPixelRatio(1); S.ren.setSize(1080, 1080, false); cam.aspect = 1; cam.updateProjectionMatrix(); square = true; frame(performance.now(), 0); g.drawImage($('gl'), 0, 0, 1080, 1080); square = false;
     S.ren.setPixelRatio(old[2]); S.ren.setSize(old[0], old[1], false); cam.aspect = old[0] / old[1]; cam.updateProjectionMatrix(); frame(performance.now(), 0);
     g.fillStyle = '#0c1118'; g.fillRect(0, 1080, w, 270); g.fillStyle = '#f4f1ec'; g.font = '600 58px Archivo, Arial, sans-serif'; g.fillText(`MA${C.model}`, 56, 1180);
-    g.font = '400 30px Archivo, Arial, sans-serif'; g.fillStyle = '#d9dce0'; const t = summary().slice(1); g.fillText(t.slice(0, 2).join('   '), 56, 1240); g.fillText([...t.slice(2, 5).filter(x => !x.startsWith('Otključavanje')), ...(C.lock ? [LOCK[1]] : [])].join('   '), 56, 1290, w - 112);
+    g.font = '400 30px Archivo, Arial, sans-serif'; g.fillStyle = '#d9dce0'; const t = summary().slice(1); g.fillText(t.slice(0, C.frame ? 3 : 2).join('   '), 56, 1240, w - 112); g.fillText([...t.slice(3, 6).filter(x => !x.startsWith('Otključavanje')), ...(C.lock ? [LOCK[1]] : [])].join('   '), 56, 1290, w - 112);
     const lg = $('logo'); if (lg.naturalWidth) g.drawImage(lg, w - 56 - 230, 1112, 230, 230 * lg.naturalHeight / lg.naturalWidth);
     return c;
   };
