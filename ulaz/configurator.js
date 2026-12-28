@@ -322,4 +322,9 @@ const own = C.frame && col(C.frame, true)[3], ownIn = C.frameIn && col(C.frameIn
   hot?.snapshot?.(() => ({ C: { ...C }, field: { ...field } }));
   const restore = d => { if (d?.C) { Object.assign(C, d.C, { open: !!S.cfg }); Object.assign(field, d.field); if (S.cfg) { fit = build(); choose(C.model, C.out); } } };
   if (hot?.ready) hot.ready(restore); else restore(hot?.data);
-} else document.querySelectorAll('[href="#konfigurator"]').forEach(a => a.href = 'konfigurator/?model=ma07');
+} else {
+  // Without WebGL every way into the configurator leads to the earlier, flat one.
+  const flat = h => `konfigurator/?model=${/ma\d\d$/.exec(h)?.[0] || 'ma' + (/^#v-(\d\d)/.exec(h)?.[1] || '07')}&klasik=1`, go = () => { if (/^#(konfigurator|v-)/.test(location.hash)) location.replace(flat(location.hash)); };
+  document.querySelectorAll('[href^="#konfigurator"]').forEach(a => a.href = flat(a.getAttribute('href')));
+  addEventListener('hashchange', go); go();
+}
