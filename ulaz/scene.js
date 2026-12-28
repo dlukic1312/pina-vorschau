@@ -58,18 +58,22 @@
   const wallM = new T.MeshStandardMaterial({ color: 0xa39a8e, roughness: .95, bumpMap: plaster, bumpScale: 1.1, envMapIntensity: .25 });
   const wall = new T.Mesh(new T.ExtrudeGeometry(wallShape(0, 0, 0), { depth: .3, bevelEnabled: false }), wallM);
   wall.position.z = -.1; wall.receiveShadow = wall.castShadow = true; scene.add(wall);
-  const metal = new T.MeshStandardMaterial({ color: 0x14161a, roughness: .42, metalness: .75, envMapIntensity: .8 });
+  const metal = new T.MeshStandardMaterial({ color: 0x393f44, roughness: .42, metalness: .25, envMapIntensity: .8 });
+  const metalIn = metal.clone(); metalIn.color.set(0xeeece8);
+  const twoSided = o => { o.material = [metal, metal, metal, metal, metal, metalIn]; };   // the frame has the outside colour outside and the inside colour inside
   const box = (w, h, d, x, y, z, m = metal, par = scene) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; par.add(b); return b; };
   const frame = new T.Group(); scene.add(frame);
   box(FR, DH + FR, .12, -DW / 2 - FR / 2, (DH + FR) / 2, .02, metal, frame);
   box(FR, DH + FR, .12, DW / 2 + FR / 2, (DH + FR) / 2, .02, metal, frame);
   box(DW, FR, .12, 0, DH + FR / 2, .02, metal, frame);
+  frame.children.forEach(twoSided);
   box(5.2, .14, 1.5, .2, 2.95, .85, new T.MeshStandardMaterial({ color: 0x3a3633, roughness: .8 })).castShadow = false;
   const strip = new T.Mesh(new T.BoxGeometry(3.4, .012, .03), new T.MeshBasicMaterial({ color: new T.Color(4, 2.7, 1.5) })); strip.position.set(0, 2.87, .3); scene.add(strip);
 
   // Door leaf: real product photographs, colour wipe in the shader, glass lit from inside.
   const FS = [['Antracit', 'FS 7016'], ['Bijela', 'FS 9016'], ['Tamnocrvena', 'FS 3004'], ['Bež', 'FS 1015'], ['Antracit', 'FS 7016']];
   const maps = ['7016', '9016', '3004', '1015'].map(c => tex(`leaf-${c}.webp`)); maps.push(maps[0]);
+  const tones = ['#393f44', '#eeece8', '#650504', '#dcc9aa', '#393f44'].map(c => new T.Color(c));
   const U = { mapB: { value: maps[1] }, wipe: { value: 0 }, night: { value: 1 }, kind: { value: 0 } };
   const leafM = new T.MeshStandardMaterial({ map: maps[0], roughness: .5, metalness: .25, envMapIntensity: .55, emissive: 0xff7d2b, emissiveMap: tex('glass.png'), emissiveIntensity: 0 });
   leafM.onBeforeCompile = s => {
@@ -194,7 +198,7 @@
   const at = (K, p) => { let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const t = span(p, K[i][0], K[i + 1][0]); return K[i].map((v, j) => mix(v, K[i + 1][j], t)); };
 
   // What the configurator needs from the scene; its cfg function takes over drawing while it is open.
-  const S = window.pinaScene = { T, ren, scene, cam, stage, still, tex, box, metal, wall, mWall, wallShape, DW, DH, FR, SW, frame, mirror, leaf, mLeaf, leafM, U, I, bar, steel, hall, lamps: [lamp, cord, halo2], strip, mGlow, air, glassGlow, canvas, crown, sky, moon, down, wash2, home, room, inner, span, mix, clamp, cfg: null, wake: () => { dirty = true; }, get lit() { return lit; } };
+  const S = window.pinaScene = { T, ren, scene, cam, stage, still, tex, box, metal, metalIn, twoSided, side, wall, mWall, wallShape, DW, DH, FR, SW, frame, mirror, leaf, mLeaf, leafM, U, I, bar, steel, hall, lamps: [lamp, cord, halo2], strip, mGlow, air, glassGlow, canvas, crown, sky, moon, down, wash2, home, room, inner, span, mix, clamp, cfg: null, wake: () => { dirty = true; }, get lit() { return lit; } };
 
   let p = 0, lit = still ? 1 : 0, mx = 0, my = 0, px = 0, py = 0, tone = -1, ajar = 0, hover = false, tried = false, moved = false, trip = null, veil = 0, t0 = performance.now(), last = 0;
   const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; ren.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.6)); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; };
@@ -218,6 +222,7 @@
     // colour wipes
     const c = clamp((p - .66) / .3) * 4, i = Math.min(3, Math.floor(c)), f = span(c - i, .35, .95);
     leafM.map = maps[i]; U.mapB.value = maps[i + 1]; U.wipe.value = f;
+    metal.color.copy(tones[i]).lerp(tones[i + 1], f); side.color.copy(metal.color);
     const n = f > .5 ? i + 1 : i;
     if (n !== tone) { tone = n; $('tn').textContent = FS[n][0]; $('tc').textContent = 'MA07, ' + FS[n][1]; $('tl').href = colourLink(); }
     // the door

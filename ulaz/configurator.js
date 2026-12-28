@@ -11,19 +11,19 @@ if (window.pinaScene) {
     ['8003', 'Glineno smeđa', '#7e4b26'], ['8011', 'Orahovo smeđa', '#5a3a29'], ['8014', 'Sepija smeđa', '#4a3526'], ['8017', 'Čokoladno smeđa', '#442f29'], ['3004', 'Purpurnocrvena', '#6b1c23'], ['6005', 'Mahovinasto zelena', '#0f4336']].map(([c, n, h]) => [c, n, 'RAL ' + c, h]);
   const GLASS = ['Prozirno', 'Satensko', 'Pjeskareno', 'Satensko s motivom'], SIDE = ['Bez', 'Lijevo', 'Desno', 'Oba'], GRIP = ['Okrugli rukohvat', 'Pravokutni rukohvat'], LOCK = ['Ključ', 'Čitač otiska prsta'];
   const MODELS = {
-    '01': {"t": "Puna vrata, ugrađeni rukohvat", "c": "80077", "frame": "#474d52", "bar": null, "glass": null},
-    '02': {"t": "Puna vrata", "c": "80077", "frame": "#474d52", "bar": [0.1081, 0.3224, 0.6783], "glass": null},
-    '03': {"t": "Vodoravne linije", "c": "7016", "frame": "#363a3f", "bar": [0.1081, 0.1441, 0.8566], "glass": null},
-    '04': {"t": "Vodoravne linije, kvaka", "c": "2100", "frame": "#2d2d2f", "bar": null, "glass": null},
-    '05': {"t": "Staklo u sredini", "c": "2100", "frame": "#2d2d2f", "bar": [0.1081, 0.2748, 0.7259], "glass": [0.5, 0.5]},
-    '06': {"t": "Staklo desno", "c": "8019", "frame": "#35230d", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.678, 0.5]},
-    '07': {"t": "Zakrivljeno staklo", "c": "9005", "frame": "#141414", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.408, 0.501]},
-    '08': {"t": "Uska staklena traka", "c": "1015", "frame": "#c3b199", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.31, 0.5]},
-    '09': {"t": "Staklena traka i utori", "c": "3004", "frame": "#5b0808", "bar": [0.1082, 0.1437, 0.857], "glass": [0.499, 0.5]},
-    '10': {"t": "Visoka staklena traka", "c": "7016", "frame": "#353a3f", "bar": [0.1082, 0.2746, 0.726], "glass": [0.499, 0.52]},
-    '11': {"t": "Tri staklena polja", "c": "90147", "frame": "#7a7c7d", "bar": [0.1082, 0.1795, 0.8212], "glass": [0.362, 0.5]},
+    '01': {"t": "Puna vrata, ugrađeni rukohvat", "c": "80077", "bar": null, "glass": null},
+    '02': {"t": "Puna vrata", "c": "80077", "bar": [0.1081, 0.3224, 0.6783], "glass": null},
+    '03': {"t": "Vodoravne linije", "c": "7016", "bar": [0.1081, 0.1441, 0.8566], "glass": null},
+    '04': {"t": "Vodoravne linije, kvaka", "c": "2100", "bar": null, "glass": null},
+    '05': {"t": "Staklo u sredini", "c": "2100", "bar": [0.1081, 0.2748, 0.7259], "glass": [0.5, 0.5]},
+    '06': {"t": "Staklo desno", "c": "8019", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.678, 0.5]},
+    '07': {"t": "Zakrivljeno staklo", "c": "9005", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.408, 0.501]},
+    '08': {"t": "Uska staklena traka", "c": "1015", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.31, 0.5]},
+    '09': {"t": "Staklena traka i utori", "c": "3004", "bar": [0.1082, 0.1437, 0.857], "glass": [0.499, 0.5]},
+    '10': {"t": "Visoka staklena traka", "c": "7016", "bar": [0.1082, 0.2746, 0.726], "glass": [0.499, 0.52]},
+    '11': {"t": "Tri staklena polja", "c": "90147", "bar": [0.1082, 0.1795, 0.8212], "glass": [0.362, 0.5]},
     '12': {"t": "Dvije boje", "c": "9016", "frame": "#d2d0cc", "bar": [0.1082, 0.2247, 0.7733], "glass": null},
-    '13': {"t": "Veće staklo, kvaka", "c": "9016", "frame": "#d2d0cc", "bar": null, "glass": [0.499, 0.5]},
+    '13': {"t": "Veće staklo, kvaka", "c": "9016", "bar": null, "glass": [0.499, 0.5]},
     // From here on there is one catalogue photograph per model; the colours are computed from it.
     '14': {"t": "Staklena obloga, ugrađeni rukohvat", "c": "0", "hex": "#2a2a2e", "bar": null, "grip": 0, "glass": null},
     '15': {"t": "Kratki ugrađeni rukohvat", "c": "0", "hex": "#3a4146", "bar": null, "grip": 0, "glass": null},
@@ -66,7 +66,7 @@ if (window.pinaScene) {
     for (const g of [extra, extraM]) { g.children.forEach(o => o.geometry.dispose()); g.clear(); }
     const l = C.open && (C.side === 1 || C.side === 3) ? 1 : 0, r = C.open && C.side > 1 ? 1 : 0, t = C.open && C.top ? 1 : 0;
     const { DW, DH, FR, SW } = S, X = DW / 2 + FR, Y = DH + FR, F = FR * .75, D = .12;
-    const bar = (w, h, x, y) => S.box(w, h, D, x, y, .02, S.metal, extra), glass = (w, h, x, y) => S.box(w, h, .03, x, y, .02, pane, extra);
+    const bar = (w, h, x, y) => S.twoSided(S.box(w, h, D, x, y, .02, S.metal, extra)), glass = (w, h, x, y) => S.box(w, h, .03, x, y, .02, pane, extra);
     for (const [on, d] of [[l, -1], [r, 1]]) if (on) { bar(F, Y, d * (X + SW - F / 2), Y / 2); bar(SW - F, F, d * (X + (SW - F) / 2), Y - F / 2); bar(SW - F, F, d * (X + (SW - F) / 2), F / 2); glass(SW - F, Y - 2 * F, d * (X + (SW - F) / 2), Y / 2); }
     if (t) { const x0 = -X - l * SW, x1 = X + r * SW, w = x1 - x0, m = (x0 + x1) / 2; bar(w, F, m, Y + SW - F / 2); bar(F, SW - F, x0 + F / 2, Y + (SW - F) / 2); bar(F, SW - F, x1 - F / 2, Y + (SW - F) / 2); glass(w - 2 * F, SW - F, m, Y + (SW - F) / 2); }
     extra.children.forEach(o => { const c = o.clone(); c.castShadow = c.receiveShadow = false; extraM.add(c); });
@@ -103,7 +103,6 @@ if (window.pinaScene) {
   const fitModel = set => {            // everything that differs between models apart from the colour photo
     const d = MODELS[set.id]; cur = set;
     leafM.emissiveMap = set.glass; S.inner.map = set.inner; I.coat.value = set.coat;
-    if (d.frame) S.metal.color.set(d.frame); S.metal.metalness = .25;
     for (const L of [S.leaf, S.mLeaf]) { const [, bar, p1, p2] = L.children; for (const o of [bar, p1, p2]) o.visible = !!d.bar; if (!d.bar) continue;
       const x = -S.DW + d.bar[0], y0 = d.bar[1] * S.DH, y1 = d.bar[2] * S.DH; bar.position.set(x, (y0 + y1) / 2, .115); bar.scale.y = (y1 - y0) / 1.5; p1.position.set(x, y0 + .14, .075); p2.position.set(x, y1 - .14, .075); }
     S.moon.shadow.needsUpdate = true;
@@ -176,12 +175,18 @@ if (window.pinaScene) {
     if (swap && wipe >= .45) { fitModel(swap); swap = null; }
     leafM.map = from; U.mapB.value = to; U.wipe.value = span(wipe, 0, 1); U.kind.value = C.glass;
     inside.set(col(C.inn, true)[3]); inside.r /= base.r; inside.g /= base.g; inside.b /= base.b; tint.lerp(inside, e); I.paint.value.copy(tint);
-    if (late(cur.id) && cur.id === C.model) { v2.set(col(C.out)[3]); const y = v2.r * .2126 + v2.g * .7152 + v2.b * .0722; S.metal.color.lerp(v2.lerp(grey.setRGB(y, y, y), .14), e); }   // the frame has the colour of the leaf
+// The frame follows the leaf: outside colour outside, inside colour inside. MA12 keeps white, like its left half.
+    if (cur.id === C.model) {
+      const tone = (m, c, soft) => { v2.set(c); if (soft) { const y = v2.r * .2126 + v2.g * .7152 + v2.b * .0722; v2.lerp(grey.setRGB(y, y, y), .14); } m.color.lerp(v2, e); };
+      tone(S.metal, C.model === '12' ? MODELS['12'].frame : col(C.out)[3], late(C.model)); tone(S.side, C.model === '12' ? MODELS['12'].frame : col(C.out)[3], late(C.model)); tone(S.metalIn, col(C.inn, true)[3]);
+    }
     reader.visible = !!C.lock; reader.position.set(-S.DW + (late(cur.id) ? .046 : .036), 1.21, .0425);
     S.bar.geometry = C.grip ? flat : round; S.bar.material = C.grip ? brushed : S.steel;
     // evening to day
     const n = 1 - day, on = span(S.lit, .1, .8) * n;
-    U.night.value = n; S.down.intensity = 11 * on; S.wash2.intensity = 3.2 * on; S.strip.visible = true; S.strip.material.color.setRGB(4 * on + .3, 2.7 * on + .3, 1.5 * on + .3);
+    U.night.value = n; S.down.intensity = 11 * on; S.wash2.intensity = 3.2 * on; cam.updateMatrixWorld();
+    // The light strip under the canopy shows only when it is in the picture as a whole, not cut off at the edge.
+    S.strip.visible = day < .9 && [-1.7, 1.7].every(x => { v.set(x, 2.95, .3).project(cam); return v.y < .97; }); S.strip.material.color.setRGB(4 * on + .3, 2.7 * on + .3, 1.5 * on + .3);
     S.sky.color.setHex(0x5f7da8).lerp(v2.setHex(0xdfeaf5), day); S.sky.groundColor.setHex(0x1a1a20).lerp(v2.setHex(0x9b9184), day); S.sky.intensity = mix(.75, 1.7, day * (1 - span(k, .45, .6)));
     S.moon.color.setHex(0x7d9cc9).lerp(v2.setHex(0xfff0d8), day); S.moon.intensity = mix(.55, 2.7, day);
     leafM.emissiveIntensity = 1.15 * on * (1 - .85 * open); pane.emissiveIntensity = .6 * on * (1 - span(k, .5, .6)); S.glassGlow.material.opacity = (MODELS[cur.id].glass ? .16 : 0) * on * (1 - span(k, 0, .06)); S.air.material.opacity = 0;
@@ -265,10 +270,10 @@ if (window.pinaScene) {
     if (!q || !MODELS[q[1]] || !palette(q[1]).some(f => f[0] === q[2]) || !palette(q[1], true).some(f => f[0] === q[3])) return false;
     Object.assign(C, { model: q[1], out: q[2], inn: q[3], glass: +q[4], side: +q[5], top: q[6] === '1', grip: +q[7], lock: +q[8], day: q[9] === '1', own: true, gripOwn: true }); return true;
   };
-  const saved = { frame: S.metal.color.getHex(), metal: S.metal.metalness, map: S.inner.map, coat: I.coat.value, glass: leafM.emissiveMap, glow: S.glassGlow.position.clone(), kids: S.leaf.children.map(o => [o.position.clone(), o.scale.y]) };
+  const saved = { map: S.inner.map, coat: I.coat.value, glass: leafM.emissiveMap, glow: S.glassGlow.position.clone(), kids: S.leaf.children.map(o => [o.position.clone(), o.scale.y]) };
   const leave = () => {
     home.close(); document.body.classList.remove('cfg'); C.open = false; C.inside = false; S.cfg = null; build(); k = 0; day = 0; yaw = yawT = near = nearFor = 0; pane.emissiveIntensity = 0; $('gl').style.opacity = 1;
-    U.night.value = 1; U.kind.value = 0; leafM.emissiveMap = saved.glass; S.inner.map = saved.map; I.coat.value = saved.coat; I.paint.value.setRGB(1, 1, 1); S.metal.color.setHex(saved.frame); S.metal.metalness = saved.metal; S.glassGlow.position.copy(saved.glow);
+    U.night.value = 1; U.kind.value = 0; leafM.emissiveMap = saved.glass; S.inner.map = saved.map; I.coat.value = saved.coat; I.paint.value.setRGB(1, 1, 1); S.metalIn.color.set('#eeece8'); S.glassGlow.position.copy(saved.glow);
     for (const L of [S.leaf, S.mLeaf]) L.children.forEach((o, i) => { o.position.copy(saved.kids[i][0]); o.scale.y = saved.kids[i][1]; o.visible = o !== reader; });
     S.sky.color.setHex(0x5f7da8); S.sky.groundColor.setHex(0x1a1a20); S.sky.intensity = .75; S.moon.color.setHex(0x7d9cc9); S.moon.intensity = .55; S.bar.geometry = round; S.bar.material = S.steel; S.home.angle = .62; S.home.penumbra = .35; S.home.color.setHex(0xffb066); S.lamps.forEach(o => o.visible = true); cam.fov = 35; S.moon.shadow.needsUpdate = true; S.resize(); S.wake();
     cur = null; from = to = swap = null;
