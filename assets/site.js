@@ -49,30 +49,41 @@ const catalogFilter = get('catalog-filter');
 if (catalogFilter) {
   const cards = [...document.querySelectorAll('.catalog-models .model-card')].map((card) => {
     const id = new URL(card.href).searchParams.get('model');
-    const glazed = pinaCatalogue.models[id]?.glazed ?? pinaCatalogue.glazedRenderedModels.includes(id);
-    return {card, category: glazed ? 'glazed' : 'solid'};
+    const model = pinaCatalogue.models[id];
+    const glazed = model?.glazed ?? pinaCatalogue.glazedRenderedModels.includes(id);
+    return {card, leaf: model?.leaf, glazing: glazed ? 'glazed' : 'solid'};
   });
-  const filters = [...catalogFilter.querySelectorAll('[data-glazing-filter]')];
+  const filters = [...catalogFilter.querySelectorAll('[data-filter-group]')];
+  const reset = catalogFilter.querySelector('[data-filter-reset]');
   const resultCount = get('catalog-result-count');
-  let selection = '';
+  const leafNote = get('catalog-leaf-note');
+  const selection = {leaf: '', glazing: ''};
   function filterModels() {
     for (const filter of filters) {
-      filter.setAttribute('aria-pressed', String(filter.dataset.glazingFilter === selection));
+      filter.setAttribute('aria-pressed', String(selection[filter.dataset.filterGroup] === filter.value));
     }
+    reset.setAttribute('aria-pressed', String(!selection.leaf && !selection.glazing));
+    leafNote.hidden = !selection.leaf;
     let visible = 0;
-    for (const {card, category} of cards) {
-      card.hidden = Boolean(selection && category !== selection);
+    for (const {card, leaf, glazing} of cards) {
+      card.hidden = Boolean((selection.leaf && leaf !== selection.leaf) ||
+        (selection.glazing && glazing !== selection.glazing));
       if (!card.hidden) visible += 1;
     }
-    resultCount.textContent = visible + ' modela';
+    resultCount.textContent = visible ? visible + ' modela' : 'Nema modela za odabrane filtre.';
   }
   for (const filter of filters) {
     filter.addEventListener('click', () => {
-      const next = filter.dataset.glazingFilter;
-      selection = selection === next ? '' : next;
+      const group = filter.dataset.filterGroup;
+      selection[group] = selection[group] === filter.value ? '' : filter.value;
       filterModels();
     });
   }
+  reset.addEventListener('click', () => {
+    selection.leaf = '';
+    selection.glazing = '';
+    filterModels();
+  });
   filterModels();
   catalogFilter.hidden = false;
 }

@@ -223,7 +223,7 @@ body.mobile-preview .contact-grid{grid-template-columns:1fr;gap:1rem}
 #kolekcije .model-section{scroll-margin-top:6rem}
 .catalog-jump .view{display:inline-flex;align-items:center;min-height:44px}
 .catalog-filter:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-top:1rem}
-.catalog-filter button{min-height:44px;cursor:pointer}
+.catalog-filter button{min-height:44px;border-radius:999px;cursor:pointer}
 .catalog-filter button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:white}
 .catalog-filter [role=status]{font-size:.875rem}
 .catalog-models .model-card[hidden]{display:none}

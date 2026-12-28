@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Modeli vrata | PINA Aluplan Vrata</title>
-<link rel="stylesheet" href="../assets/site.css?v=pina-interior-views">
-<script src="../assets/pina-catalogue.js?v=2" defer></script>
-<script src="../assets/site.js?v=pina-interior-views" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=pina-model-filters">
+<script src="../assets/pina-catalogue.js?v=3" defer></script>
+<script src="../assets/site.js?v=pina-model-filters" defer></script>
 </head>
 <body>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -29,11 +29,15 @@
 <section class="model-section" id="pina" aria-labelledby="pina-modeli">
 <h2 id="pina-modeli">PINA</h2>
 <p>Odaberite jedan od 36 modela i prilagodite mjere, izgled i opremu.</p>
-<div class="catalog-filter" id="catalog-filter" role="group" aria-label="Filtrirajte modele prema ostakljenju" hidden>
-<button type="button" class="view" data-glazing-filter="glazed" aria-pressed="false">S ostakljenjem</button>
-<button type="button" class="view" data-glazing-filter="solid" aria-pressed="false">Puna vrata</button>
+<div class="catalog-filter" id="catalog-filter" role="group" aria-label="Filtrirajte modele vrata" hidden>
+<button type="button" class="view" data-filter-reset aria-pressed="true">Svi modeli</button>
+<button type="button" class="view" data-filter-group="leaf" value="concealed" aria-pressed="false">Obostrano skriveno krilo</button>
+<button type="button" class="view" data-filter-group="leaf" value="standard" aria-pressed="false">Standardno krilo</button>
+<button type="button" class="view" data-filter-group="glazing" value="glazed" aria-pressed="false">S ostakljenjem</button>
+<button type="button" class="view" data-filter-group="glazing" value="solid" aria-pressed="false">Puna vrata</button>
 <span role="status" id="catalog-result-count"></span>
 </div>
+<p class="hint" id="catalog-leaf-note" hidden>Izvedba krila potvrđena je za modele MA14–MA36.</p>
 <div class="catalog-models">
 <a class="model-card" href="../konfigurator/?model=ma01"><img src="../assets/marlex/ma01-izvana.webp" alt="" loading="lazy"><strong>MA01</strong><span>Konfigurirajte model <span aria-hidden="true">↗</span></span></a>
 <a class="model-card" href="../konfigurator/?model=ma02"><img src="../assets/marlex/ma02-izvana.webp" alt="" loading="lazy"><strong>MA02</strong><span>Konfigurirajte model <span aria-hidden="true">↗</span></span></a>
