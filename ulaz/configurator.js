@@ -1,4 +1,4 @@
-// Configurator for MA01 to MA13. It borrows the entrance scene.
+// Configurator for MA01 to MA36. It borrows the entrance scene.
 // Addresses: #konfigurator, #konfigurator-ma05, and #v-05-7016-9016-… for a shared door.
 if (window.pinaScene) {
   const S = window.pinaScene, { T, cam, leafM, U, I, mix, span, clamp } = S, $ = id => document.getElementById(id);
@@ -6,6 +6,9 @@ if (window.pinaScene) {
     ['9016', 'Bijela', 'FS 9016', '#eeece8'], ['9010', 'Topla bijela', 'FS 9010', '#ebe8de'], ['1015', 'Bež', 'FS 1015', '#dcc9aa'], ['90147', 'Srebrna', '90147', '#898b8d'],
     ['7039', 'Kamen siva', 'FS 7039', '#69635e'], ['2900', 'Grafit', 'FS 2900', '#4b4947'], ['80077', 'Plavosiva', '80077', '#4c5559'], ['7016', 'Antracit', 'FS 7016', '#393f44'],
     ['3004', 'Tamnocrvena', 'FS 3004', '#650504'], ['8019', 'Smeđa', 'FS 8019', '#392509'], ['2100', 'Tamni metalik', 'FS 2100', '#2f2e31'], ['9005', 'Crna', 'FS 9005', '#111111']];
+  // Catalogue colours of MA14 to MA36, as approximate screen values. The first one is the photograph.
+  const RAL = [['9016', 'Prometno bijela', '#f1f0ea'], ['9006', 'Bijeli aluminij', '#a1a1a0'], ['9007', 'Sivi aluminij', '#878581'], ['7040', 'Prozorski siva', '#9da3a6'], ['7037', 'Prašnjavo siva', '#7a7b7a'], ['7016', 'Antracit siva', '#383e42'], ['9005', 'Duboko crna', '#0e0e10'],
+    ['8003', 'Glineno smeđa', '#7e4b26'], ['8011', 'Orahovo smeđa', '#5a3a29'], ['8014', 'Sepija smeđa', '#4a3526'], ['8017', 'Čokoladno smeđa', '#442f29'], ['3004', 'Purpurnocrvena', '#6b1c23'], ['6005', 'Mahovinasto zelena', '#0f4336']].map(([c, n, h]) => [c, n, 'RAL ' + c, h]);
   const GLASS = ['Prozirno', 'Satensko', 'Pjeskareno', 'Satensko s motivom'], SIDE = ['Bez', 'Lijevo', 'Desno', 'Oba'], GRIP = ['Okrugli rukohvat', 'Pravokutni rukohvat'], LOCK = ['Ključ', 'Čitač otiska prsta'];
   const MODELS = {
     '01': {"t": "Puna vrata, ugrađeni rukohvat", "c": "80077", "frame": "#474d52", "bar": null, "glass": null},
@@ -20,12 +23,39 @@ if (window.pinaScene) {
     '10': {"t": "Visoka staklena traka", "c": "7016", "frame": "#353a3f", "bar": [0.1082, 0.2746, 0.726], "glass": [0.499, 0.52]},
     '11': {"t": "Tri staklena polja", "c": "90147", "frame": "#7a7c7d", "bar": [0.1082, 0.1795, 0.8212], "glass": [0.362, 0.5]},
     '12': {"t": "Dvije boje", "c": "9016", "frame": "#d2d0cc", "bar": [0.1082, 0.2247, 0.7733], "glass": null},
-    '13': {"t": "Veće staklo, kvaka", "c": "9016", "frame": "#d2d0cc", "bar": null, "glass": [0.499, 0.5]}
+    '13': {"t": "Veće staklo, kvaka", "c": "9016", "frame": "#d2d0cc", "bar": null, "glass": [0.499, 0.5]},
+    // From here on there is one catalogue photograph per model; the colours are computed from it.
+    '14': {"t": "Staklena obloga, ugrađeni rukohvat", "c": "0", "hex": "#2a2a2e", "bar": null, "grip": 0, "glass": null},
+    '15': {"t": "Kratki ugrađeni rukohvat", "c": "0", "hex": "#3a4146", "bar": null, "grip": 0, "glass": null},
+    '16': {"t": "Dugi ugrađeni rukohvat", "c": "0", "hex": "#3a4246", "bar": null, "grip": 0, "glass": null},
+    '17': {"t": "Puna vrata", "c": "0", "hex": "#656567", "bar": [0.1307, 0.1307, 0.8739], "grip": 1, "glass": null},
+    '18': {"t": "Vodoravni utori", "c": "0", "hex": "#3a4146", "bar": [0.148, 0.3162, 0.7065], "grip": 0, "glass": null},
+    '19': {"t": "Kosi utori", "c": "0", "hex": "#3a4146", "bar": [0.148, 0.3162, 0.7065], "grip": 0, "glass": null},
+    '20': {"t": "Četiri staklena polja", "c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.5, 0.501]},
+    '21': {"t": "Četiri polja i metalne linije", "c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.503, 0.501]},
+    '22': {"t": "Okomito staklo i metalne linije", "c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.498, 0.501]},
+    '23': {"t": "Staklo i utori", "c": "0", "hex": "#79838b", "bar": [0.1322, 0.1231, 0.8723], "grip": 0, "glass": [0.371, 0.498]},
+    '24': {"t": "Okomita staklena traka", "c": "0", "hex": "#58212f", "bar": [0.1337, 0.1003, 0.8845], "grip": 0, "glass": [0.67, 0.489]},
+    '25': {"t": "Usko staklo i utori", "c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.668, 0.496]},
+    '26': {"t": "Staklo u sredini", "c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.502, 0.497]},
+    '27': {"t": "Uokvireno staklo", "c": "0", "hex": "#717b83", "bar": [0.1322, 0.0897, 0.8815], "grip": 1, "glass": [0.494, 0.486]},
+    '28': {"t": "Široko staklo i metalne linije", "c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.346, 0.496]},
+    '29': {"t": "Staklena traka u sredini", "c": "0", "hex": "#3d2a22", "bar": [0.1307, 0.1337, 0.8754], "grip": 1, "glass": [0.502, 0.501]},
+    '30': {"t": "Okomito staklo", "c": "0", "hex": "#9a999e", "bar": [0.1322, 0.2006, 0.7796], "grip": 1, "glass": [0.498, 0.5]},
+    '31': {"t": "Četiri mala stakla", "c": "0", "hex": "#4b5258", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.351, 0.5]},
+    '32': {"t": "Četiri mala stakla i utori", "c": "0", "hex": "#bfbec4", "bar": [0.1322, 0.1915, 0.7705], "grip": 0, "glass": [0.5, 0.482]},
+    '33': {"t": "Veliko staklo", "c": "0", "hex": "#313134", "bar": [0.1337, 0.0091, 0.9909], "grip": 0, "glass": [0.5, 0.501]},
+    '34': {"t": "Veliko staklo, dva polja", "c": "0", "hex": "#828286", "bar": [0.1322, 0.0091, 0.9909], "grip": 1, "glass": [0.5, 0.47]},
+    '35': {"t": "Veliko staklo, četiri polja", "c": "0", "hex": "#858489", "bar": [0.1322, 0.0091, 0.9909], "grip": 1, "glass": [0.5, 0.499]},
+    '36': {"t": "Veliko staklo, široki rub", "c": "0", "hex": "#959597", "bar": [0.1322, 0.1307, 0.8723], "grip": 1, "glass": [0.614, 0.501]}
   };
   const PAGE = location.origin + location.pathname;
   const TABS = ['Model', 'Boja', 'Staklo', 'Oprema', 'Upit'];
-  const C = { model: '07', tab: 0, own: false, inside: false, out: '7016', inn: '9016', glass: 0, side: 0, top: false, grip: 0, lock: 0, day: false, sent: false };
-  const col = c => FS.find(f => f[0] === c);
+  const C = { model: '07', tab: 0, gripOwn: false, own: false, inside: false, out: '7016', inn: '9016', glass: 0, side: 0, top: false, grip: 0, lock: 0, day: false, sent: false };
+  const late = m => +m > 13;
+  // Colours to choose from, outside or inside; MA14 has a printed glass face and stays as it is.
+  const palette = (m, inn) => !late(m) ? FS : inn ? RAL : [['0', 'Kao na slici', 'iz kataloga', MODELS[m].hex], ...(m === '14' ? [] : RAL)];
+  const col = (c, inn) => palette(C.model, inn).find(f => f[0] === c);
 
   // Side lights and fanlight: profile plus frosted pane.
   const extra = new T.Group(), extraM = new T.Group(); S.scene.add(extra); S.mirror.add(extraM);
@@ -53,6 +83,18 @@ if (window.pinaScene) {
   const cut = (i, x, y, srgb) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(i, x * W, y * H, W, H, 0, 0, W, H); const t = new T.CanvasTexture(c); t.anisotropy = S.ren.capabilities.getMaxAnisotropy(); if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
   const load = m => sets[m] ||= Promise.all([img(`m${m}.webp`), img(`n${m}.webp`)]).then(([o, n]) => {
     const seen = {};
+    if (late(m)) {   // photograph, shading of the lacquer, lacquer mask, glass mask
+      const px = x => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(o, x * W, 0, W, H, 0, 0, W, H); return g.getImageData(0, 0, W, H); };
+      const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, out = new Uint8Array(4096).map((_, i) => 255 * (i / 4095 <= .0031308 ? i / 4095 * 12.92 : 1.055 * (i / 4095) ** (1 / 2.4) - .055) + .5);
+      let part;
+      const coat = c => {
+        const [photo, shade, mask] = part ||= [px(0), px(1), px(2)], hex = parseInt(palette(m).find(f => f[0] === c)[3].slice(1), 16), rgb = [hex >> 16, hex >> 8 & 255, hex & 255].map(v => lin(v / 255)), grey = rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+        const a = photo.data, s = shade.data, k = mask.data, d = new ImageData(W, H), b = d.data, tab = rgb.map(v => mix(v, grey, .14) /* the light in the scene strengthens colours */).map(v => new Uint8Array(256).map((_, i) => out[Math.min(4095, v * i / 127.5 * 4095 | 0)]));
+        for (let i = 0; i < b.length; i += 4) { const q = k[i] / 255; for (let j = 0; j < 3; j++) b[i + j] = a[i + j] * (1 - q) + tab[j][s[i]] * q; b[i + 3] = 255; }
+        const t = cut(o, 0, 0, true); t.image.getContext('2d').putImageData(d, 0, 0); return t;
+      };
+      return { id: m, out: c => seen[c] ||= c === '0' ? cut(o, 0, 0, true) : coat(c), inner: cut(n, 0, 0, true), coat: cut(n, 1, 0), glass: cut(n, 2, 0) };
+    }
     return { id: m, out: c => seen[c] ||= (i => cut(o, i % 4, i >> 2, true))(FS.findIndex(f => f[0] === c)), inner: cut(n, 0, 0, true), coat: cut(n, 1, 0), glass: cut(n, 2, 0) };
   }).catch(e => { delete sets[m]; throw e; });
   let cur = null, from = null, to = null, wipe = 1, swap = null;
@@ -61,7 +103,7 @@ if (window.pinaScene) {
   const fitModel = set => {            // everything that differs between models apart from the colour photo
     const d = MODELS[set.id]; cur = set;
     leafM.emissiveMap = set.glass; S.inner.map = set.inner; I.coat.value = set.coat;
-    S.metal.color.set(d.frame); S.metal.metalness = .25;
+    if (d.frame) S.metal.color.set(d.frame); S.metal.metalness = .25;
     for (const L of [S.leaf, S.mLeaf]) { const [, bar, p1, p2] = L.children; for (const o of [bar, p1, p2]) o.visible = !!d.bar; if (!d.bar) continue;
       const x = -S.DW + d.bar[0], y0 = d.bar[1] * S.DH, y1 = d.bar[2] * S.DH; bar.position.set(x, (y0 + y1) / 2, .115); bar.scale.y = (y1 - y0) / 1.5; p1.position.set(x, y0 + .14, .075); p2.position.set(x, y1 - .14, .075); }
     S.moon.shadow.needsUpdate = true;
@@ -69,6 +111,9 @@ if (window.pinaScene) {
   };
   const choose = async (m, colour) => {
     C.model = m; if (colour) C.out = colour; else if (!C.own) C.out = MODELS[m].c;
+    if (!col(C.out)) { C.out = MODELS[m].c; C.own = false; }      // the two ranges have different colours
+    if (!col(C.inn, true)) C.inn = '9016';
+    if (!C.gripOwn) C.grip = MODELS[m].grip || 0;
     draw(true); $('gl').style.opacity = cur ? 1 : 0;
     try { const set = await load(m); if (C.model !== m) return; const first = !cur; go(set.out(C.out)); if (first) { fitModel(set); from = to; wipe = 1; $('gl').style.opacity = 1; } else swap = set; }
     catch { if (C.model === m) { $('sum').textContent = 'Slike se nisu učitale. Pokušajte ponovno.'; } }
@@ -110,7 +155,8 @@ if (window.pinaScene) {
     wipe = Math.min(1, wipe + dt / .9);
     if (swap && wipe >= .45) { fitModel(swap); swap = null; }
     leafM.map = from; U.mapB.value = to; U.wipe.value = span(wipe, 0, 1); U.kind.value = C.glass;
-    inside.set(col(C.inn)[3]); inside.r /= base.r; inside.g /= base.g; inside.b /= base.b; tint.lerp(inside, e); I.paint.value.copy(tint);
+    inside.set(col(C.inn, true)[3]); inside.r /= base.r; inside.g /= base.g; inside.b /= base.b; tint.lerp(inside, e); I.paint.value.copy(tint);
+    if (late(cur.id) && cur.id === C.model) { v2.set(col(C.out)[3]); const y = v2.r * .2126 + v2.g * .7152 + v2.b * .0722; S.metal.color.lerp(v2.lerp(grey.setRGB(y, y, y), .14), e); }   // the frame has the colour of the leaf
     S.bar.geometry = C.grip ? flat : round; S.bar.material = C.grip ? brushed : S.steel;
     // evening to day
     const n = 1 - day, on = span(S.lit, .1, .8) * n;
@@ -128,27 +174,27 @@ if (window.pinaScene) {
     ready: ({ evening, wide }) => { C.day = !evening; if (wide && !C.side) { C.side = 3; fit = build(); } draw(true); },
     changed: () => { draw(true); }
   });
-  const v2 = new T.Color();
+  const v2 = new T.Color(), grey = new T.Color();
 
   // Panel
   const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ops = (key, list, four) => `<div class="op${four ? ' four' : ''}">${list.map((t, i) => `<button type="button" data-k="${key}" data-v="${i}" aria-pressed="${+C[key] === i}">${t}</button>`).join('')}</div>`;
   const has = q => !!MODELS[C.model][q];
-  const summary = () => [`Model MA${C.model}`, `Izvana: ${col(C.out)[1]}, ${col(C.out)[2]}`, `Iznutra: ${col(C.inn)[1]}, ${col(C.inn)[2]}`, ...(has('glass') ? [`Staklo: ${GLASS[C.glass].toLowerCase()}`] : []), `Bočno staklo: ${SIDE[C.side].toLowerCase()}`, `Nadsvjetlo: ${C.top ? 'da' : 'ne'}`, ...(has('bar') ? [GRIP[C.grip]] : []), `Otključavanje: ${LOCK[C.lock].toLowerCase()}`];
+  const summary = () => [`Model MA${C.model}`, `Izvana: ${col(C.out)[1]}, ${col(C.out)[2]}`, `Iznutra: ${col(C.inn, true)[1]}, ${col(C.inn, true)[2]}`, ...(has('glass') ? [`Staklo: ${GLASS[C.glass].toLowerCase()}`] : []), `Bočno staklo: ${SIDE[C.side].toLowerCase()}`, `Nadsvjetlo: ${C.top ? 'da' : 'ne'}`, ...(has('bar') ? [GRIP[C.grip]] : []), `Otključavanje: ${LOCK[C.lock].toLowerCase()}`];
   const field = {};
   const draw = (keep) => {
     const p = $('pane'), y = p.scrollTop, x = p.querySelector('.md')?.scrollLeft;
     $('tabs').innerHTML = TABS.map((t, i) => `<button role="tab" data-t="${i}" aria-selected="${i === C.tab}">${t}</button>`).join('');
-    if (C.tab === 0) p.innerHTML = `<div class="md">${Object.keys(MODELS).sort().map((m, i) => `<button type="button" data-m="${m}" aria-pressed="${m === C.model}"><i style="background-position:${i / 12 * 100}% 0"></i><b>MA${m}</b>${MODELS[m].t}</button>`).join('')}</div><p><a href="kolekcije/">Pogledajte i modele MA14 do MA36</a></p>`;
-    if (C.tab === 1) { const cur = C.inside ? C.inn : C.out; p.innerHTML = `<h3>${C.inside ? 'Boja iznutra' : 'Boja izvana'}</h3><div class="sw">${FS.map(f => `<button type="button" data-c="${f[0]}" aria-pressed="${f[0] === cur}"><i style="background:${f[3]}"></i>${f[1]}<br><small>${f[2]}</small></button>`).join('')}</div>${C.model === '12' && !C.inside ? '<p>Kod modela MA12 boju mijenja desna strana.</p>' : ''}`; }
+    if (C.tab === 0) p.innerHTML = `<div class="md">${Object.keys(MODELS).sort((a, b) => a - b).map((m, i) => `<button type="button" data-m="${m}" aria-pressed="${m === C.model}"><i${i > 12 ? ' class="l"' : ''} style="background-position:${i > 12 ? (i - 13) / 22 * 100 : i / 12 * 100}% 0"></i><b>MA${m}</b>${MODELS[m].t}</button>`).join('')}</div>`;
+    if (C.tab === 1) { const cur = C.inside ? C.inn : C.out; p.innerHTML = `<h3>${C.inside ? 'Boja iznutra' : 'Boja izvana'}</h3><div class="sw">${palette(C.model, C.inside).map(f => `<button type="button" data-c="${f[0]}" aria-pressed="${f[0] === cur}"><i style="background:${f[3]}"></i>${f[1]}<br><small>${f[2]}</small></button>`).join('')}</div>${C.model === '12' && !C.inside ? '<p>Kod modela MA12 boju mijenja desna strana.</p>' : ''}${C.model === '14' && !C.inside ? '<p>MA14 ima staklenu oblogu s motivom, zato je ovdje samo jedan izgled.</p>' : late(C.model) ? `<p>Boje su izračunate i približne. Konačnu boju odaberite prema uzorku.${C.inside ? ' Unutarnja strana prikazana je shematski.' : ''}</p><p>Vulkanski pepeo, Metalik siva i Lijevano željezo na upit.</p>` : ''}`; }
     if (C.tab === 2) p.innerHTML = `<h3>Bočno staklo</h3>${ops('side', SIDE, 1)}<h3>Nadsvjetlo</h3>${ops('top', ['Bez', 'S nadsvjetlom'])}${has('glass') ? `<h3>Staklo u vratima</h3>${ops('glass', GLASS)}<p>Prikaz stakla je shematski.</p>` : ''}`;
     if (C.tab === 3) p.innerHTML = `${has('bar') ? `<h3>Vanjski rukohvat</h3>${ops('grip', GRIP)}` : ''}<h3>Otključavanje</h3>${ops('lock', LOCK)}<p>Otključavanje se ne vidi na slici. Zapisujemo ga u upit.</p>`;
     if (C.tab === 4) p.innerHTML = C.sent
       ? `<h3>Vaš upit je spreman.</h3><p>Ovo je prototip, zato upit nije poslan.</p><p>${summary().map(esc).join('<br>')}</p>`
       : `<form id="inq"><label class="w" for="q-name">Ime i prezime<input id="q-name" autocomplete="name" required></label><label class="w" for="q-contact">E-pošta ili telefon<input id="q-contact" required></label><label for="q-w">Širina u cm<input id="q-w" inputmode="numeric" placeholder="ako znate"></label><label for="q-h">Visina u cm<input id="q-h" inputmode="numeric" placeholder="ako znate"></label><p class="w" style="margin:0">Približne mjere su dovoljne.</p></form>`;
     for (const i of p.querySelectorAll('input')) i.value = field[i.id] || '';
-    const now = C.inside ? C.inn : C.out;
-    $('sum').innerHTML = `<b>MA${C.model}</b><br>${col(now)[1]}, ${col(now)[2]}`;
+    const now = col(C.inside ? C.inn : C.out, C.inside);
+    $('sum').innerHTML = `<b>MA${C.model}</b><br>${now[1]}, ${now[2]}`;
     $('nx').textContent = C.tab < 4 ? 'Dalje: ' + TABS[C.tab + 1] : C.sent ? 'Promijenite odabir' : 'Pripremite upit';
     $('hb').setAttribute('aria-pressed', home.on); $('vo').setAttribute('aria-pressed', !C.inside && !home.on); $('vi').setAttribute('aria-pressed', C.inside); $('dn').textContent = C.day ? 'Večer' : 'Dan'; $('dn').setAttribute('aria-label', C.day ? 'Prikaži navečer' : 'Prikaži po danu'); $('dn').removeAttribute('aria-pressed');
     p.scrollTop = keep ? y : 0;
@@ -163,7 +209,7 @@ if (window.pinaScene) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.m) { C.sent = false; if (C.inside) view(false); choose(b.dataset.m); $('pane').querySelector(`[data-m="${b.dataset.m}"]`)?.focus({ preventScroll: true }); return; }
     if (b.dataset.c) { if (C.inside) C.inn = b.dataset.c; else paint(b.dataset.c); }
-    if (b.dataset.k) { const q = b.dataset.k; C[q] = q === 'top' ? !!+b.dataset.v : +b.dataset.v; if (q === 'side' || q === 'top') fit = build(); if ((q === 'grip' || q === 'side' || q === 'top') && C.inside) view(false); }
+    if (b.dataset.k) { const q = b.dataset.k; C[q] = q === 'top' ? !!+b.dataset.v : +b.dataset.v; if (q === 'grip') C.gripOwn = true; if (q === 'side' || q === 'top') fit = build(); if ((q === 'grip' || q === 'side' || q === 'top') && C.inside) view(false); }
     C.sent = false; draw(true);
     const sel = b.dataset.c ? `[data-c="${b.dataset.c}"]` : `[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`; $('pane').querySelector(sel)?.focus({ preventScroll: true });
   };
@@ -184,8 +230,8 @@ if (window.pinaScene) {
   const code = () => ['v', C.model, C.out, C.inn, C.glass, C.side, +C.top, C.grip, C.lock, +C.day].join('-');
   const read = h => {
     const q = /^#v-(\d\d)-(\d+)-(\d+)-([0-3])-([0-3])-([01])-([01])-([01])-([01])$/.exec(h);
-    if (!q || !MODELS[q[1]] || !col(q[2]) || !col(q[3])) return false;
-    Object.assign(C, { model: q[1], out: q[2], inn: q[3], glass: +q[4], side: +q[5], top: q[6] === '1', grip: +q[7], lock: +q[8], day: q[9] === '1', own: true, sent: false }); return true;
+    if (!q || !MODELS[q[1]] || !palette(q[1]).some(f => f[0] === q[2]) || !palette(q[1], true).some(f => f[0] === q[3])) return false;
+    Object.assign(C, { model: q[1], out: q[2], inn: q[3], glass: +q[4], side: +q[5], top: q[6] === '1', grip: +q[7], lock: +q[8], day: q[9] === '1', own: true, gripOwn: true, sent: false }); return true;
   };
   const saved = { frame: S.metal.color.getHex(), metal: S.metal.metalness, map: S.inner.map, coat: I.coat.value, glass: leafM.emissiveMap, glow: S.glassGlow.position.clone(), kids: S.leaf.children.map(o => [o.position.clone(), o.scale.y]) };
   const leave = () => {
