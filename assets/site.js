@@ -48,10 +48,11 @@ document.addEventListener('click', (event) => {
 const catalogFilter = get('catalog-filter');
 if (catalogFilter) {
   const cards = [...document.querySelectorAll('.catalog-models .model-card')].map((card) => {
-    const id = new URL(card.href).searchParams.get('model');
+    const id = card.dataset.modelId;
     const model = pinaCatalogue.models[id];
+    const known = /^ma(0[1-9]|[12]\d|3[0-6])$/.test(id || '');
     const glazed = model?.glazed ?? pinaCatalogue.glazedRenderedModels.includes(id);
-    return {card, leaf: model?.leaf, glazing: glazed ? 'glazed' : 'solid'};
+    return {card, leaf: model?.leaf, glazing: known ? (glazed ? 'glazed' : 'solid') : undefined};
   });
   const filters = [...catalogFilter.querySelectorAll('[data-filter-group]')];
   const reset = catalogFilter.querySelector('[data-filter-reset]');
