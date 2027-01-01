@@ -1,15 +1,15 @@
 // Scroll-driven entrance. Units are metres; the door leaf is 1.0 x 2.193.
-{
+(() => {
   const $ = id => document.getElementById(id);
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const T = THREE, story = $('story'), stage = $('stage');
+  const T = window.THREE, story = $('story'), stage = $('stage');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const span = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
   const mix = (a, b, t) => a + (b - a) * t;
 
   let ren;
   try { ren = new T.WebGLRenderer({ canvas: $('gl'), antialias: true }); }
-  catch (e) { story.style.height = 'auto'; $('gl').style.display = 'none'; $('open').style.display = 'none'; throw e; }
+  catch { document.body.classList.add('static-intro'); return; }
   ren.toneMapping = T.ACESFilmicToneMapping;
   ren.toneMappingExposure = 1.15;
   ren.shadowMap.enabled = true;
@@ -200,20 +200,17 @@
   // What the configurator needs from the scene; its cfg function takes over drawing while it is open.
   const S = window.pinaScene = { T, ren, scene, cam, stage, still, tex, box, metal, metalIn, twoSided, side, wall, mWall, wallShape, DW, DH, FR, SW, frame, mirror, leaf, mLeaf, leafM, U, I, bar, steel, hall, lamps: [lamp, cord, halo2], strip, mGlow, air, glassGlow, canvas, crown, sky, moon, down, wash2, home, room, inner, span, mix, clamp, cfg: null, wake: () => { dirty = true; }, get lit() { return lit; } };
 
-  let p = 0, lit = still ? 1 : 0, mx = 0, my = 0, px = 0, py = 0, tone = -1, ajar = 0, hover = false, tried = false, moved = false, trip = null, veil = 0, t0 = performance.now(), last = 0;
+  let p = 0, lit = still ? 1 : 0, mx = 0, my = 0, px = 0, py = 0, tone = -1, ajar = 0, hover = false, tried = false, moved = false, trip = null, t0 = performance.now(), last = 0;
   const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; ren.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.6)); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; };
   const target = () => clamp(-story.getBoundingClientRect().top / (story.offsetHeight - innerHeight));
   const colourLink = () => `#v-07-${['7016', '9016', '3004', '1015', '7016'][Math.max(0, tone)]}-9016-0-0-0-0-0-0`;
   const yOf = v => story.offsetTop + (story.offsetHeight - innerHeight) * v, hintAt = new T.Vector3();
   const show = (id, o) => { const e = $(id); e.style.opacity = o; e.style.pointerEvents = o > .6 ? 'auto' : 'none'; e.style.visibility = o < .01 ? 'hidden' : 'visible'; };
 
-  let pose;
   const draw = (now, dt = 0) => {
     if (S.cfg) { S.cfg(now, dt); return; }
     const again = p > CUT;                      // second half: colours
-    const k = at(again ? (portrait() ? P2 : L2) : portrait() ? P : L, p), start = trip ? 1 - span(trip.t, 0, .42) : 0;
-    if (trip) for (let j = 1; j < 7; j++) k[j] = mix(k[j], trip.pose[j], start);
-    pose = k;
+    const k = at(again ? (portrait() ? P2 : L2) : portrait() ? P : L, p);
     cam.position.set(k[1] + px * .16, k[2] - py * .08, k[3]);
     cam.lookAt(k[4], k[5], k[6]);
     // lights come on once at the start
@@ -246,24 +243,24 @@
     $('more').classList.toggle('on', !moved);
     show('open', trip ? 0 : (1 - span(p, .02, .06)) * b);
     show('in', span(p, .385, .42) * (1 - span(p, .52, .55)));
-    $('wash').style.opacity = Math.max(veil, 1 - Math.abs(p - CUT) / .03, 0);
-    $('shade').style.opacity = again ? 1 : Math.max(1 - span(p, .08, .16), start, span(p, .37, .42));
+    $('wash').style.opacity = Math.max(1 - Math.abs(p - CUT) / .03, 0);
+    $('shade').style.opacity = again ? 1 : Math.max(1 - span(p, .08, .16), span(p, .37, .42));
     ren.render(scene, cam);
   };
   const tick = now => {
     requestAnimationFrame(tick);
-    if (S.cfg) { const d = Math.min(.1, (now - last) / 1000); last = now; if (!still) lit = clamp((now - t0) / 2600); draw(now, d); return; }
+    if (S.cfg) { const d = Math.min(.1, (now - last) / 1000); last = now; if (!still) lit = Math.max(lit, clamp((now - t0) / 2600)); draw(now, d); return; }
     const r = story.getBoundingClientRect();
     const h = document.querySelector('header'), gone = r.bottom < innerHeight * 1.02; h.style.opacity = gone ? 0 : 1; h.style.visibility = gone ? 'hidden' : 'visible';
     if (r.bottom < 0) return;
     const q = target(), raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
     const e = still ? 1 : 1 - Math.exp(-dt * 7);
-    if (!still) lit = clamp((now - t0) / 2600);
+    if (!still) lit = Math.max(lit, clamp((now - t0) / 2600));
     if (trip) {
-      // Counted in drawn frames: a slow first frame must not skip the way in.
-      const t = trip.t = clamp(trip.t + Math.min(.1, raw) / 6.2);
-      p = mix(.13, HALL, span(t, .1, 1));   // the same way in as by scrolling, also with reduced motion: it was asked for by touch
-      if (trip.t >= 1) { trip = null; veil = 0; }
+      // Capping the frame interval keeps a slow render from skipping the doorway.
+      const t = trip.t = clamp(trip.t + Math.min(.12, raw) / 3.5);
+      p = mix(trip.from, HALL, span(t, 0, 1));
+      if (t >= 1) trip = null;
     } else { p += (q - p) * e; if (Math.abs(q - p) < .0002) p = q; }
     // Until someone touches the door it opens a crack now and then: the invitation to go in.
     const idle = (now - t0) / 1000 - 3.4, peek = !still && !tried && p < .02 && idle > 0 && idle % 6.5 < 2.2;
@@ -281,10 +278,10 @@
     if (p > CUT) { location.href = colourLink(); return; }   // in the colours the door leads to the configurator
     tried = true;
     if (trip || p > .36) return;
-    trip = { t: 0, pose: pose.slice(), hero: +$('hero').style.opacity };
+    if (!still) { lit = Math.max(lit, .8); trip = { t: 0, from: p, hero: +$('hero').style.opacity }; }
     scrollTo(0, yOf(HALL));
   };
-  const stop = () => { if (trip) { trip = null; veil = 0; dirty = true; scrollTo(0, yOf(p)); } };
+  const stop = () => { if (trip) { trip = null; dirty = true; scrollTo(0, yOf(p)); } };
   $('open').onclick = enter;
   $('more').onclick = enter;
   $('open').onpointerenter = () => hover = true;
@@ -296,4 +293,4 @@
   addEventListener('keydown', ev => { if (/Arrow|Page|Home|End|Escape/.test(ev.key)) stop(); });
   document.querySelector('header').style.transition = 'opacity .3s, visibility .3s';
   resize(); hall.visible = true; room.intensity = 1; ren.compile(scene, cam); ren.render(scene, cam); requestAnimationFrame(tick);
-}
+})();

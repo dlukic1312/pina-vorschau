@@ -11,44 +11,45 @@ if (window.pinaScene) {
     ['8003', 'Glineno smeđa', '#7e4b26'], ['8011', 'Orahovo smeđa', '#5a3a29'], ['8014', 'Sepija smeđa', '#4a3526'], ['8017', 'Čokoladno smeđa', '#442f29'], ['3004', 'Purpurnocrvena', '#6b1c23'], ['6005', 'Mahovinasto zelena', '#0f4336']].map(([c, n, h]) => [c, n, 'RAL ' + c, h]);
   const GLASS = ['Prozirno', 'Satensko', 'Pjeskareno', 'Satensko s motivom'], SIDE = ['Bez', 'Lijevo', 'Desno', 'Oba'], GRIP = ['Okrugli rukohvat', 'Pravokutni rukohvat'], LOCK = ['Ključ', 'Čitač otiska prsta'];
   const MODELS = {
-    '01': {"t": "Puna vrata, ugrađeni rukohvat", "c": "80077", "bar": null, "glass": null},
-    '02': {"t": "Puna vrata", "c": "80077", "bar": [0.1081, 0.3224, 0.6783], "glass": null},
-    '03': {"t": "Vodoravne linije", "c": "7016", "bar": [0.1081, 0.1441, 0.8566], "glass": null},
-    '04': {"t": "Vodoravne linije, kvaka", "c": "2100", "bar": null, "glass": null},
-    '05': {"t": "Staklo u sredini", "c": "2100", "bar": [0.1081, 0.2748, 0.7259], "glass": [0.5, 0.5]},
-    '06': {"t": "Staklo desno", "c": "8019", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.678, 0.5]},
-    '07': {"t": "Zakrivljeno staklo", "c": "9005", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.408, 0.501]},
-    '08': {"t": "Uska staklena traka", "c": "1015", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.31, 0.5]},
-    '09': {"t": "Staklena traka i utori", "c": "3004", "bar": [0.1082, 0.1437, 0.857], "glass": [0.499, 0.5]},
-    '10': {"t": "Visoka staklena traka", "c": "7016", "bar": [0.1082, 0.2746, 0.726], "glass": [0.499, 0.52]},
-    '11': {"t": "Tri staklena polja", "c": "90147", "bar": [0.1082, 0.1795, 0.8212], "glass": [0.362, 0.5]},
-    '12': {"t": "Dvije boje", "c": "9016", "frame": "#d2d0cc", "bar": [0.1082, 0.2247, 0.7733], "glass": null},
-    '13': {"t": "Veće staklo, kvaka", "c": "9016", "bar": null, "glass": [0.499, 0.5]},
+    '01': {"c": "80077", "bar": null, "glass": null},
+    '02': {"c": "80077", "bar": [0.1081, 0.3224, 0.6783], "glass": null},
+    '03': {"c": "7016", "bar": [0.1081, 0.1441, 0.8566], "glass": null},
+    '04': {"c": "2100", "bar": null, "glass": null},
+    '05': {"c": "2100", "bar": [0.1081, 0.2748, 0.7259], "glass": [0.5, 0.5]},
+    '06': {"c": "8019", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.678, 0.5]},
+    '07': {"c": "9005", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.408, 0.501]},
+    '08': {"c": "1015", "bar": [0.1081, 0.1441, 0.8566], "glass": [0.31, 0.5]},
+    '09': {"c": "3004", "bar": [0.1082, 0.1437, 0.857], "glass": [0.499, 0.5]},
+    '10': {"c": "7016", "bar": [0.1082, 0.2746, 0.726], "glass": [0.499, 0.52]},
+    '11': {"c": "90147", "bar": [0.1082, 0.1795, 0.8212], "glass": [0.362, 0.5]},
+    '12': {"c": "9016", "frame": "#d2d0cc", "bar": [0.1082, 0.2247, 0.7733], "glass": null},
+    '13': {"c": "9016", "bar": null, "glass": [0.499, 0.5]},
     // From here on there is one catalogue photograph per model; the colours are computed from it.
-    '14': {"t": "Staklena obloga, ugrađeni rukohvat", "c": "0", "hex": "#2a2a2e", "bar": null, "grip": 0, "glass": null},
-    '15': {"t": "Kratki ugrađeni rukohvat", "c": "0", "hex": "#3a4146", "bar": null, "grip": 0, "glass": null},
-    '16': {"t": "Dugi ugrađeni rukohvat", "c": "0", "hex": "#3a4246", "bar": null, "grip": 0, "glass": null},
-    '17': {"t": "Puna vrata", "c": "0", "hex": "#656567", "bar": [0.1307, 0.1307, 0.8739], "grip": 1, "glass": null},
-    '18': {"t": "Vodoravni utori", "c": "0", "hex": "#3a4146", "bar": [0.148, 0.3162, 0.7065], "grip": 0, "glass": null},
-    '19': {"t": "Kosi utori", "c": "0", "hex": "#3a4146", "bar": [0.148, 0.3162, 0.7065], "grip": 0, "glass": null},
-    '20': {"t": "Četiri staklena polja", "c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.5, 0.501]},
-    '21': {"t": "Četiri polja i metalne linije", "c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.503, 0.501]},
-    '22': {"t": "Okomito staklo i metalne linije", "c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.498, 0.501]},
-    '23': {"t": "Staklo i utori", "c": "0", "hex": "#79838b", "bar": [0.1322, 0.1231, 0.8723], "grip": 0, "glass": [0.371, 0.498]},
-    '24': {"t": "Okomita staklena traka", "c": "0", "hex": "#58212f", "bar": [0.1337, 0.1003, 0.8845], "grip": 0, "glass": [0.67, 0.489]},
-    '25': {"t": "Usko staklo i utori", "c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.668, 0.496]},
-    '26': {"t": "Staklo u sredini", "c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.502, 0.497]},
-    '27': {"t": "Uokvireno staklo", "c": "0", "hex": "#717b83", "bar": [0.1322, 0.0897, 0.8815], "grip": 1, "glass": [0.494, 0.486]},
-    '28': {"t": "Široko staklo i metalne linije", "c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.346, 0.496]},
-    '29': {"t": "Staklena traka u sredini", "c": "0", "hex": "#3d2a22", "bar": [0.1307, 0.1337, 0.8754], "grip": 1, "glass": [0.502, 0.501]},
-    '30': {"t": "Okomito staklo", "c": "0", "hex": "#9a999e", "bar": [0.1322, 0.2006, 0.7796], "grip": 1, "glass": [0.498, 0.5]},
-    '31': {"t": "Četiri mala stakla", "c": "0", "hex": "#4b5258", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.351, 0.5]},
-    '32': {"t": "Četiri mala stakla i utori", "c": "0", "hex": "#bfbec4", "bar": [0.1322, 0.1915, 0.7705], "grip": 0, "glass": [0.5, 0.482]},
-    '33': {"t": "Veliko staklo", "c": "0", "hex": "#313134", "bar": [0.1337, 0.0091, 0.9909], "grip": 0, "glass": [0.5, 0.501]},
-    '34': {"t": "Veliko staklo, dva polja", "c": "0", "hex": "#828286", "bar": [0.1322, 0.0091, 0.9909], "grip": 1, "glass": [0.5, 0.47]},
-    '35': {"t": "Veliko staklo, četiri polja", "c": "0", "hex": "#858489", "bar": [0.1322, 0.0091, 0.9909], "grip": 1, "glass": [0.5, 0.499]},
-    '36': {"t": "Veliko staklo, široki rub", "c": "0", "hex": "#959597", "bar": [0.1322, 0.1307, 0.8723], "grip": 1, "glass": [0.614, 0.501]}
+    '14': {"c": "0", "hex": "#2a2a2e", "bar": null, "grip": 0, "glass": null},
+    '15': {"c": "0", "hex": "#3a4146", "bar": null, "grip": 0, "glass": null},
+    '16': {"c": "0", "hex": "#3a4246", "bar": null, "grip": 0, "glass": null},
+    '17': {"c": "0", "hex": "#656567", "bar": [0.1307, 0.1307, 0.8739], "grip": 1, "glass": null},
+    '18': {"c": "0", "hex": "#3a4146", "bar": [0.148, 0.3162, 0.7065], "grip": 0, "glass": null},
+    '19': {"c": "0", "hex": "#3a4146", "bar": [0.148, 0.3162, 0.7065], "grip": 0, "glass": null},
+    '20': {"c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.5, 0.501]},
+    '21': {"c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.503, 0.501]},
+    '22': {"c": "0", "hex": "#343436", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.498, 0.501]},
+    '23': {"c": "0", "hex": "#79838b", "bar": [0.1322, 0.1231, 0.8723], "grip": 0, "glass": [0.371, 0.498]},
+    '24': {"c": "0", "hex": "#58212f", "bar": [0.1337, 0.1003, 0.8845], "grip": 0, "glass": [0.67, 0.489]},
+    '25': {"c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.668, 0.496]},
+    '26': {"c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.502, 0.497]},
+    '27': {"c": "0", "hex": "#717b83", "bar": [0.1322, 0.0897, 0.8815], "grip": 1, "glass": [0.494, 0.486]},
+    '28': {"c": "0", "hex": "#3a4246", "bar": [0.1495, 0.1407, 0.879], "grip": 0, "glass": [0.346, 0.496]},
+    '29': {"c": "0", "hex": "#3d2a22", "bar": [0.1307, 0.1337, 0.8754], "grip": 1, "glass": [0.502, 0.501]},
+    '30': {"c": "0", "hex": "#9a999e", "bar": [0.1322, 0.2006, 0.7796], "grip": 1, "glass": [0.498, 0.5]},
+    '31': {"c": "0", "hex": "#4b5258", "bar": [0.1337, 0.2082, 0.7872], "grip": 0, "glass": [0.351, 0.5]},
+    '32': {"c": "0", "hex": "#bfbec4", "bar": [0.1322, 0.1915, 0.7705], "grip": 0, "glass": [0.5, 0.482]},
+    '33': {"c": "0", "hex": "#313134", "bar": [0.1337, 0.0091, 0.9909], "grip": 0, "glass": [0.5, 0.501]},
+    '34': {"c": "0", "hex": "#828286", "bar": [0.1322, 0.0091, 0.9909], "grip": 1, "glass": [0.5, 0.47]},
+    '35': {"c": "0", "hex": "#858489", "bar": [0.1322, 0.0091, 0.9909], "grip": 1, "glass": [0.5, 0.499]},
+    '36': {"c": "0", "hex": "#959597", "bar": [0.1322, 0.1307, 0.8723], "grip": 1, "glass": [0.614, 0.501]}
   };
+  const modelDescription = model => pinaCatalogue.designs?.['ma' + model] || '';
   const PAGE = location.origin + location.pathname;
   const TABS = ['Model', 'Boja', 'Staklo', 'Oprema', 'Upit'];
   const C = { model: '07', tab: 0, gripOwn: false, own: false, inside: false, out: '7016', inn: '9016', frame: '', frameIn: '', part: 0, glass: 0, side: 0, top: false, grip: 0, lock: 0, day: false };
@@ -97,9 +98,16 @@ if (window.pinaScene) {
     }
     return { id: m, out: c => seen[c] ||= (i => cut(o, i % 4, i >> 2, true))(FS.findIndex(f => f[0] === c)), inner: cut(n, 0, 0, true), coat: cut(n, 1, 0), glass: cut(n, 2, 0) };
   }).catch(e => { delete sets[m]; throw e; });
-  let cur = null, from = null, to = null, wipe = 1, swap = null;
+  let cur = null, from = null, to = null, wipe = 1;
+  let modelRequest = 0, modelPickerOpen = false;
+  const previewStatus = text => {
+    const status = $('preview-status');
+    status.hidden = !text;
+    status.textContent = text;
+    $('sh').disabled = !!text;
+  };
   const go = tex => { from = to || tex; to = tex; wipe = S.still ? 1 : 0; };
-  const paint = c => { C.out = c; C.own = true; if (cur && cur.id === C.model) go(cur.out(c)); };
+  const paint = c => { C.out = c; C.own = true; if (cur?.id === C.model) go(cur.out(c)); };
   const fitModel = set => {            // everything that differs between models apart from the colour photo
     const d = MODELS[set.id]; cur = set;
     leafM.emissiveMap = set.glass; S.inner.map = set.inner; I.coat.value = set.coat;
@@ -109,14 +117,27 @@ if (window.pinaScene) {
     if (d.glass) S.glassGlow.position.set(d.glass[0] - .5, d.glass[1] * S.DH, .3);
   };
   const choose = async (m, colour) => {
+    const request = ++modelRequest;
+    previewStatus(`Učitavanje prikaza MA${m}…`);
     C.model = m; if (colour) C.out = colour; else if (!C.own) C.out = MODELS[m].c;
     if (!col(C.out)) { C.out = MODELS[m].c; C.own = false; }      // the two ranges have different colours
     if (!col(C.inn, true)) C.inn = '9016';
     for (const f of ['frame', 'frameIn']) if (C[f] && !col(C[f], true)) C[f] = '';
     if (!C.gripOwn) C.grip = MODELS[m].grip || 0;
-    draw(true); $('gl').style.opacity = cur ? 1 : 0;
-    try { const set = await load(m); if (C.model !== m) return; const first = !cur; go(set.out(C.out)); if (first) { fitModel(set); from = to; wipe = 1; $('gl').style.opacity = 1; } else swap = set; }
-    catch { if (C.model === m) { $('sum').textContent = 'Slike se nisu učitale. Pokušajte ponovno.'; } }
+    draw(true);
+    $('gl').style.opacity = '0';
+    try {
+      const set = await load(m);
+      if (request !== modelRequest) return;
+      fitModel(set);
+      go(set.out(C.out));
+      from = to;
+      wipe = 1;
+      $('gl').style.opacity = '1';
+      previewStatus('');
+    } catch {
+      if (request === modelRequest) previewStatus(`Prikaz MA${m} nije učitan. Ponovno odaberite model.`);
+    }
   };
   const brushed = S.steel.clone(); brushed.roughness = .5; brushed.metalness = .55; brushed.color.set(0xd3d6da);
   const round = S.bar.geometry, flat = new T.BoxGeometry(.03, 1.5, .03);
@@ -174,7 +195,6 @@ if (window.pinaScene) {
     // colours
     if (!cur) return;
     wipe = Math.min(1, wipe + dt / .9);
-    if (swap && wipe >= .45) { fitModel(swap); swap = null; }
     leafM.map = from; U.mapB.value = to; U.wipe.value = span(wipe, 0, 1); U.kind.value = C.glass;
     inside.set(col(C.inn, true)[3]); inside.r /= base.r; inside.g /= base.g; inside.b /= base.b; tint.lerp(inside, e); I.paint.value.copy(tint);
 // The frame follows the leaf (outside colour outside, inside colour inside) unless it has a colour of its own. MA12 keeps white, like its left half.
@@ -196,7 +216,7 @@ const own = C.frame && col(C.frame, true)[3], ownIn = C.frameIn && col(C.frameIn
     leafM.emissiveIntensity = 1.15 * on * (1 - .85 * open); pane.emissiveIntensity = .6 * on * (1 - span(k, .5, .6)); S.glassGlow.material.opacity = (MODELS[cur.id].glass ? .16 : 0) * on * (1 - span(k, 0, .06)); S.air.material.opacity = 0;
     S.room.intensity = k > 0 ? 15 : 0; const ins = span(k, .5, .9); S.home.intensity = mix(48 * open * mix(1, .4, day), 11, ins); S.home.angle = mix(.62, 1.05, ins); S.home.penumbra = mix(.35, 1, ins); S.home.color.setHex(0xffb066).lerp(v2.setHex(0xffeedd), ins); pane.color.setHex(0x54463a).lerp(v2.setHex(0x9fb3bf), Math.max(day, ins)); for (const o of S.lamps) o.visible = k < .72;   // out of sight by then, and in the way of the view back
     S.crown.rotation.z = S.still ? 0 : Math.sin(now / 1900) * .012;
-    if (home.on) { home.draw(dt, { box: [-(1.17 / 2) - fit[0] * S.SW, 1.17 / 2 + fit[1] * S.SW, 2.278 + fit[2] * S.SW], busy: turning || wipe < 1 || Math.abs(day - +C.day) > .004 || S.lit < 1, sig: code() + (cur && cur.id) + (swap ? 1 : 0), square }); return; }
+    if (home.on) { home.draw(dt, { box: [-(1.17 / 2) - fit[0] * S.SW, 1.17 / 2 + fit[1] * S.SW, 2.278 + fit[2] * S.SW], busy: turning || wipe < 1 || Math.abs(day - +C.day) > .004 || S.lit < 1, sig: code() + (cur && cur.id), square }); return; }
     S.ren.render(S.scene, cam);
   };
   // The door in a photo of the customer's own house (house.js).
@@ -221,29 +241,72 @@ const own = C.frame && col(C.frame, true)[3], ownIn = C.frameIn && col(C.frameIn
   const field = {};
   const draw = (keep) => {
     const p = $('pane'), y = p.scrollTop, x = p.querySelector('.md')?.scrollLeft;
-    $('tabs').innerHTML = TABS.map((t, i) => `<button role="tab" data-t="${i}" aria-selected="${i === C.tab}">${t}</button>`).join('');
-    if (C.tab === 0) p.innerHTML = `<div class="md">${Object.keys(MODELS).sort((a, b) => a - b).map((m, i) => `<button type="button" data-m="${m}" aria-pressed="${m === C.model}"><i${i > 12 ? ' class="l"' : ''} style="background-position:${i > 12 ? (i - 13) / 22 * 100 : i / 12 * 100}% 0"></i><b>MA${m}</b>${MODELS[m].t}</button>`).join('')}</div>`;
+    if (!$('tabs').children.length) {
+      $('tabs').innerHTML = TABS.map((t, i) => `<button id="cfg-tab-${i}" role="tab" aria-controls="pane" data-t="${i}">${t}</button>`).join('');
+    }
+    for (const [i, tab] of [...$('tabs').children].entries()) {
+      tab.setAttribute('aria-selected', String(i === C.tab));
+      tab.tabIndex = i === C.tab ? 0 : -1;
+    }
+    p.setAttribute('aria-labelledby', `cfg-tab-${C.tab}`);
+    p.tabIndex = 0;
+    if (C.tab === 0) p.innerHTML = `<div class="model-current"><div><strong>MA${C.model}</strong><p>${modelDescription(C.model)}</p></div><button type="button" data-model-picker aria-controls="model-picker" aria-expanded="${modelPickerOpen}">${modelPickerOpen ? 'Zatvorite izbor' : 'Promijenite model'}</button></div><div class="md" id="model-picker"${modelPickerOpen ? '' : ' hidden'}>${Object.keys(MODELS).sort((a, b) => a - b).map((m, i) => `<button type="button" data-m="${m}" aria-pressed="${m === C.model}"><i${i > 12 ? ' class="l"' : ''} style="background-position:${i > 12 ? (i - 13) / 22 * 100 : i / 12 * 100}% 0"></i><b>MA${m}</b>${modelDescription(m)}</button>`).join('')}</div>`;
     if (C.tab === 1) { const like = MODELS[C.model].frame && !C.inside ? MODELS[C.model].frame : col(C.inside ? C.inn : C.out, C.inside)[3], cur = C.part ? C[C.inside ? 'frameIn' : 'frame'] : C.inside ? C.inn : C.out; p.innerHTML = `<div class="op part"><button type="button" data-p="0" aria-pressed="${!C.part}">Vrata</button><button type="button" data-p="1" aria-pressed="${!!C.part}">Okvir</button></div><h3>${C.part ? C.inside ? 'Boja okvira iznutra' : 'Boja okvira izvana' : C.inside ? 'Boja iznutra' : 'Boja izvana'}</h3><div class="sw">${(C.part ? [['', 'Kao vrata', 'ista boja', like], ...palette(C.model, true)] : palette(C.model, C.inside)).map(f => `<button type="button" data-c="${f[0]}" aria-pressed="${f[0] === cur}"><i style="background:${f[3]}"></i>${f[1]}<br><small>${f[2]}</small></button>`).join('')}</div>${C.part ? '<p>Okvir može iznutra biti druge boje nego izvana. Stranu mijenjate gumbima Izvana i Iznutra iznad vrata.</p>' : ''}${C.model === '12' && !C.inside && !C.part ? '<p>Kod modela MA12 boju mijenja desna strana.</p>' : ''}${C.model === '14' && !C.inside && !C.part ? '<p>MA14 ima staklenu oblogu s motivom, zato je ovdje samo jedan izgled.</p>' : late(C.model) ? `<p>Boje su izračunate i približne. Konačnu boju odaberite prema uzorku.${C.inside ? ' Unutarnja strana prikazana je shematski.' : ''}</p><p>Vulkanski pepeo, Metalik siva i Lijevano željezo na upit.</p>` : ''}`; }
     if (C.tab === 2) p.innerHTML = `<h3>Bočno staklo</h3>${ops('side', SIDE, 1)}<h3>Nadsvjetlo</h3>${ops('top', ['Bez', 'S nadsvjetlom'])}${has('glass') ? `<h3>Staklo u vratima</h3>${ops('glass', GLASS)}<p>Prikaz stakla je shematski.</p>` : ''}`;
     if (C.tab === 3) p.innerHTML = `${has('bar') ? `<h3>Vanjski rukohvat</h3>${ops('grip', GRIP)}` : ''}<h3>Otključavanje</h3>${ops('lock', LOCK)}${C.lock ? '<p>Čitač se ugrađuje u krilo. Prikaz je shematski.</p>' : ''}<p>${leafText(C.model)}</p>`;
     if (C.tab === 4) p.innerHTML = `<form id="inq"><label for="q-w">Širina u cm<input id="q-w" inputmode="numeric" maxlength="6" placeholder="ako znate"></label><label for="q-h">Visina u cm<input id="q-h" inputmode="numeric" maxlength="6" placeholder="ako znate"></label><p class="w" style="margin:0">Približne mjere su dovoljne. Ime i poruku upisujete u sljedećem koraku.</p></form><h3>Vaš odabir</h3><p>${summary().map(esc).join('<br>')}</p>`;
     for (const i of p.querySelectorAll('input')) i.value = field[i.id] || '';
     const now = col(C.inside ? C.inn : C.out, C.inside);
+    $('gl').setAttribute('aria-label', `Vrata MA${C.model}, ${C.inside ? 'iznutra' : 'izvana'}, ${now[1]} ${now[2]}`);
     $('sum').innerHTML = `<b>MA${C.model}</b><br>${now[1]}, ${now[2]}${C[C.inside ? 'frameIn' : 'frame'] ? `<br>Okvir: ${col(C[C.inside ? 'frameIn' : 'frame'], true)[1]}` : ''}`;
     $('nx').textContent = C.tab < 4 ? 'Dalje: ' + TABS[C.tab + 1] : 'Nastavite na upit';
     $('hb').setAttribute('aria-pressed', home.on); $('vo').setAttribute('aria-pressed', !C.inside && !home.on); $('vi').setAttribute('aria-pressed', C.inside); $('dn').textContent = C.day ? 'Večer' : 'Dan'; $('dn').setAttribute('aria-label', C.day ? 'Prikaži navečer' : 'Prikaži po danu'); $('dn').removeAttribute('aria-pressed');
     p.scrollTop = keep ? y : 0;
-    const md = p.querySelector('.md'); if (md) { if (keep && x !== undefined) md.scrollLeft = x; else { const b = md.querySelector('[aria-pressed=true]'); md.scrollLeft = b.offsetLeft - md.offsetLeft - md.clientWidth / 2 + b.offsetWidth / 2; } }
+    const md = p.querySelector('.md'); if (md && !md.hidden) { if (keep && x > 0) md.scrollLeft = x; else { const b = md.querySelector('[aria-pressed=true]'); md.scrollLeft = b.offsetLeft - md.offsetLeft - md.clientWidth / 2 + b.offsetWidth / 2; } }
   };
   const view = inside => { if (home.on) { home.close(); if (C.inside === inside) { draw(true); return; } } if (C.inside === inside) return; C.inside = inside; yawT = 0; draw(true); };
   $('vo').onclick = () => view(false); $('vi').onclick = () => view(true);
   $('hb').onclick = () => { if (home.on) home.close(); else { C.inside = false; k = 0; yaw = yawT = 0; home.open(); } draw(true); };
   $('dn').onclick = () => { C.day = !C.day; draw(true); };
-  $('tabs').onclick = e => { nearFor = 0; const b = e.target.closest('[data-t]'); if (b) { C.tab = +b.dataset.t; draw(); $('tabs').children[C.tab].focus({ preventScroll: true }); } };
+  const showTab = i => {
+    nearFor = 0;
+    C.tab = i;
+    draw();
+    $('tabs').children[i].focus({ preventScroll: true });
+  };
+  $('tabs').onclick = e => {
+    const tab = e.target.closest('[data-t]');
+    if (tab) showTab(+tab.dataset.t);
+  };
+  $('tabs').onkeydown = e => {
+    const i = { ArrowLeft: (C.tab + TABS.length - 1) % TABS.length,
+      ArrowRight: (C.tab + 1) % TABS.length, Home: 0, End: TABS.length - 1 }[e.key];
+    if (i === undefined) return;
+    e.preventDefault();
+    showTab(i);
+  };
+  $('panel-size').onclick = () => {
+    const expanded = document.body.classList.toggle('more-options');
+    $('panel-size').setAttribute('aria-expanded', expanded);
+    $('panel-size').textContent = expanded ? 'Veći prikaz' : 'Više opcija';
+    S.resize();
+  };
   $('pane').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (!b.dataset.k) nearFor = 0;
-    if (b.dataset.m) { if (C.inside) view(false); choose(b.dataset.m); $('pane').querySelector(`[data-m="${b.dataset.m}"]`)?.focus({ preventScroll: true }); return; }
+    if (b.hasAttribute('data-model-picker')) {
+      modelPickerOpen = !modelPickerOpen;
+      draw();
+      $('pane').querySelector('[data-model-picker]').focus({ preventScroll: true });
+      return;
+    }
+    if (b.dataset.m) {
+      modelPickerOpen = false;
+      if (C.inside) view(false);
+      choose(b.dataset.m);
+      $('pane').querySelector('[data-model-picker]').focus({ preventScroll: true });
+      return;
+    }
     if (b.dataset.p) { C.part = +b.dataset.p; draw(); $('pane').querySelector(`[data-p="${C.part}"]`).focus({ preventScroll: true }); return; }
     if (b.dataset.c !== undefined) { if (C.part) C[C.inside ? 'frameIn' : 'frame'] = b.dataset.c; else if (C.inside) C.inn = b.dataset.c; else paint(b.dataset.c); }
     if (b.dataset.k) { const q = b.dataset.k; C[q] = q === 'top' ? !!+b.dataset.v : +b.dataset.v; if (q === 'grip') C.gripOwn = true; if (q === 'side' || q === 'top') fit = build(); if (q !== 'glass' && C.inside) view(false); nearFor = q === 'lock' && C.lock ? 3.4 : 0; }
@@ -265,7 +328,7 @@ const own = C.frame && col(C.frame, true)[3], ownIn = C.frameIn && col(C.frameIn
     location.href = 'kontakt/#' + hash;
   };
   $('pane').addEventListener('submit', e => { e.preventDefault(); send(); });
-  $('nx').onclick = () => { nearFor = 0; if (C.tab < 4) C.tab++; else { send(); return; } draw(); };
+  $('nx').onclick = () => { nearFor = 0; if (C.tab < 4) showTab(C.tab + 1); else send(); };
 
   // Drag to look at the door from the side.
   let grab = null, moved = 0; const gl = $('gl');
@@ -289,16 +352,41 @@ const own = C.frame && col(C.frame, true)[3], ownIn = C.frameIn && col(C.frameIn
     U.night.value = 1; U.kind.value = 0; leafM.emissiveMap = saved.glass; S.inner.map = saved.map; I.coat.value = saved.coat; I.paint.value.setRGB(1, 1, 1); S.metalIn.color.set('#eeece8'); S.glassGlow.position.copy(saved.glow);
     for (const L of [S.leaf, S.mLeaf]) L.children.forEach((o, i) => { o.position.copy(saved.kids[i][0]); o.scale.y = saved.kids[i][1]; o.visible = o !== reader; });
     S.sky.color.setHex(0x5f7da8); S.sky.groundColor.setHex(0x1a1a20); S.sky.intensity = .75; S.moon.color.setHex(0x7d9cc9); S.moon.intensity = .55; S.bar.geometry = round; S.bar.material = S.steel; S.home.angle = .62; S.home.penumbra = .35; S.home.color.setHex(0xffb066); S.lamps.forEach(o => o.visible = true); cam.fov = 35; S.moon.shadow.needsUpdate = true; S.resize(); S.wake();
-    cur = null; from = to = swap = null;
+    modelRequest++;
+    $('gl').setAttribute('aria-label', entranceLabel);
+    previewStatus('');
+    modelPickerOpen = false;
+    cur = null; from = to = null;
   };
-  let back = 0;
+  const entranceLabel = $('gl').getAttribute('aria-label');
+  let back = 0, opener = null;
   const route = () => {
     const h = location.hash, pick = /^#konfigurator(?:-ma(\d\d))?$/.exec(h), shared = read(h), on = !!pick || shared;
     if (on) {
-      if (!S.cfg) { back = scrollY; document.body.classList.add('cfg'); C.open = true; S.cfg = frame; S.resize(); }
-      fit = build(); if (pick?.[1] && MODELS[pick[1]]) { C.model = pick[1]; C.tab = 1; } if (shared) C.tab = 1;
+      const opening = !S.cfg;
+      if (opening) {
+        back = scrollY;
+        opener = document.activeElement;
+        document.body.classList.add('cfg');
+        C.open = true;
+        S.cfg = frame;
+        S.resize();
+      }
+      fit = build();
+      if (pick?.[1] && MODELS[pick[1]]) { C.model = pick[1]; C.own = false; C.inside = false; C.part = 0; C.tab = 1; }
+      if (shared) C.tab = 1;
       choose(C.model, shared ? C.out : undefined);
-    } else if (S.cfg) { leave(); const t = document.getElementById(h.slice(1)); if (t && h !== '#top') t.scrollIntoView(); else scrollTo(0, back); }
+      if (opening) $('tabs').children[C.tab].focus({ preventScroll: true });
+    } else if (S.cfg) {
+      leave();
+      const section = document.getElementById(h.slice(1));
+      if (section && h !== '#top') section.scrollIntoView();
+      else {
+        scrollTo(0, back);
+        if (opener?.matches('a,button') && opener.getClientRects().length) opener.focus({ preventScroll: true });
+      }
+      opener = null;
+    }
   };
 
   // Something to take along: a picture of this door and an address that opens it again.
@@ -314,7 +402,7 @@ const own = C.frame && col(C.frame, true)[3], ownIn = C.frameIn && col(C.frameIn
     return c;
   };
   $('sh').onclick = () => {
-    if (!cur) return;
+    if (!cur || cur.id !== C.model || wipe < 1) return;
     $('pic').src = picture().toDataURL('image/jpeg', .9); $('url').value = PAGE + '#' + code(); $('cp').textContent = 'Kopirajte poveznicu'; $('tn2').hidden = !home.on; $('take').showModal();
   };
   $('cp').onclick = async () => { try { await navigator.clipboard.writeText($('url').value); $('cp').textContent = 'Kopirano'; } catch { $('url').select(); $('cp').textContent = 'Kopirajte označeni tekst'; } };

@@ -52,13 +52,38 @@ if (catalogFilter) {
     const model = pinaCatalogue.models[id];
     const known = /^ma(0[1-9]|[12]\d|3[0-6])$/.test(id || '');
     const glazed = model?.glazed ?? pinaCatalogue.glazedRenderedModels.includes(id);
+    const design = pinaCatalogue.designs?.[id];
+    if (design) {
+      const description = document.createElement('small');
+      description.className = 'model-design';
+      description.textContent = design;
+      card.querySelector('strong').after(description);
+    }
     return {card, leaf: model?.leaf, glazing: known ? (glazed ? 'glazed' : 'solid') : undefined};
   });
   const filters = [...catalogFilter.querySelectorAll('[data-filter-group]')];
   const reset = catalogFilter.querySelector('[data-filter-reset]');
   const resultCount = get('catalog-result-count');
   const leafNote = get('catalog-leaf-note');
+  const filterParams = {leaf: 'krilo', glazing: 'staklo'};
   const selection = {leaf: '', glazing: ''};
+  function readCatalogFilters() {
+    const params = new URLSearchParams(location.search);
+    for (const [group, param] of Object.entries(filterParams)) {
+      const value = params.get(param);
+      selection[group] = filters.some(filter => filter.dataset.filterGroup === group && filter.value === value) ? value : '';
+    }
+    filterModels();
+  }
+  function saveCatalogFilters() {
+    const url = new URL(location.href);
+    for (const [group, param] of Object.entries(filterParams)) {
+      if (selection[group]) url.searchParams.set(param, selection[group]);
+      else url.searchParams.delete(param);
+    }
+    history.replaceState(history.state, '', url);
+    filterModels();
+  }
   function filterModels() {
     for (const filter of filters) {
       filter.setAttribute('aria-pressed', String(selection[filter.dataset.filterGroup] === filter.value));
@@ -77,15 +102,16 @@ if (catalogFilter) {
     filter.addEventListener('click', () => {
       const group = filter.dataset.filterGroup;
       selection[group] = selection[group] === filter.value ? '' : filter.value;
-      filterModels();
+      saveCatalogFilters();
     });
   }
   reset.addEventListener('click', () => {
     selection.leaf = '';
     selection.glazing = '';
-    filterModels();
+    saveCatalogFilters();
   });
-  filterModels();
+  addEventListener('popstate', readCatalogFilters);
+  readCatalogFilters();
   catalogFilter.hidden = false;
 }
 
